@@ -9,6 +9,7 @@ import Script from "next/script";
 import { Suspense } from "react";
 import CookieBanner from "@/components/CookieBanner";
 import { UTMTracker } from "@/components/UTMTracker";
+import { MinilyticsAnalytics } from "@/components/MinilyticsAnalytics";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -109,6 +110,7 @@ export default async function LocaleLayout({
           className={`${dmSans.className} ${plexMono.variable} min-h-screen bg-[#08090b] text-slate-100 selection:bg-violet-500/30`}
         >
           <NextIntlClientProvider messages={messages}>
+            <MinilyticsAnalytics />
             <Suspense fallback={null}>
               <UTMTracker />
             </Suspense>

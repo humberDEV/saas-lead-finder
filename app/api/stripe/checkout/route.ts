@@ -5,6 +5,7 @@ import { stripe, STRIPE_PLANS } from "@/lib/stripe";
 import { getOrCreateUser } from "@/lib/tokens";
 import { db } from "@/lib/db";
 import { trackEvent } from "@/lib/events";
+import { minilyticsMetadata } from "@/lib/minilytics";
 
 export async function POST(request: Request) {
   const { userId } = await auth();
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
   const cookieStore = await cookies();
+  const attribution = minilyticsMetadata(cookieStore);
 
   // Reusar customer de Stripe. Si el ID guardado es de otra cuenta (ej. al cambiar
   // de producción a test) Stripe lanza "No such customer" — creamos uno nuevo.
@@ -56,16 +58,17 @@ export async function POST(request: Request) {
     billing_address_collection: "auto",
     customer_update: { name: "auto", address: "auto" },
     ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
-    success_url: `${baseUrl}/dashboard?upgraded=1`,
+    success_url: `${baseUrl}/dashboard?upgraded=1&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${baseUrl}/pricing`,
     metadata: {
       clerkId: userId,
       planKey,
+      ...attribution,
       datafast_visitor_id: cookieStore.get("datafast_visitor_id")?.value ?? "",
       datafast_session_id: cookieStore.get("datafast_session_id")?.value ?? "",
     },
     subscription_data: {
-      metadata: { clerkId: userId, planKey },
+      metadata: { clerkId: userId, planKey, ...attribution },
     },
   });
 

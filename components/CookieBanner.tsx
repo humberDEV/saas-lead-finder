@@ -29,12 +29,14 @@ export default function CookieBanner() {
 
   function accept() {
     localStorage.setItem(KEY, "granted");
+    window.dispatchEvent(new Event("huntly:cookie-consent"));
     updateConsent(true);
     setVisible(false);
   }
 
   function reject() {
     localStorage.setItem(KEY, "denied");
+    window.dispatchEvent(new Event("huntly:cookie-consent"));
     updateConsent(false);
     setVisible(false);
   }
@@ -44,7 +46,7 @@ export default function CookieBanner() {
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-between gap-4 px-4 py-3 bg-neutral-900 border-t border-neutral-800 text-xs text-zinc-400">
       <p className="flex-1">
-        Usamos cookies publicitarias para medir el rendimiento de nuestros anuncios.{" "}
+        Usamos cookies analíticas y publicitarias para medir visitas y el rendimiento de nuestros anuncios.{" "}
         <a
           href="https://policies.google.com/privacy"
           target="_blank"

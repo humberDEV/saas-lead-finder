@@ -378,6 +378,8 @@ export default function Pricing() {
                   // New subscriber — use checkout
                   <button
                     onClick={() => handleCheckout(k, k === "go" && flash.active)}
+                    data-ml-goal="checkout_click"
+                    data-ml-goal-plan={k}
                     disabled={!!loadingPlan}
                     className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-sm font-bold transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                     style={

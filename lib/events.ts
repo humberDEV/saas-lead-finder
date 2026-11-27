@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { trackMinilyticsGoal } from "./minilytics";
 
 export type ProductEvent =
   | "user_signed_up"
@@ -40,4 +41,5 @@ export async function trackEvent(
   } catch (err) {
     console.error("[events] Failed to track:", event, err);
   }
+  await trackMinilyticsGoal(event, properties);
 }

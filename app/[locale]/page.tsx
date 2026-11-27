@@ -201,12 +201,13 @@ export default async function LandingPage() {
             <div className="flex items-center gap-2">
               <SignedOut>
                 <SignInButton mode="modal">
-                  <button className="huntly-text-button px-3">
+                  <button data-ml-goal="login_click" className="huntly-text-button px-3">
                     {t("nav.signIn")}
                   </button>
                 </SignInButton>
                 <Link
                   href="#precios"
+                  data-ml-goal="pricing_cta"
                   className="huntly-primary-button !min-h-0 !px-4 !py-2"
                 >
                   <span className="relative z-10">{t("nav.buyNow")}</span>
@@ -253,7 +254,7 @@ export default async function LandingPage() {
                   <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                     <SignedOut>
                       <SignInButton mode="modal">
-                        <button className="huntly-primary-button w-full sm:w-auto">
+                        <button data-ml-goal="signup_click" className="huntly-primary-button w-full sm:w-auto">
                           {t("hero.ctaPrimary")}{" "}
                           <ArrowRight className="h-4 w-4" />
                         </button>
@@ -394,7 +395,7 @@ export default async function LandingPage() {
                 <div className="mt-8 flex justify-center">
                   <SignedOut>
                     <SignInButton mode="modal">
-                      <button className="huntly-primary-button">
+                      <button data-ml-goal="signup_click" className="huntly-primary-button">
                         {t("demo.ctaButton")} <ArrowRight className="w-4 h-4" />
                       </button>
                     </SignInButton>
@@ -435,7 +436,7 @@ export default async function LandingPage() {
                 <div className="mt-10 flex justify-center">
                   <SignedOut>
                     <SignInButton mode="modal">
-                      <button className="huntly-text-button">
+                      <button data-ml-goal="signup_click" className="huntly-text-button">
                         {t("howItWorks.ctaFree")}{" "}
                         <ArrowRight className="w-4 h-4" />
                       </button>
@@ -491,7 +492,7 @@ export default async function LandingPage() {
                       <div className="mt-3">
                         <SignedOut>
                           <SignInButton mode="modal">
-                            <button className="huntly-text-button">
+                            <button data-ml-goal="signup_click" className="huntly-text-button">
                               {item.cta}{" "}
                               <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                             </button>
@@ -688,6 +689,7 @@ export default async function LandingPage() {
                             forceRedirectUrl={`/checkout/${plan.checkoutKey}`}
                           >
                             <button
+                              data-ml-goal="pricing_cta"
                               className={`w-full py-3 rounded-2xl text-sm font-bold transition-all ${
                                 plan.popular
                                   ? "bg-violet-600 hover:bg-violet-500 text-white shadow-[0_0_20px_rgba(139,92,246,0.35)]"
@@ -700,6 +702,7 @@ export default async function LandingPage() {
                         ) : (
                           <SignInButton mode="modal">
                             <button
+                              data-ml-goal="signup_click"
                               className={`w-full py-3 rounded-2xl text-sm font-bold transition-all ${
                                 plan.popular
                                   ? "bg-violet-600 hover:bg-violet-500 text-white shadow-[0_0_20px_rgba(139,92,246,0.35)]"
@@ -718,6 +721,7 @@ export default async function LandingPage() {
                               ? `/checkout/${plan.checkoutKey}`
                               : "/pricing"
                           }
+                          data-ml-goal="checkout_click"
                           className={`block text-center w-full py-3 rounded-2xl text-sm font-bold transition-all ${
                             plan.popular
                               ? "bg-violet-600 hover:bg-violet-500 text-white shadow-[0_0_20px_rgba(139,92,246,0.35)]"
@@ -817,7 +821,7 @@ export default async function LandingPage() {
                 <div className="flex flex-col items-center gap-4">
                   <SignedOut>
                     <SignInButton mode="modal">
-                      <button className="group flex items-center gap-2.5 px-9 py-4 bg-white text-[#101016] font-semibold text-[15px] rounded-md hover:bg-zinc-200 transition-colors">
+                      <button data-ml-goal="signup_click" className="group flex items-center gap-2.5 px-9 py-4 bg-white text-[#101016] font-semibold text-[15px] rounded-md hover:bg-zinc-200 transition-colors">
                         {t("finalCta.ctaButton")}
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                       </button>
@@ -837,6 +841,7 @@ export default async function LandingPage() {
                   </span>
                   <Link
                     href="#precios"
+                    data-ml-goal="pricing_cta"
                     className="text-xs text-violet-400 hover:text-violet-200 transition-colors"
                   >
                     {t("finalCta.viewPlans")}
@@ -866,6 +871,7 @@ export default async function LandingPage() {
                 </Link>
                 <Link
                   href="#precios"
+                  data-ml-goal="pricing_cta"
                   className="hover:text-violet-200 transition-colors"
                 >
                   {t("footer.pricing")}
