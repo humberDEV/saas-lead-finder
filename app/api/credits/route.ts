@@ -46,6 +46,7 @@ export async function GET(request: Request) {
       limits,
       currency: currencyFromHeaders(request.headers),
       emailDigest: user.emailDigest,
+      messagePrefs: user.messagePrefs,
       trial: {
         endsAt: limits.trialing ? user.trialEndsAt : null,
         // One trial per account, only for people who never subscribed (mirrors /api/stripe/checkout).

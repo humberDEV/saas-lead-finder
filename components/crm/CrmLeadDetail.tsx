@@ -10,6 +10,8 @@ import NoteGauge from "@/components/NoteGauge";
 import { toNote } from "@/lib/score";
 import { SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { FollowUpPicker } from "./FollowUpPicker";
+import { CallScriptView } from "./CallScriptView";
+import { useMessages } from "@/hooks/useMessages";
 import { UpgradePrompt, type UpgradeTrigger } from "./UpgradePrompt";
 import {
   fillTemplate, isProspect, normalizeStatus, PROSPECT_STATUSES, SALES_STATUSES, STATUS_LABEL_KEYS, touchLead, trackClient,
@@ -71,7 +73,10 @@ export function CrmLeadDetail({
   const [noteSaved, setNoteSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [prompt, setPrompt] = useState<UpgradeTrigger | null>(null);
-  const [templateId, setTemplateId] = useState<string>("suggested");
+  const { messagesFor, scriptFor } = useMessages();
+  const generated = messagesFor(lead);
+  const [templateId, setTemplateId] = useState<string>(normalizeStatus(lead.status) === "CONTACTADO" || lead.lastActivityAt ? "followUp" : "first");
+  const [showScript, setShowScript] = useState(false);
   const [valueDraft, setValueDraft] = useState(lead.dealValue != null ? String(lead.dealValue) : "");
   const [activities, setActivities] = useState<Activity[] | null>(null);
   const [logType, setLogType] = useState<string | null>(null);
@@ -81,9 +86,8 @@ export function CrmLeadDetail({
   const status = normalizeStatus(lead.status);
   const cleanPhone = lead.phone?.replace(/[^0-9+]/g, "") ?? "";
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lead.name} ${lead.address}`)}`;
-  const suggested = lead.suggestedMessage?.trim() || t("defaultWaMessage", { name: lead.name });
   const template = templates.find((item) => item.id === templateId);
-  const message = template ? fillTemplate(template.body, lead) : suggested;
+  const message = template ? fillTemplate(template.body, lead) : templateId === "followUp" ? generated.whatsappFollowUp : generated.whatsappFirst;
   const dealCurrency = lead.dealCurrency || currency;
 
   const locked = useCallback((trigger: UpgradeTrigger, feature: string) => {
@@ -294,7 +298,9 @@ export function CrmLeadDetail({
             {t("openingMessage")}
           </SectionTitle>
           <div className="mb-3 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setTemplateId("suggested")} aria-pressed={templateId === "suggested"} className={`inline-flex h-8 items-center rounded-full px-3.5 text-[13px] transition-colors duration-150 ${templateId === "suggested" ? "bg-ink text-canvas" : "bg-surface-raised text-ink-muted hover:text-ink"}`}>{tp("templates.suggested")}</button>
+            {(["first", "followUp"] as const).map((id) => (
+              <button key={id} type="button" onClick={() => setTemplateId(id)} aria-pressed={templateId === id} className={`inline-flex h-8 items-center rounded-full px-3.5 text-[13px] transition-colors duration-150 ${templateId === id ? "bg-ink text-canvas" : "bg-surface-raised text-ink-muted hover:text-ink"}`}>{tp(`templates.${id}`)}</button>
+            ))}
             {proCrm && templates.map((item) => (
               <button key={item.id} type="button" onClick={() => setTemplateId(item.id)} aria-pressed={templateId === item.id} className={`inline-flex h-8 max-w-[12rem] items-center truncate rounded-full px-3.5 text-[13px] transition-colors duration-150 ${templateId === item.id ? "bg-ink text-canvas" : "bg-surface-raised text-ink-muted hover:text-ink"}`}>{item.name}</button>
             ))}
@@ -305,6 +311,15 @@ export function CrmLeadDetail({
           </div>
           <p className="whitespace-pre-line rounded-[20px] bg-canvas p-4 text-[15px] leading-relaxed text-ink">{message}</p>
           {promptFor("templates")}
+        </section>
+
+        {/* Call script */}
+        <section>
+          <button type="button" onClick={() => setShowScript((v) => !v)} aria-expanded={showScript} className="flex w-full items-center justify-between gap-3 text-left">
+            <h3 className="text-sm font-medium text-ink">{tp("script.title")}</h3>
+            <span className="text-sm text-accent-ink">{showScript ? tp("script.hide") : tp("script.show")}</span>
+          </button>
+          {showScript && <CallScriptView script={scriptFor(lead)} className="mt-3" />}
         </section>
 
         {/* Activity */}

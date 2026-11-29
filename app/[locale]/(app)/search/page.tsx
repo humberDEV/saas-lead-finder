@@ -623,6 +623,7 @@ export default function Dashboard() {
           suggestedMessage: place.suggestedMessage,
           temperature: place.temperature,
           scoreLabel: place.scoreLabel,
+          niche: lastSearchNiche || null,
           source: "search",
         }),
       });

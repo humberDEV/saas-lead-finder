@@ -7,6 +7,7 @@ import { ArrowUpRight, CreditCard, LogOut, Mail, Settings2 } from "lucide-react"
 import { useTranslations } from "next-intl";
 import { useSidebar } from "../SidebarContext";
 import { ReferralCard } from "@/components/settings/ReferralCard";
+import { MessageSettings } from "@/components/settings/MessageSettings";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return <section>
@@ -90,6 +91,8 @@ export default function SettingsPage() {
             </button>}
             {portalError && <p role="alert" className="border-t border-neutral-800 px-5 py-3 text-xs text-red-300">{t("portalError")}</p>}
           </Section>
+
+          <Section title={t("sectionMessages")}><MessageSettings /></Section>
 
           <Section title={t("sectionEmails")}>
             <div className="flex items-start gap-4 px-5 py-5">

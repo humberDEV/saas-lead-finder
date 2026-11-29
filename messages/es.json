@@ -956,6 +956,7 @@
     "searchNow": "Buscar ahora"
   },
   "settings": {
+    "sectionMessages": "Tus mensajes",
     "sectionEmails": "Emails",
     "digestDaily": "Tu lista de hoy, cada mañana",
     "digestDailySub": "A primera hora: seguimientos del día, vencidos y negocios nuevos por llamar.",
@@ -1147,7 +1148,10 @@
     ]
   },
   "crmPro": {
-    "stageGroup": {"saved": "En Guardados", "clients": "En Clientes"},
+    "stageGroup": {
+      "saved": "En Guardados",
+      "clients": "En Clientes"
+    },
     "toClients": "Le interesa",
     "markLost": "Marcar como perdido",
     "backToSaved": "Volver a Guardados",
@@ -1213,7 +1217,10 @@
         "title": "Ve cuánto dinero tienes en juego",
         "body": "Pro suma el valor de cada oportunidad abierta y de lo que cierras cada semana."
       },
-      "morning_email": {"title": "Esta lista, en tu email cada mañana", "body": "Con Pro te llega a primera hora a quién llamar hoy, los seguimientos vencidos y los nuevos, con un botón que abre el modo llamada."}
+      "morning_email": {
+        "title": "Esta lista, en tu email cada mañana",
+        "body": "Con Pro te llega a primera hora a quién llamar hoy, los seguimientos vencidos y los nuevos, con un botón que abre el modo llamada."
+      }
     },
     "cap": {
       "label": "Leads abiertos",
@@ -1296,7 +1303,9 @@
           "name": "Seguimiento",
           "body": "Hola, ¿pudisteis ver lo que os envié para {nombre}? Si os encaja, esta semana tengo hueco para dejarla lista."
         }
-      ]
+      ],
+      "first": "Primer mensaje",
+      "followUp": "Seguimiento"
     },
     "activity": {
       "title": "Historial",
@@ -1337,7 +1346,20 @@
       },
       "skip": "Saltar",
       "emptyQueueTitle": "No hay nadie a quien llamar",
-      "emptyQueueBody": "Guarda negocios con teléfono desde la búsqueda y vuelve aquí."
+      "emptyQueueBody": "Guarda negocios con teléfono desde la búsqueda y vuelve aquí.",
+      "showScript": "Ver guion",
+      "hideScript": "Ocultar guion"
+    },
+    "script": {
+      "title": "Guion de llamada",
+      "show": "Ver",
+      "hide": "Ocultar",
+      "opener": "Para empezar",
+      "questions": "Pregunta",
+      "objections": "Si te dice…",
+      "close": "Para cerrar",
+      "copy": "Copiar",
+      "copied": "Copiado"
     }
   },
   "appPricing": {
@@ -1659,5 +1681,42 @@
       "done": "¡Genial!",
       "skip": "Ahora no"
     }
+  },
+  "messageSettings": {
+    "name": "Tu nombre en los mensajes",
+    "nameHint": "Así te presentas: «Soy Humberto».",
+    "namePlaceholder": "Tu nombre",
+    "offer": "A qué te dedicas",
+    "offerKinds": {
+      "web": "Hago páginas web",
+      "custom": "Otra cosa"
+    },
+    "offerPrefix": "Me dedico a",
+    "offerPlaceholder": "gestionar redes sociales para negocios locales",
+    "tone": "Tono",
+    "tones": {
+      "cercano": {
+        "name": "Cercano",
+        "hint": "Como hablarías con un vecino del barrio"
+      },
+      "profesional": {
+        "name": "Profesional",
+        "hint": "Formal, con propuesta y sin prisas"
+      },
+      "directo": {
+        "name": "Directo",
+        "hint": "Dos frases y una pregunta"
+      }
+    },
+    "preview": "Así sonará",
+    "previewFirst": "Primer WhatsApp",
+    "previewCall": "Al llamar",
+    "country": "País del ejemplo",
+    "countries": {
+      "es": "España",
+      "latam": "Latinoamérica"
+    },
+    "countryNote": "Huntly adapta cada mensaje al país del negocio (vosotros en España, ustedes en Latinoamérica), a su sector, su ciudad y sus reseñas.",
+    "saved": "Guardado"
   }
 }

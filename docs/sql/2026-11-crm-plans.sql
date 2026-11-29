@@ -51,6 +51,14 @@ CREATE TABLE IF NOT EXISTS daily_activity (
   PRIMARY KEY (user_id, day)
 );
 
+-- ── 1e. Mensajes: tono, a qué te dedicas y tu nombre ──────────
+ALTER TABLE users ADD COLUMN IF NOT EXISTS msg_tone text NOT NULL DEFAULT 'cercano';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS offer_kind text NOT NULL DEFAULT 'web';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS offer_text text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sender_name text;
+-- Nicho del negocio (de la búsqueda) para elegir mensajes y guiones.
+ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS niche text;
+
 -- ── 2. CRM: seguimiento y valor por oportunidad ───────────────
 ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS next_follow_up_at timestamptz;
 ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS deal_value numeric(14,2);

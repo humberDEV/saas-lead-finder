@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { DEFAULT_PREFS, type MessagePrefs } from "@/lib/messages/library";
 
 
 export type PlanLimitsState = {
@@ -24,6 +25,8 @@ interface SidebarContextType {
   trial: TrialState;
   emailDigest: boolean;
   setEmailDigest: (on: boolean) => void;
+  messagePrefs: MessagePrefs;
+  setMessagePrefs: (prefs: MessagePrefs) => void;
   refreshCredits: () => void;
   historyVersion: number;
   newSearchVersion: number;
@@ -43,6 +46,8 @@ const SidebarContext = createContext<SidebarContextType>({
   trial: { endsAt: null, eligible: true },
   emailDigest: true,
   setEmailDigest: () => {},
+  messagePrefs: DEFAULT_PREFS,
+  setMessagePrefs: () => {},
   refreshCredits: () => {},
   historyVersion: 0,
   newSearchVersion: 0,
@@ -64,6 +69,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrency] = useState("EUR");
   const [trial, setTrial] = useState<TrialState>({ endsAt: null, eligible: true });
   const [emailDigest, setEmailDigest] = useState(true);
+  const [messagePrefs, setMessagePrefs] = useState<MessagePrefs>(DEFAULT_PREFS);
   const [creditsTick, setCreditsTick] = useState(0);
 
   const refreshCredits = useCallback(() => setCreditsTick((v) => v + 1), []);
@@ -79,6 +85,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
         if (typeof d.currency === "string") setCurrency(d.currency);
         if (d.trial) setTrial(d.trial);
         if (typeof d.emailDigest === "boolean") setEmailDigest(d.emailDigest);
+        if (d.messagePrefs) setMessagePrefs(d.messagePrefs);
       })
       .catch(() => null);
   }, [creditsTick]);
@@ -94,6 +101,8 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
         trial,
         emailDigest,
         setEmailDigest,
+        messagePrefs,
+        setMessagePrefs,
         refreshCredits,
         historyVersion,
         newSearchVersion,

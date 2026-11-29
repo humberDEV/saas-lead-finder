@@ -8,6 +8,7 @@ import { ArrowRight, CalendarClock, Download, Lock, MessageCircle, MessageSquare
 import { useSidebar } from "@/app/[locale]/(app)/SidebarContext";
 import { useLeads } from "@/hooks/useLeads";
 import { useTimedToast } from "@/hooks/useTimedToast";
+import { useMessages } from "@/hooks/useMessages";
 import { AppToast } from "@/components/ui/AppToast";
 import ScoreNote from "@/components/ScoreNote";
 import { CallSession } from "./CallSession";
@@ -35,6 +36,7 @@ export default function SavedView() {
   const { limits, currency } = useSidebar();
   const { leads, loading, error, templates, setTemplates, patchLead, markActivity, deleteLead, proCrm } = useLeads();
   const { toast, show: showToast, dismiss: dismissToast } = useTimedToast();
+  const { whatsappFor } = useMessages();
   const [tab, setTab] = useState<Tab>("new");
   const [tabTouched, setTabTouched] = useState(false);
   const [query, setQuery] = useState("");
@@ -255,7 +257,7 @@ export default function SavedView() {
                           ) : (
                             <>
                               {lead.phone && lead.hasWhatsapp && (
-                                <a href={`https://wa.me/${phone}?text=${encodeURIComponent(lead.suggestedMessage ?? "")}`} target="_blank" rel="noopener noreferrer" onClick={() => touchLead(lead.id, "whatsapp")} aria-label={`WhatsApp ${lead.name}`} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-line hover:text-ink">
+                                <a href={`https://wa.me/${phone}?text=${encodeURIComponent(whatsappFor(lead))}`} target="_blank" rel="noopener noreferrer" onClick={() => touchLead(lead.id, "whatsapp")} aria-label={`WhatsApp ${lead.name}`} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-line hover:text-ink">
                                   <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
                                 </a>
                               )}

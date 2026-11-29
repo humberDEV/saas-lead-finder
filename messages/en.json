@@ -958,6 +958,7 @@
     "searchNow": "Search now"
   },
   "settings": {
+    "sectionMessages": "Your messages",
     "sectionEmails": "Emails",
     "digestDaily": "Today's list, every morning",
     "digestDailySub": "First thing: today's follow-ups, overdue ones and new businesses to call.",
@@ -1149,7 +1150,10 @@
     ]
   },
   "crmPro": {
-    "stageGroup": {"saved": "In Saved", "clients": "In Clients"},
+    "stageGroup": {
+      "saved": "In Saved",
+      "clients": "In Clients"
+    },
     "toClients": "Interested",
     "markLost": "Mark as lost",
     "backToSaved": "Back to Saved",
@@ -1215,7 +1219,10 @@
         "title": "See how much money is on the table",
         "body": "Pro adds up the value of every open deal and of what you close each week."
       },
-      "morning_email": {"title": "This list in your inbox every morning", "body": "With Pro you get who to call today, overdue follow-ups and new leads first thing, with a button that opens call mode."}
+      "morning_email": {
+        "title": "This list in your inbox every morning",
+        "body": "With Pro you get who to call today, overdue follow-ups and new leads first thing, with a button that opens call mode."
+      }
     },
     "cap": {
       "label": "Open leads",
@@ -1298,7 +1305,9 @@
           "name": "Follow-up",
           "body": "Hi, did you get a chance to look at what I sent for {name}? If it works for you, I have time this week to get it live."
         }
-      ]
+      ],
+      "first": "First message",
+      "followUp": "Follow-up"
     },
     "activity": {
       "title": "History",
@@ -1339,7 +1348,20 @@
       },
       "skip": "Skip",
       "emptyQueueTitle": "Nobody to call",
-      "emptyQueueBody": "Save businesses with a phone number from search and come back."
+      "emptyQueueBody": "Save businesses with a phone number from search and come back.",
+      "showScript": "Show script",
+      "hideScript": "Hide script"
+    },
+    "script": {
+      "title": "Call script",
+      "show": "Show",
+      "hide": "Hide",
+      "opener": "To open",
+      "questions": "Ask",
+      "objections": "If they say…",
+      "close": "To close",
+      "copy": "Copy",
+      "copied": "Copied"
     }
   },
   "appPricing": {
@@ -1661,5 +1683,42 @@
       "done": "Great!",
       "skip": "Not now"
     }
+  },
+  "messageSettings": {
+    "name": "Your name in messages",
+    "nameHint": "How you introduce yourself.",
+    "namePlaceholder": "Your name",
+    "offer": "What you do",
+    "offerKinds": {
+      "web": "I build websites",
+      "custom": "Something else"
+    },
+    "offerPrefix": "I",
+    "offerPlaceholder": "manage social media for local businesses",
+    "tone": "Tone",
+    "tones": {
+      "cercano": {
+        "name": "Friendly",
+        "hint": "Like talking to a neighbour"
+      },
+      "profesional": {
+        "name": "Professional",
+        "hint": "Formal, with a proposal"
+      },
+      "directo": {
+        "name": "Direct",
+        "hint": "Two sentences and a question"
+      }
+    },
+    "preview": "How it will sound",
+    "previewFirst": "First WhatsApp",
+    "previewCall": "On the call",
+    "country": "Example country",
+    "countries": {
+      "es": "Spain",
+      "latam": "Latin America"
+    },
+    "countryNote": "Huntly adapts every message to the business's country, sector, city and reviews.",
+    "saved": "Saved"
   }
 }

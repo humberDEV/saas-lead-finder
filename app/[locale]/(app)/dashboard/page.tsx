@@ -8,6 +8,7 @@ import { useUser } from "@clerk/nextjs";
 import { ArrowRight, MessageCircle, Phone, Search, X } from "lucide-react";
 import { useSidebar } from "../SidebarContext";
 import { useLeads } from "@/hooks/useLeads";
+import { useMessages } from "@/hooks/useMessages";
 import ScoreNote from "@/components/ScoreNote";
 import StreakCard from "@/components/today/StreakCard";
 import { PipelineOverview } from "@/components/crm/PipelineOverview";
@@ -38,6 +39,7 @@ function Today() {
   const { user } = useUser();
   const { limits, currency, plan } = useSidebar();
   const { leads, loading, error, templates, setTemplates, patchLead, markActivity, deleteLead, proCrm } = useLeads();
+  const { whatsappFor } = useMessages();
   const [session, setSession] = useState<Lead[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [showTemplates, setShowTemplates] = useState(false);
@@ -182,7 +184,7 @@ function Today() {
                             <span className="mt-0.5 block truncate text-[13px] text-ink-muted">{cityFromAddress(lead.address)}{lead.scoreLabel ? ` · ${lead.scoreLabel}` : ""}</span>
                           </button>
                           {lead.hasWhatsapp && (
-                            <a href={`https://wa.me/${phone}?text=${encodeURIComponent(lead.suggestedMessage ?? "")}`} target="_blank" rel="noopener noreferrer" onClick={() => touchLead(lead.id, "whatsapp")} aria-label={`${t("whatsapp")} ${lead.name}`} className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-line hover:text-ink">
+                            <a href={`https://wa.me/${phone}?text=${encodeURIComponent(whatsappFor(lead))}`} target="_blank" rel="noopener noreferrer" onClick={() => touchLead(lead.id, "whatsapp")} aria-label={`${t("whatsapp")} ${lead.name}`} className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-line hover:text-ink">
                               <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
                             </a>
                           )}

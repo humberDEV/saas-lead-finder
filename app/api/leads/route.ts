@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     const {
       name, address, phone, score, status, notes,
       website, hasWebsite, hasWhatsapp, rating, reviewCount,
-      suggestedMessage, temperature, scoreLabel, source,
+      suggestedMessage, temperature, scoreLabel, source, niche,
     } = body;
 
     const user = await getOrCreateUser(userId);
@@ -72,6 +72,7 @@ export async function POST(req: Request) {
         suggestedMessage,
         temperature,
         scoreLabel,
+        niche: typeof niche === "string" ? niche.slice(0, 80) : null,
       },
     });
 

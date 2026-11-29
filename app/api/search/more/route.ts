@@ -3,7 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
 import { getOrCreateUser } from "@/lib/tokens";
 import { cleanQueryText, memoryLimit, tooManyRequests, tryLock, unlock } from "@/lib/rate-limit";
-import { cacheKey, dedupeAndSort, mapPlace, placesCache, textSearch } from "@/lib/places";
+import { cacheKey, dedupeAndSort, mapPlace, messagePrefsFor, placesCache, textSearch } from "@/lib/places";
 
 /**
  * GET ?niche&city&locale&historyId — the next 20 results of a search.
@@ -57,7 +57,7 @@ export async function GET(request: Request) {
       const history = await db.searchHistory.findById({ id: historyId, userId: user.id }).catch(() => null);
       existing = (history?.results as any[]) ?? [];
     }
-    const fresh = dedupeAndSort(page2.map((place) => mapPlace(place, locale)), existing);
+    const fresh = dedupeAndSort(page2.map((place) => mapPlace(place, locale, { prefs: messagePrefsFor(user), niche })), existing);
 
     if (historyId && fresh.length) {
       await db.searchHistory.appendResults({ id: historyId, userId: user.id, results: fresh }).catch((err) => {

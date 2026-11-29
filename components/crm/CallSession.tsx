@@ -7,6 +7,8 @@ import { ArrowRight, Copy, MessageCircle, Phone, SkipForward, X } from "lucide-r
 import NoteGauge from "@/components/NoteGauge";
 import { toNote } from "@/lib/score";
 import { followUpInDays } from "./FollowUpPicker";
+import { CallScriptView } from "./CallScriptView";
+import { useMessages } from "@/hooks/useMessages";
 import { UpgradePrompt } from "./UpgradePrompt";
 import { fillTemplate, touchLead, trackClient, type Lead, type MessageTemplate, type Status } from "./crm-constants";
 import type { LeadPatch } from "./CrmLeadDetail";
@@ -52,7 +54,9 @@ export function CallSession({
   const lead = index < order.length ? byId.get(order[index]) ?? null : null;
   const done = index >= order.length;
   const template = templates[0];
-  const message = lead ? (template ? fillTemplate(template.body, lead) : lead.suggestedMessage?.trim() || tc("defaultWaMessage", { name: lead.name })) : "";
+  const { whatsappFor, scriptFor } = useMessages();
+  const [showScript, setShowScript] = useState(true);
+  const message = lead ? (template ? fillTemplate(template.body, lead) : whatsappFor(lead)) : "";
   const cleanPhone = lead?.phone?.replace(/[^0-9+]/g, "") ?? "";
   const handled = Object.values(tally).reduce((sum, n) => sum + n, 0) - tally.skipped;
 
@@ -197,6 +201,13 @@ export function CallSession({
             </div>
 
             {lead.notes && <p className="mt-6 rounded-[20px] bg-surface p-4 text-[15px] leading-relaxed text-ink-muted">{lead.notes}</p>}
+
+            <div className="mt-6">
+              <button type="button" onClick={() => setShowScript((v) => !v)} aria-expanded={showScript} className="text-sm text-accent-ink transition-colors duration-150 hover:text-ink">
+                {showScript ? t("hideScript") : t("showScript")}
+              </button>
+              {showScript && <CallScriptView script={scriptFor(lead)} compact className="mt-3" />}
+            </div>
 
             <div className="mt-10">
               <p className="mb-3 text-sm text-ink-muted">{t("howWasIt")}</p>

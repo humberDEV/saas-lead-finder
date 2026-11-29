@@ -1,7 +1,7 @@
 import { parsePhoneNumber } from "libphonenumber-js/max";
 import { supabase } from "./supabase";
 import { calculateOpportunityScore } from "./score";
-import { generateContactMessage } from "./message";
+import { buildMessages, DEFAULT_PREFS, type MessagePrefs } from "./messages/library";
 
 /**
  * Google Places (New) text search, one page (20 results) at a time.
@@ -43,7 +43,7 @@ function hasWhatsappNumber(phone: string | null): boolean {
   }
 }
 
-export function mapPlace(place: any, locale: "es" | "en") {
+export function mapPlace(place: any, locale: "es" | "en", opts: { prefs?: MessagePrefs; niche?: string | null } = {}) {
   const hasWebsite = !!place.websiteUri;
   const rating = place.rating || 0;
   const userRatingsTotal = place.userRatingCount || 0;
@@ -51,9 +51,15 @@ export function mapPlace(place: any, locale: "es" | "en") {
   const phone = place.internationalPhoneNumber || place.nationalPhoneNumber || null;
   const { score, explanation, temperature, label } = calculateOpportunityScore(hasWebsite, rating, userRatingsTotal, businessStatus, phone);
   const name = place.displayName?.text || "Sin nombre";
+  const address = place.formattedAddress || "";
+  const suggestedMessage = buildMessages(
+    { name, address, phone, rating, reviewCount: userRatingsTotal, hasWebsite, niche: opts.niche },
+    opts.prefs ?? DEFAULT_PREFS,
+    locale
+  ).whatsappFirst;
   return {
     name,
-    address: place.formattedAddress || "",
+    address,
     phone,
     has_whatsapp: hasWhatsappNumber(phone),
     website: place.websiteUri || null,
@@ -67,7 +73,7 @@ export function mapPlace(place: any, locale: "es" | "en") {
     temperature,
     scoreLabel: label,
     scoreExplanation: explanation,
-    suggestedMessage: generateContactMessage(name, hasWebsite, userRatingsTotal, rating, locale, place.websiteUri || null),
+    suggestedMessage,
   };
 }
 
@@ -113,3 +119,8 @@ export const placesCache = {
     if (error) console.error("[places_cache] page 2 not saved:", error.message);
   },
 };
+
+/** The user's message prefs, signing with their saved name or their first name. */
+export function messagePrefsFor(user: { messagePrefs: MessagePrefs; name: string | null }): MessagePrefs {
+  return { ...user.messagePrefs, sender: user.messagePrefs.sender || user.name?.split(" ")[0] || null };
+}

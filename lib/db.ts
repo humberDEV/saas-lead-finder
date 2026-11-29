@@ -42,6 +42,12 @@ function toUser(row: any) {
     timezone: (row.timezone ?? null) as string | null,
     /** Morning email (Pro, Agency) or Monday summary (Go). Missing column = on. */
     emailDigest: row.email_digest !== false,
+    /** Opening messages: tone, what you sell and the name you sign with. */
+    messagePrefs: {
+      tone: (["cercano", "profesional", "directo"].includes(row.msg_tone) ? row.msg_tone : "cercano") as "cercano" | "profesional" | "directo",
+      offer: { kind: (row.offer_kind === "custom" ? "custom" : "web") as "web" | "custom", text: (row.offer_text ?? null) as string | null },
+      sender: (row.sender_name ?? null) as string | null,
+    },
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -66,6 +72,7 @@ function toLead(row: any) {
     suggestedMessage: row.suggested_message ?? null,
     temperature: row.temperature ?? null,
     scoreLabel: row.score_label ?? null,
+    niche: (row.niche ?? null) as string | null,
     nextFollowUpAt: row.next_follow_up_at ?? null,
     dealValue: row.deal_value === null || row.deal_value === undefined ? null : Number(row.deal_value),
     dealCurrency: row.deal_currency ?? null,
@@ -153,7 +160,7 @@ export const db = {
 
     /** Best-effort: columns exist once docs/sql/2026-11-crm-plans.sql has run. */
     /** Best-effort profile fields that only exist once the phase-2 SQL has run. */
-    async setPrefs(clerkId: string, data: { timezone?: string; email_digest?: boolean }) {
+    async setPrefs(clerkId: string, data: { timezone?: string; email_digest?: boolean; msg_tone?: string; offer_kind?: string; offer_text?: string | null; sender_name?: string | null }) {
       const { error } = await supabase.from("users").update(data).eq("clerk_id", clerkId);
       if (error) console.error("[db] prefs not updated:", error.message);
     },
@@ -311,11 +318,10 @@ export const db = {
         suggestedMessage?: string | null;
         temperature?: string | null;
         scoreLabel?: string | null;
+        niche?: string | null;
       };
     }) {
-      const { data: row, error } = await supabase
-        .from("saved_leads")
-        .insert({
+      const base = {
           user_id: data.userId,
           name: data.name,
           address: data.address,
@@ -331,9 +337,10 @@ export const db = {
           suggested_message: data.suggestedMessage ?? null,
           temperature: data.temperature ?? null,
           score_label: data.scoreLabel ?? null,
-        })
-        .select()
-        .single();
+      };
+      let { data: row, error } = await supabase.from("saved_leads").insert({ ...base, niche: data.niche ?? null }).select().single();
+      // Before the phase-4 SQL the niche column doesn't exist: save without it.
+      if (error && /column|schema cache/i.test(error.message)) ({ data: row, error } = await supabase.from("saved_leads").insert(base).select().single());
       if (error) throw error;
       return toLead(row)!;
     },

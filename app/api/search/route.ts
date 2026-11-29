@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { getOrCreateUser } from "@/lib/tokens";
 import { trackEvent } from "@/lib/events";
 import { supabase } from "@/lib/supabase";
-import { cacheKey, dedupeAndSort, mapPlace, placesCache, textSearch } from "@/lib/places";
+import { cacheKey, dedupeAndSort, mapPlace, messagePrefsFor, placesCache, textSearch } from "@/lib/places";
 import { countLeadOpportunities } from "@/lib/count-opportunities";
 import {
   cleanQueryText,
@@ -116,7 +116,7 @@ export async function GET(request: Request) {
       await placesCache.setPage1(key, page.places, page.nextPageToken);
     }
 
-    const uniquePlaces = dedupeAndSort(rawPlaces.map((place) => mapPlace(place, locale)));
+    const uniquePlaces = dedupeAndSort(rawPlaces.map((place) => mapPlace(place, locale, { prefs: messagePrefsFor(user), niche })));
 
     // Descontar crédito solo si hay leads reales (sin web + contactables)
     const hasOpportunities = uniquePlaces.some((p: any) => p.score >= 40);
