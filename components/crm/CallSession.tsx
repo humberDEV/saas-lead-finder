@@ -8,7 +8,7 @@ import NoteGauge from "@/components/NoteGauge";
 import { toNote } from "@/lib/score";
 import { followUpInDays } from "./FollowUpPicker";
 import { UpgradePrompt } from "./UpgradePrompt";
-import { fillTemplate, touchStreak, trackClient, type Lead, type MessageTemplate, type Status } from "./crm-constants";
+import { fillTemplate, touchLead, trackClient, type Lead, type MessageTemplate, type Status } from "./crm-constants";
 import type { LeadPatch } from "./CrmLeadDetail";
 
 type Outcome = "no_answer" | "callback" | "interested" | "won" | "not_interested";
@@ -71,7 +71,7 @@ export function CallSession({
 
   const log = useCallback(async (type: string, body?: string) => {
     if (!lead) return;
-    if (!proCrm) { touchStreak(); return; }
+    if (!proCrm || type === "whatsapp") { if (type === "call" || type === "whatsapp") touchLead(lead.id, type as "call" | "whatsapp"); return; }
     try {
       const response = await fetch(`/api/leads/${lead.id}/activities`, {
         method: "POST",

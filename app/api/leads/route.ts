@@ -7,7 +7,7 @@ import { trackEvent } from "@/lib/events";
 import { isSupportedCurrency } from "@/lib/currency";
 import { recordActivity } from "@/lib/streak";
 
-const VALID_STATUSES = ["PENDIENTE", "CONTACTADO", "EN_CONTACTO", "INTERESADO", "CERRADO", "DESCARTADO"];
+const VALID_STATUSES = ["PENDIENTE", "CONTACTADO", "EN_CONTACTO", "INTERESADO", "PROPUESTA", "NEGOCIACION", "CERRADO", "PERDIDO", "DESCARTADO"];
 const MAX_DEAL_VALUE = 100_000_000;
 
 function leadCapResponse(limit: number, open: number) {
@@ -137,8 +137,9 @@ export async function PATCH(req: Request) {
         }
       }
       patch.status = status;
+      patch.stage_changed_at = new Date().toISOString();
       // Closing a lead clears its pending follow-up.
-      if ((status === "CERRADO" || status === "DESCARTADO") && current.nextFollowUpAt) patch.next_follow_up_at = null;
+      if ((status === "CERRADO" || status === "DESCARTADO" || status === "PERDIDO") && current.nextFollowUpAt) patch.next_follow_up_at = null;
     }
 
     if (notes !== undefined) patch.notes = typeof notes === "string" ? notes.slice(0, 5000) : null;
@@ -172,7 +173,7 @@ export async function PATCH(req: Request) {
     const lead = await db.savedLead.update({ where: { id: leadId, userId: user.id }, data: patch });
 
     // Moving a lead forward is work: it counts for the streak.
-    if (patch.status && patch.status !== "DESCARTADO") await recordActivity(user.id, user.timezone);
+    if (patch.status && patch.status !== "DESCARTADO" && patch.status !== "PERDIDO") await recordActivity(user.id, user.timezone);
 
     if (limits.proCrm && patch.status) {
       await db.leadActivity

@@ -12,7 +12,7 @@ import { SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { FollowUpPicker } from "./FollowUpPicker";
 import { UpgradePrompt, type UpgradeTrigger } from "./UpgradePrompt";
 import {
-  ACTIVE_STATUSES, fillTemplate, normalizeStatus, STATUS_LABEL_KEYS, touchStreak, trackClient,
+  fillTemplate, isProspect, normalizeStatus, PROSPECT_STATUSES, SALES_STATUSES, STATUS_LABEL_KEYS, touchLead, trackClient,
   type Activity, type Lead, type MessageTemplate, type Status,
 } from "./crm-constants";
 
@@ -108,8 +108,7 @@ export function CrmLeadDetail({
   }, [confirmDelete]);
 
   const logActivity = async (type: string, body?: string) => {
-    // Go has no activity log, but every contact still counts for the streak.
-    if (!proCrm) { if (type !== "note") touchStreak(); return; }
+    if (!proCrm) return;
     try {
       const response = await fetch(`/api/leads/${lead.id}/activities`, {
         method: "POST",
@@ -192,23 +191,38 @@ export function CrmLeadDetail({
       </div>
 
       <div className="min-h-0 flex-1 space-y-7 overflow-y-auto px-6 pb-8">
-        {/* Stage */}
+        {/* Stage: Guardados (to call) or Clientes (interested → won) */}
         <section>
-          <SectionTitle>{t("stage")}</SectionTitle>
-          <div role="radiogroup" aria-label={t("stage")} className="grid grid-cols-2 gap-1 rounded-[18px] bg-canvas p-1 sm:grid-cols-4">
-            {ACTIVE_STATUSES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                role="radio"
-                aria-checked={status === item}
-                onClick={() => status !== item && setStatus(item)}
-                className={`h-9 rounded-[14px] px-2 text-[13px] transition-colors duration-150 ${status === item ? "bg-surface-raised font-medium text-ink shadow-soft" : "text-ink-muted hover:text-ink"}`}
-              >
-                {t(STATUS_LABEL_KEYS[item])}
+          <SectionTitle aside={<span className="text-xs text-ink-faint">{isProspect(status) || status === "DESCARTADO" ? tp("stageGroup.saved") : tp("stageGroup.clients")}</span>}>{t("stage")}</SectionTitle>
+          {isProspect(status) || status === "DESCARTADO" ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <div role="radiogroup" aria-label={t("stage")} className="grid flex-1 grid-cols-2 gap-1 rounded-[18px] bg-canvas p-1">
+                {PROSPECT_STATUSES.map((item) => (
+                  <button key={item} type="button" role="radio" aria-checked={status === item} onClick={() => status !== item && setStatus(item)} className={`h-9 rounded-[14px] px-2 text-[13px] transition-colors duration-150 ${status === item ? "bg-surface-raised font-medium text-ink shadow-soft" : "text-ink-muted hover:text-ink"}`}>
+                    {t(STATUS_LABEL_KEYS[item])}
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={() => setStatus("INTERESADO")} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover">
+                {tp("toClients")}<ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
               </button>
-            ))}
-          </div>
+            </div>
+          ) : (
+            <>
+              <div role="radiogroup" aria-label={t("stage")} className="grid grid-cols-2 gap-1 rounded-[18px] bg-canvas p-1 sm:grid-cols-4">
+                {SALES_STATUSES.map((item) => (
+                  <button key={item} type="button" role="radio" aria-checked={status === item} onClick={() => status !== item && setStatus(item)} className={`h-9 rounded-[14px] px-2 text-[13px] transition-colors duration-150 ${status === item ? "bg-surface-raised font-medium text-ink shadow-soft" : "text-ink-muted hover:text-ink"}`}>
+                    {t(STATUS_LABEL_KEYS[item])}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                {status !== "PERDIDO" && <button type="button" onClick={() => setStatus("PERDIDO")} className="text-ink-muted transition-colors duration-150 hover:text-danger">{tp("markLost")}</button>}
+                {status === "PERDIDO" && <span className="text-danger">{t(STATUS_LABEL_KEYS.PERDIDO)}</span>}
+                <button type="button" onClick={() => setStatus("CONTACTADO")} className="text-ink-muted transition-colors duration-150 hover:text-ink">{tp("backToSaved")}</button>
+              </div>
+            </>
+          )}
           {capError && promptFor("lead_cap")}
         </section>
 
@@ -216,10 +230,10 @@ export function CrmLeadDetail({
         <section>
           <div className="grid grid-cols-3 gap-2">
             {lead.phone && lead.hasWhatsapp ? (
-              <a href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" onClick={() => logActivity("whatsapp")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-3 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover"><MessageCircle className="h-4 w-4" strokeWidth={1.75} />{t("whatsapp")}</a>
+              <a href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" onClick={() => { touchLead(lead.id, "whatsapp"); if (proCrm) setActivities((c) => [{ id: `local-wa-${Date.now()}`, leadId: lead.id, type: "whatsapp", body: null, createdAt: new Date().toISOString() }, ...(c ?? [])]); }} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-3 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover"><MessageCircle className="h-4 w-4" strokeWidth={1.75} />{t("whatsapp")}</a>
             ) : <span />}
             {lead.phone ? (
-              <a href={`tel:${cleanPhone}`} onClick={() => logActivity("call")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-surface-raised px-3 text-sm text-ink transition-colors duration-150 hover:bg-line"><Phone className="h-4 w-4" strokeWidth={1.75} />{t("call")}</a>
+              <a href={`tel:${cleanPhone}`} onClick={() => { touchLead(lead.id, "call"); if (proCrm) setActivities((c) => [{ id: `local-call-${Date.now()}`, leadId: lead.id, type: "call", body: null, createdAt: new Date().toISOString() }, ...(c ?? [])]); }} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-surface-raised px-3 text-sm text-ink transition-colors duration-150 hover:bg-line"><Phone className="h-4 w-4" strokeWidth={1.75} />{t("call")}</a>
             ) : <span />}
             <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-surface-raised px-3 text-sm text-ink transition-colors duration-150 hover:bg-line"><ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />{t("openMaps")}</a>
           </div>

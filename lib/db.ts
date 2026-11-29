@@ -70,6 +70,7 @@ function toLead(row: any) {
     dealValue: row.deal_value === null || row.deal_value === undefined ? null : Number(row.deal_value),
     dealCurrency: row.deal_currency ?? null,
     lastActivityAt: row.last_activity_at ?? null,
+    stageChangedAt: row.stage_changed_at ?? row.updated_at ?? row.created_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -97,7 +98,7 @@ function toTemplate(row: any) {
 }
 
 /** Lead statuses that count as open work (against the Go cap). */
-export const OPEN_LEAD_STATUSES = ["PENDIENTE", "CONTACTADO", "EN_CONTACTO", "INTERESADO"];
+export const OPEN_LEAD_STATUSES = ["PENDIENTE", "CONTACTADO", "EN_CONTACTO", "INTERESADO", "PROPUESTA", "NEGOCIACION"];
 
 export const db = {
   user: {
@@ -369,15 +370,18 @@ export const db = {
         deal_value?: number | null;
         deal_currency?: string | null;
         last_activity_at?: string;
+        stage_changed_at?: string;
       };
     }) {
-      const { data: row, error } = await supabase
-        .from("saved_leads")
-        .update(data)
-        .eq("id", where.id)
-        .eq("user_id", where.userId)
-        .select()
-        .single();
+      const run = (patch: Record<string, unknown>) =>
+        supabase.from("saved_leads").update(patch).eq("id", where.id).eq("user_id", where.userId).select().single();
+      let { data: row, error } = await run(data);
+      // Before the CRM SQL has run, the newer columns don't exist: keep the core change.
+      if (error && /column|schema cache/i.test(error.message)) {
+        const { stage_changed_at, last_activity_at, ...core } = data;
+        void stage_changed_at; void last_activity_at;
+        ({ data: row, error } = await run(core));
+      }
       if (error) throw error;
       return toLead(row)!;
     },

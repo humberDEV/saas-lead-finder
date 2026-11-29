@@ -66,6 +66,16 @@ export function useLeads() {
     }
   }, []);
 
+  // Calls / WhatsApp opened anywhere update the lead's "last attempt" here too.
+  useEffect(() => {
+    const onTouch = (event: Event) => {
+      const { leadId, at } = (event as CustomEvent<{ leadId: string; at: string }>).detail ?? {};
+      if (leadId) setLeads((current) => current.map((lead) => (lead.id === leadId ? { ...lead, lastActivityAt: at } : lead)));
+    };
+    window.addEventListener("huntly:touch", onTouch);
+    return () => window.removeEventListener("huntly:touch", onTouch);
+  }, []);
+
   const markActivity = useCallback((leadId: string, at: string) => {
     setLeads((current) => current.map((lead) => (lead.id === leadId ? { ...lead, lastActivityAt: at } : lead)));
     window.dispatchEvent(new Event("huntly:streak"));

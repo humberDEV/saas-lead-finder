@@ -12,10 +12,10 @@ import ScoreNote from "@/components/ScoreNote";
 import StreakCard from "@/components/today/StreakCard";
 import { PipelineOverview } from "@/components/crm/PipelineOverview";
 import { CallSession } from "@/components/crm/CallSession";
-import { CrmLeadDetail } from "@/components/crm/CrmLeadDetail";
+import { LeadDrawer } from "@/components/crm/LeadDrawer";
 import { TemplatesDialog } from "@/components/crm/TemplatesDialog";
 import { UpgradePrompt } from "@/components/crm/UpgradePrompt";
-import { cityFromAddress, isDueToday, isOpenStatus, normalizeStatus, touchStreak, type Lead } from "@/components/crm/crm-constants";
+import { cityFromAddress, isDueToday, isOpenStatus, normalizeStatus, touchLead, type Lead } from "@/components/crm/crm-constants";
 
 type RecentSearch = { id: string; niche: string; city: string; result_count: number; created_at: string };
 
@@ -182,11 +182,11 @@ function Today() {
                             <span className="mt-0.5 block truncate text-[13px] text-ink-muted">{cityFromAddress(lead.address)}{lead.scoreLabel ? ` · ${lead.scoreLabel}` : ""}</span>
                           </button>
                           {lead.hasWhatsapp && (
-                            <a href={`https://wa.me/${phone}?text=${encodeURIComponent(lead.suggestedMessage ?? "")}`} target="_blank" rel="noopener noreferrer" onClick={touchStreak} aria-label={`${t("whatsapp")} ${lead.name}`} className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-line hover:text-ink">
+                            <a href={`https://wa.me/${phone}?text=${encodeURIComponent(lead.suggestedMessage ?? "")}`} target="_blank" rel="noopener noreferrer" onClick={() => touchLead(lead.id, "whatsapp")} aria-label={`${t("whatsapp")} ${lead.name}`} className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-line hover:text-ink">
                               <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
                             </a>
                           )}
-                          <a href={`tel:${phone}`} onClick={touchStreak} aria-label={`${t("call")} ${lead.name}`} className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-raised text-ink transition-colors duration-150 hover:bg-accent hover:text-on-accent">
+                          <a href={`tel:${phone}`} onClick={() => touchLead(lead.id, "call")} aria-label={`${t("call")} ${lead.name}`} className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-raised text-ink transition-colors duration-150 hover:bg-accent hover:text-on-accent">
                             <Phone className="h-4 w-4" strokeWidth={1.75} />
                           </a>
                         </li>
@@ -230,25 +230,18 @@ function Today() {
         )}
       </main>
 
-      {openLead && (
-        <div className="fixed inset-0 z-50">
-          <button type="button" aria-label={t("close")} onClick={() => setOpenId(null)} className="absolute inset-0 bg-black/60" />
-          <div role="dialog" aria-modal="true" aria-label={openLead.name} className="absolute inset-y-0 right-0 w-full max-w-[440px] animate-rise-in shadow-float">
-            <CrmLeadDetail
-              key={openLead.id}
-              lead={openLead}
-              proCrm={proCrm}
-              currency={currency}
-              templates={templates}
-              onClose={() => setOpenId(null)}
-              onPatch={patchLead}
-              onDelete={(id) => { deleteLead(id); setOpenId(null); }}
-              onManageTemplates={() => setShowTemplates(true)}
-              onActivityLogged={markActivity}
-            />
-          </div>
-        </div>
-      )}
+      <LeadDrawer
+        lead={openLead}
+        proCrm={proCrm}
+        currency={currency}
+        templates={templates}
+        onClose={() => setOpenId(null)}
+        onPatch={patchLead}
+        onDelete={deleteLead}
+        onManageTemplates={() => setShowTemplates(true)}
+        onActivityLogged={markActivity}
+        closeLabel={t("close")}
+      />
 
       {session && (
         <CallSession queue={session} proCrm={proCrm} templates={templates} onPatch={patchLead} onActivityLogged={markActivity} onClose={() => setSession(null)} />

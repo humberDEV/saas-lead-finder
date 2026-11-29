@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useUser } from "@clerk/nextjs";
-import { ChevronLeft, ChevronRight, Columns3, Plus, Search, Settings2, Sun, Users } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, Handshake, Plus, Search, Settings2, Sun } from "lucide-react";
 import { useSidebar } from "./SidebarContext";
 import { PLAN_LIMITS } from "@/lib/plans";
 
@@ -16,8 +16,8 @@ interface SidebarProps {
 export const APP_NAV = [
   { href: "/dashboard", key: "today", icon: Sun },
   { href: "/search", key: "search", icon: Search },
-  { href: "/crm", key: "leads", icon: Users },
-  { href: "/pipeline", key: "pipeline", icon: Columns3 },
+  { href: "/crm", key: "leads", icon: Bookmark },
+  { href: "/pipeline", key: "pipeline", icon: Handshake },
 ] as const;
 
 export function isNavActive(pathname: string, href: string) {

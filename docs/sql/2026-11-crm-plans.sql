@@ -56,6 +56,11 @@ ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS next_follow_up_at timestamptz;
 ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS deal_value numeric(14,2);
 ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS deal_currency text;
 ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS last_activity_at timestamptz;
+-- Cuándo entró en su etapa actual (para "lleva N días en Propuesta").
+ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS stage_changed_at timestamptz;
+UPDATE saved_leads SET stage_changed_at = created_at WHERE stage_changed_at IS NULL;
+-- Etapas nuevas del tablero Clientes: PROPUESTA, NEGOCIACION, PERDIDO (status es texto libre).
+UPDATE saved_leads SET status = 'CONTACTADO' WHERE status = 'EN_CONTACTO';
 
 CREATE INDEX IF NOT EXISTS saved_leads_user_status_idx ON saved_leads (user_id, status);
 CREATE INDEX IF NOT EXISTS saved_leads_user_follow_up_idx

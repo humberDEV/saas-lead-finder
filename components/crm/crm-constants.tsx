@@ -1,12 +1,3 @@
-import {
-  CheckCircle,
-  Clock,
-  Phone,
-  ThumbsUp,
-  XCircle,
-  type LucideIcon,
-} from "lucide-react";
-
 export type Lead = {
   id: string;
   name: string;
@@ -27,6 +18,7 @@ export type Lead = {
   dealValue?: number | null;
   dealCurrency?: string | null;
   lastActivityAt?: string | null;
+  stageChangedAt?: string | null;
   createdAt: string;
 };
 
@@ -41,7 +33,7 @@ export type Activity = {
 export type MessageTemplate = { id: string; name: string; body: string; createdAt: string };
 
 export function isOpenStatus(status: Status): boolean {
-  return status === "PENDIENTE" || status === "CONTACTADO" || status === "INTERESADO";
+  return status === "PENDIENTE" || status === "CONTACTADO" || status === "INTERESADO" || status === "PROPUESTA" || status === "NEGOCIACION";
 }
 
 /** Local-midnight day difference between a date and today (negative = overdue). */
@@ -109,7 +101,10 @@ export const STATUSES = [
   "PENDIENTE",
   "CONTACTADO",
   "INTERESADO",
+  "PROPUESTA",
+  "NEGOCIACION",
   "CERRADO",
+  "PERDIDO",
   "DESCARTADO",
 ] as const;
 
@@ -125,92 +120,65 @@ export function normalizeStatus(status: string): Status {
   return "PENDIENTE";
 }
 
-export const ACTIVE_STATUSES: Status[] = [
-  "PENDIENTE",
-  "CONTACTADO",
-  "INTERESADO",
-  "CERRADO",
-];
+/** Guardados: still to win over. */
+export const PROSPECT_STATUSES: Status[] = ["PENDIENTE", "CONTACTADO"];
+/** Clientes board, left to right. */
+export const SALES_STATUSES: Status[] = ["INTERESADO", "PROPUESTA", "NEGOCIACION", "CERRADO"];
+export const ACTIVE_STATUSES: Status[] = [...PROSPECT_STATUSES, ...SALES_STATUSES];
+
+export function isProspect(status: Status) {
+  return status === "PENDIENTE" || status === "CONTACTADO";
+}
+
+export function isSalesStage(status: Status) {
+  return status === "INTERESADO" || status === "PROPUESTA" || status === "NEGOCIACION";
+}
 
 export const STATUS_LABEL_KEYS: Record<Status, string> = {
   PENDIENTE: "labelPending",
   CONTACTADO: "labelContacted",
   INTERESADO: "labelInterested",
+  PROPUESTA: "labelProposal",
+  NEGOCIACION: "labelNegotiation",
   CERRADO: "labelClosed",
+  PERDIDO: "labelLost",
   DESCARTADO: "labelDiscarded",
 };
 
-export const STATUS_COLUMN_KEYS: Record<Status, string> = {
-  PENDIENTE: "columnPending",
-  CONTACTADO: "columnContacted",
-  INTERESADO: "columnInterested",
-  CERRADO: "columnAccepted",
-  DESCARTADO: "labelDiscarded",
+/** Dot colour per stage (semantic tokens). */
+export const STATUS_DOT: Record<Status, string> = {
+  PENDIENTE: "bg-ink-faint",
+  CONTACTADO: "bg-accent/60",
+  INTERESADO: "bg-accent",
+  PROPUESTA: "bg-warning",
+  NEGOCIACION: "bg-caution",
+  CERRADO: "bg-success",
+  PERDIDO: "bg-danger/70",
+  DESCARTADO: "bg-line",
 };
 
-export const STATUS_EMPTY_KEYS: Partial<Record<Status, string>> = {
-  PENDIENTE: "emptyPending",
-  CONTACTADO: "emptyContacted",
-  INTERESADO: "emptyInterested",
-  CERRADO: "emptyAccepted",
-};
-
-export const STATUS_VISUAL: Record<
-  Status,
-  {
-    color: string;
-    border: string;
-    bg: string;
-    ring: string;
-    Icon: LucideIcon;
-  }
-> = {
-  PENDIENTE: {
-    color: "text-amber-400",
-    border: "border-amber-500/30",
-    bg: "bg-amber-500/10",
-    ring: "ring-amber-500/20",
-    Icon: Clock,
-  },
-  CONTACTADO: {
-    color: "text-indigo-400",
-    border: "border-indigo-500/30",
-    bg: "bg-indigo-500/10",
-    ring: "ring-indigo-500/20",
-    Icon: Phone,
-  },
-  INTERESADO: {
-    color: "text-sky-400",
-    border: "border-sky-500/30",
-    bg: "bg-sky-500/10",
-    ring: "ring-sky-500/20",
-    Icon: ThumbsUp,
-  },
-  CERRADO: {
-    color: "text-emerald-400",
-    border: "border-emerald-500/30",
-    bg: "bg-emerald-500/10",
-    ring: "ring-emerald-500/20",
-    Icon: CheckCircle,
-  },
-  DESCARTADO: {
-    color: "text-zinc-500",
-    border: "border-zinc-700/80",
-    bg: "bg-zinc-800/50",
-    ring: "ring-zinc-600/30",
-    Icon: XCircle,
-  },
-};
-
-export function getNextActiveStatus(status: Status): Status | null {
-  const idx = ACTIVE_STATUSES.indexOf(status);
-  if (idx < 0 || idx >= ACTIVE_STATUSES.length - 1) return null;
-  return ACTIVE_STATUSES[idx + 1];
+/** Whole days since an ISO date (0 = today). */
+export function daysSince(iso: string | null | undefined): number | null {
+  if (!iso) return null;
+  return Math.max(0, -daysFromToday(iso));
 }
 
 /** A contact happened (call or WhatsApp opened): counts for today's streak. */
 export function touchStreak() {
   fetch("/api/streak", { method: "POST", keepalive: true })
+    .then(() => window.dispatchEvent(new Event("huntly:streak")))
+    .catch(() => {});
+}
+
+/** A contact with a known lead: streak + "last attempt" on the lead (+ history on Pro). */
+export function touchLead(leadId: string, kind: "call" | "whatsapp") {
+  fetch(`/api/leads/${leadId}/touch`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind }),
+    keepalive: true,
+  })
+    .then(() => window.dispatchEvent(new CustomEvent("huntly:touch", { detail: { leadId, at: new Date().toISOString() } })))
     .then(() => window.dispatchEvent(new Event("huntly:streak")))
     .catch(() => {});
 }

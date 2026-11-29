@@ -1,5 +1,5 @@
-import CrmWorkspace from "@/components/crm/CrmWorkspace";
+import SavedView from "@/components/crm/SavedView";
 
-export default function LeadsPage() {
-  return <CrmWorkspace initialView="list" />;
+export default function SavedPage() {
+  return <SavedView />;
 }

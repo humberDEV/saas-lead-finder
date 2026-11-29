@@ -46,6 +46,7 @@ export type ProductEvent =
   | "trial_converted"
   | "trial_will_end"
   | "trial_reminder_email_sent"
+  | "deal_won"
   | "morning_email_sent"
   | "weekly_email_sent";
 
@@ -58,6 +59,7 @@ export const CLIENT_EVENTS: ProductEvent[] = [
   "call_session_started",
   "call_session_finished",
   "weekly_summary_viewed",
+  "deal_won",
 ];
 
 export async function trackEvent(

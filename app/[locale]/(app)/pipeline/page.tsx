@@ -1,5 +1,5 @@
-import CrmWorkspace from "@/components/crm/CrmWorkspace";
+import ClientsView from "@/components/crm/ClientsView";
 
-export default function PipelinePage() {
-  return <CrmWorkspace initialView="board" />;
+export default function ClientsPage() {
+  return <ClientsView />;
 }

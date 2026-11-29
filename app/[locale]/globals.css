@@ -380,3 +380,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .huntly-sheen::after { display: none; }
 }
+
+/* CRM: the lead file slides in from the right. */
+@keyframes huntly-sheet-in { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { [class*="huntly-sheet-in"] { animation: none !important; } }

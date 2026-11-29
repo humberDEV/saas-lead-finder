@@ -818,6 +818,9 @@
     }
   },
   "crm": {
+    "labelLost": "Perdido",
+    "labelNegotiation": "Negociación",
+    "labelProposal": "Propuesta enviada",
     "title": "Mi Cartera",
     "subtitle": "Todos tus negocios, contactos y próximos pasos en un solo lugar.",
     "portfolioList": "Lista de negocios",
@@ -884,10 +887,10 @@
     "statusContacted": "💬 Contactado",
     "statusAccepted": "✅ Aceptado",
     "statusDiscarded": "✕ Descartado",
-    "labelPending": "En lista",
-    "labelContacted": "Contactado",
+    "labelPending": "Nuevo",
+    "labelContacted": "Sin respuesta",
     "labelInterested": "Interesado",
-    "labelClosed": "Cerrado",
+    "labelClosed": "Ganado",
     "labelDiscarded": "Descartado",
     "searchLeads": "Buscar leads",
     "leadsCount": "{total} leads guardados · {pending} pendientes de contactar",
@@ -1144,6 +1147,10 @@
     ]
   },
   "crmPro": {
+    "stageGroup": {"saved": "En Guardados", "clients": "En Clientes"},
+    "toClients": "Le interesa",
+    "markLost": "Marcar como perdido",
+    "backToSaved": "Volver a Guardados",
     "subtitle": "Tu cartera de clientes: a quién llamar hoy, qué toca después y cuánto vale cada oportunidad.",
     "emptyBody": "Guarda negocios desde la búsqueda. Aquí los llamas, apuntas qué pasó y los sigues hasta cerrarlos.",
     "selectLeadHint": "Abre un negocio para llamarlo, apuntar el resultado y dejar listo el siguiente paso.",
@@ -1476,8 +1483,8 @@
     "label": "Navegación",
     "today": "Hoy",
     "search": "Buscar",
-    "leads": "Leads",
-    "pipeline": "Pipeline",
+    "leads": "Guardados",
+    "pipeline": "Clientes",
     "settings": "Ajustes",
     "newSearch": "Nueva búsqueda",
     "collapse": "Contraer menú",
@@ -1538,6 +1545,119 @@
       "start": "Contacta a un negocio hoy para empezar tu racha.",
       "week": "Últimos 7 días",
       "best": "Tu mejor racha: {count} días"
+    }
+  },
+  "saved": {
+    "title": "Guardados",
+    "subtitle": "Lo que guardaste de tus búsquedas y aún no te ha dicho que sí. Llama, apunta qué pasó y sigue.",
+    "templates": "Plantillas",
+    "export": "Exportar",
+    "findMore": "Buscar más",
+    "close": "Cerrar",
+    "loadError": "No se pudo cargar. Recarga la página.",
+    "search": "Buscar por nombre, zona, teléfono o nota",
+    "select": "Seleccionar {name}",
+    "callThese": "Llamar a {count}",
+    "tabs": {
+      "today": "Hoy toca",
+      "new": "Nuevos",
+      "noAnswer": "Sin respuesta",
+      "discarded": "Descartados"
+    },
+    "sort": {
+      "label": "Ordenar",
+      "score": "Más potencial",
+      "newest": "Más recientes",
+      "next": "Próximo paso"
+    },
+    "row": {
+      "neverCalled": "Sin llamar",
+      "noAnswer": "Sin respuesta",
+      "today": "Llamado hoy",
+      "daysAgo": "{count, plural, one {Llamado hace # día} other {Llamado hace # días}}",
+      "call": "Llamar a",
+      "noAnswerBtn": "No contesta",
+      "interested": "Le interesa",
+      "discard": "Descartar {name}",
+      "discardTitle": "No le interesa",
+      "restore": "Recuperar"
+    },
+    "toast": {
+      "movedTitle": "{name} pasa a Clientes",
+      "movedSub": "Ahí sigues la venta hasta cerrarla."
+    },
+    "bulk": {
+      "count": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+      "call": "Llamar",
+      "tomorrow": "Para mañana",
+      "discard": "Descartar",
+      "clear": "Quitar selección"
+    },
+    "empty": {
+      "today": {
+        "title": "Nada pendiente para hoy",
+        "body": "Cuando pongas fecha a un seguimiento, aparecerá aquí el día que toque."
+      },
+      "new": {
+        "title": "No te quedan negocios nuevos",
+        "body": "Busca un nicho en tu ciudad y guarda los que te encajen."
+      },
+      "noAnswer": {
+        "title": "Nadie sin respuesta",
+        "body": "Los que no contesten se quedan aquí para volver a intentarlo."
+      },
+      "discarded": {
+        "title": "Nada descartado",
+        "body": "Los negocios a los que no les interesa se guardan aquí por si cambian de idea."
+      }
+    }
+  },
+  "clients": {
+    "title": "Clientes",
+    "subtitle": "Quien te ha dicho que le interesa, hasta que paga. Arrastra cada tarjeta según avanza.",
+    "view": "Vista",
+    "views": {
+      "board": "Tablero",
+      "won": "Ganados"
+    },
+    "stats": {
+      "atStake": "En juego",
+      "open": "Oportunidades abiertas",
+      "openCount": "{count, plural, one {# oportunidad abierta} other {# oportunidades abiertas}}",
+      "seeMoney": "Ver cuánto dinero hay en juego",
+      "wonMonth": "Ganado este mes",
+      "wonCount": "{count, plural, one {# venta} other {# ventas}}",
+      "closeRate": "Cierras",
+      "closeRateHint": "De los que deciden, los que acaban siendo clientes"
+    },
+    "card": {
+      "noNext": "Sin próximo paso",
+      "inStage": "{count, plural, =0 {hoy} one {# día} other {# días}}",
+      "inStageTitle": "Días en esta etapa"
+    },
+    "columnEmpty": {
+      "INTERESADO": "Marca «Le interesa» en Guardados",
+      "PROPUESTA": "Arrastra aquí cuando envíes el presupuesto",
+      "NEGOCIACION": "Los que están dándole vueltas",
+      "CERRADO": "Tus ventas cerradas"
+    },
+    "lostZone": "Suelta aquí si se ha perdido",
+    "dragHint": "Arrastra las tarjetas entre columnas. Con teclado: espacio para coger y flechas para mover.",
+    "loadError": "No se pudo cargar. Recarga la página.",
+    "empty": {
+      "title": "Aquí llegan los que dicen que sí",
+      "body": "Cuando un negocio te diga que le interesa, márcalo en Guardados o en el modo llamada y aparecerá aquí para seguirlo hasta cerrar.",
+      "cta": "Ir a Guardados"
+    },
+    "wonEmpty": "Todavía no has cerrado ninguna venta. La primera llega antes de lo que crees.",
+    "wonTotal": "Total ganado:",
+    "won": {
+      "title": "¡Venta cerrada!",
+      "body": "{name} ya es tu cliente.",
+      "valueLabel": "¿Por cuánto ha sido?",
+      "save": "Guardar",
+      "done": "¡Genial!",
+      "skip": "Ahora no"
     }
   }
 }

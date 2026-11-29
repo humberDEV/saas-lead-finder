@@ -820,6 +820,9 @@
     }
   },
   "crm": {
+    "labelLost": "Lost",
+    "labelNegotiation": "Negotiation",
+    "labelProposal": "Proposal sent",
     "title": "My Portfolio",
     "subtitle": "All your businesses, contacts and next steps in one place.",
     "portfolioList": "Business list",
@@ -886,8 +889,8 @@
     "statusContacted": "💬 Contacted",
     "statusAccepted": "✅ Won",
     "statusDiscarded": "✕ Discarded",
-    "labelPending": "Pipeline",
-    "labelContacted": "Contacted",
+    "labelPending": "New",
+    "labelContacted": "No answer",
     "labelInterested": "Interested",
     "labelClosed": "Won",
     "labelDiscarded": "Discarded",
@@ -1146,6 +1149,10 @@
     ]
   },
   "crmPro": {
+    "stageGroup": {"saved": "In Saved", "clients": "In Clients"},
+    "toClients": "Interested",
+    "markLost": "Mark as lost",
+    "backToSaved": "Back to Saved",
     "subtitle": "Your client pipeline: who to call today, what comes next and what each deal is worth.",
     "emptyBody": "Save businesses from search. Call them here, note what happened and follow up until they sign.",
     "selectLeadHint": "Open a business to call it, log the outcome and set the next step.",
@@ -1478,8 +1485,8 @@
     "label": "Navigation",
     "today": "Today",
     "search": "Search",
-    "leads": "Leads",
-    "pipeline": "Pipeline",
+    "leads": "Saved",
+    "pipeline": "Clients",
     "settings": "Settings",
     "newSearch": "New search",
     "collapse": "Collapse menu",
@@ -1540,6 +1547,119 @@
       "start": "Contact one business today to start your streak.",
       "week": "Last 7 days",
       "best": "Your best streak: {count} days"
+    }
+  },
+  "saved": {
+    "title": "Saved",
+    "subtitle": "What you saved from your searches that hasn't said yes yet. Call, log what happened, move on.",
+    "templates": "Templates",
+    "export": "Export",
+    "findMore": "Find more",
+    "close": "Close",
+    "loadError": "Could not load. Reload the page.",
+    "search": "Search by name, area, phone or note",
+    "select": "Select {name}",
+    "callThese": "Call {count}",
+    "tabs": {
+      "today": "Due today",
+      "new": "New",
+      "noAnswer": "No answer",
+      "discarded": "Discarded"
+    },
+    "sort": {
+      "label": "Sort",
+      "score": "Highest potential",
+      "newest": "Newest",
+      "next": "Next step"
+    },
+    "row": {
+      "neverCalled": "Not called yet",
+      "noAnswer": "No answer",
+      "today": "Called today",
+      "daysAgo": "{count, plural, one {Called # day ago} other {Called # days ago}}",
+      "call": "Call",
+      "noAnswerBtn": "No answer",
+      "interested": "Interested",
+      "discard": "Discard {name}",
+      "discardTitle": "Not interested",
+      "restore": "Restore"
+    },
+    "toast": {
+      "movedTitle": "{name} moves to Clients",
+      "movedSub": "Follow the sale there until it closes."
+    },
+    "bulk": {
+      "count": "{count} selected",
+      "call": "Call",
+      "tomorrow": "For tomorrow",
+      "discard": "Discard",
+      "clear": "Clear selection"
+    },
+    "empty": {
+      "today": {
+        "title": "Nothing due today",
+        "body": "When you date a follow-up, it shows up here on the day."
+      },
+      "new": {
+        "title": "No new businesses left",
+        "body": "Search a niche in your city and save the ones that fit."
+      },
+      "noAnswer": {
+        "title": "Nobody without an answer",
+        "body": "Those who don't pick up stay here to try again."
+      },
+      "discarded": {
+        "title": "Nothing discarded",
+        "body": "Businesses that weren't interested are kept here in case they change their mind."
+      }
+    }
+  },
+  "clients": {
+    "title": "Clients",
+    "subtitle": "Everyone who said they're interested, until they pay. Drag each card as it moves.",
+    "view": "View",
+    "views": {
+      "board": "Board",
+      "won": "Won"
+    },
+    "stats": {
+      "atStake": "At stake",
+      "open": "Open opportunities",
+      "openCount": "{count, plural, one {# open opportunity} other {# open opportunities}}",
+      "seeMoney": "See how much money is at stake",
+      "wonMonth": "Won this month",
+      "wonCount": "{count, plural, one {# sale} other {# sales}}",
+      "closeRate": "You close",
+      "closeRateHint": "Of those who decide, the ones who become clients"
+    },
+    "card": {
+      "noNext": "No next step",
+      "inStage": "{count, plural, =0 {today} one {# day} other {# days}}",
+      "inStageTitle": "Days in this stage"
+    },
+    "columnEmpty": {
+      "INTERESADO": "Mark “Interested” in Saved",
+      "PROPUESTA": "Drag here when you send the quote",
+      "NEGOCIACION": "The ones thinking it over",
+      "CERRADO": "Your closed sales"
+    },
+    "lostZone": "Drop here if it's lost",
+    "dragHint": "Drag cards between columns. With the keyboard: space to pick up, arrows to move.",
+    "loadError": "Could not load. Reload the page.",
+    "empty": {
+      "title": "This is where the yeses land",
+      "body": "When a business says they're interested, mark it in Saved or in call mode and it shows up here to follow until it closes.",
+      "cta": "Go to Saved"
+    },
+    "wonEmpty": "No closed sales yet. The first one comes sooner than you think.",
+    "wonTotal": "Total won:",
+    "won": {
+      "title": "Sale closed!",
+      "body": "{name} is now your client.",
+      "valueLabel": "How much was it?",
+      "save": "Save",
+      "done": "Great!",
+      "skip": "Not now"
     }
   }
 }
