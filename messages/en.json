@@ -610,7 +610,7 @@
     "sectionSupport": "Support",
     "sectionSession": "Session",
     "upgradeLabel": "Upgrade to Go",
-    "upgradeSub": "100 searches/mo · $9",
+    "upgradeSub": "50 searches/mo · $9",
     "viewPlansLabel": "View all plans",
     "viewPlansSub": "Compare Go and Pro",
     "managePlanLabel": "Manage plan",
@@ -638,7 +638,7 @@
     "viewAllPlans": "View all plans →",
     "messageFeature": "Exclusive feature",
     "messageTitle": "The AI message is exclusive to the Go plan",
-    "messageSubtitle": "Unlock ready-to-send messages and 100 searches a month."
+    "messageSubtitle": "Unlock ready-to-send messages and 50 searches a month."
   },
   "mobileNav": {
     "search": "Search",
@@ -763,7 +763,7 @@
     "recAlso": " or {suggestion}",
     "recSearch": "Search {niche}",
     "freeUpsellTitle": "Unlock the full analysis",
-    "freeUpsellBody": "With Go or Pro you get 100–250 searches a month, full history and deeper analysis to guide you better.",
+    "freeUpsellBody": "With Go or Pro you get 50–150 searches a month, full history and deeper analysis to guide you better.",
     "viewPlans": "View plans",
     "navSearchCredits": "{count} remaining this month",
     "navSearchDefault": "Search leads now",
@@ -780,5 +780,264 @@
       "Hi there",
       "Hey 👋"
     ]
+  },
+  "crmPro": {
+    "subtitle": "Your client pipeline: who to call today, what comes next and what each deal is worth.",
+    "emptyBody": "Save businesses from search. Call them here, note what happened and follow up until they sign.",
+    "selectLeadHint": "Open a business to call it, log the outcome and set the next step.",
+    "noWebsite": "No website",
+    "note": "Score",
+    "proTag": "Pro",
+    "sortNext": "Next step",
+    "sortValue": "Highest value",
+    "toolbar": {
+      "templates": "Templates",
+      "export": "Export CSV",
+      "call": "Start calling"
+    },
+    "view": {
+      "label": "View",
+      "list": "List",
+      "board": "Board"
+    },
+    "upgrade": {
+      "dismiss": "Not now",
+      "cta": "Upgrade to Pro · ${price}/mo",
+      "fineprint": "You pay the prorated difference. Cancel anytime.",
+      "lead_cap": {
+        "title": "You have 50 open leads, the Go maximum",
+        "body": "Close or discard the ones going nowhere, or move to Pro: unlimited leads, dated reminders and your pipeline value."
+      },
+      "lead_cap_near": {
+        "title": "Your portfolio is almost full",
+        "body": "Go keeps up to 50 open leads. Pro has no limit and tells you who to call every day."
+      },
+      "follow_up": {
+        "title": "Reminders are a Pro feature",
+        "body": "Date the next step and Huntly puts it in front of you on the right day, in your today list."
+      },
+      "deal_value": {
+        "title": "Price every deal with Pro",
+        "body": "Log what each client is worth and see your pipeline total by stage, in your currency."
+      },
+      "activity": {
+        "title": "Lead history is a Pro feature",
+        "body": "Every call, WhatsApp and email is logged with its date, so you always know where you stand."
+      },
+      "templates": {
+        "title": "Message templates are a Pro feature",
+        "body": "Save your best messages and send them with each business's name and city filled in."
+      },
+      "export": {
+        "title": "CSV export is a Pro feature",
+        "body": "Download your whole portfolio with stages, values and dates for Excel, Sheets or invoicing."
+      },
+      "today": {
+        "title": "Your today list, with Pro",
+        "body": "Pro stores every follow-up date and tells you each morning who to call. Nothing goes cold."
+      },
+      "call_outcome": {
+        "title": "With Pro, Huntly remembers for you",
+        "body": "Mark “Call back” and the business returns to your today list in 3 days, with the call in its history."
+      },
+      "weekly": {
+        "title": "See how much money is on the table",
+        "body": "Pro adds up the value of every open deal and of what you close each week."
+      }
+    },
+    "cap": {
+      "label": "Open leads",
+      "count": "{open} of {limit}",
+      "full": "Portfolio full. Close or discard leads to save more.",
+      "left": "{count, plural, one {# slot left} other {# slots left}}"
+    },
+    "week": {
+      "title": "This week",
+      "range": "Last 7 days",
+      "new": "New",
+      "touches": "Touches",
+      "toContact": "To contact",
+      "won": "Won",
+      "noValue": "No value",
+      "pipeline": "On the table",
+      "pipelineLocked": "See your pipeline value"
+    },
+    "today": {
+      "title": "Today",
+      "count": "{count, plural, one {# follow-up} other {# follow-ups}}",
+      "dueToday": "Today",
+      "overdue": "{count, plural, one {# day ago} other {# days ago}}",
+      "more": "And # more",
+      "emptyWithNew": "Nothing due today. {count, plural, one {# new business is} other {# new businesses are}} waiting for a first call.",
+      "empty": "Nothing due today. Find new businesses to fill your week.",
+      "goWithNew": "{count, plural, one {# business is} other {# businesses are}} waiting for your first call. Call them back to back without leaving this page.",
+      "goEmpty": "Save businesses from search and call them here back to back.",
+      "start": "Start calling",
+      "goReminders": "Dated reminders"
+    },
+    "followUp": {
+      "title": "Next step",
+      "scheduled": "Call {when}",
+      "clear": "Remove reminder",
+      "tomorrow": "Tomorrow",
+      "in3": "In 3 days",
+      "nextWeek": "Monday",
+      "pickDate": "Pick a date",
+      "today": "today",
+      "overdue": "{count, plural, one {# day ago} other {# days ago}}"
+    },
+    "value": {
+      "title": "Deal value",
+      "placeholder": "e.g. 450",
+      "currency": "Currency",
+      "hint": "Currency comes from your country. Change it if you bill in another."
+    },
+    "templates": {
+      "suggested": "Suggested",
+      "manage": "Manage",
+      "locked": "My templates",
+      "title": "Message templates",
+      "subtitle": "Your opening messages, ready for every business.",
+      "close": "Close",
+      "emptyTitle": "No templates yet",
+      "emptyBody": "Start with three that work and adapt them to your style.",
+      "addStarters": "Add 3 templates",
+      "edit": "Edit {name}",
+      "delete": "Delete {name}",
+      "editTitle": "Edit template",
+      "newTitle": "New template",
+      "name": "Name (e.g. First contact)",
+      "body": "Message",
+      "bodyPlaceholder": "Hi, I found '{name}' on Google Maps…",
+      "variables": "Use '{name}' and '{city}': they fill in with each business's details.",
+      "error": "Could not save. Try again.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "starters": [
+        {
+          "name": "First contact",
+          "body": "Hi! I found {name} on Google Maps and loved the reviews. Do you have a website? I build sites for businesses in {city} and can show you an example, no strings attached."
+        },
+        {
+          "name": "Demo sent",
+          "body": "Hi again. I put together a preview of what the {name} website could look like. Can I send it here so you can tell me what you think?"
+        },
+        {
+          "name": "Follow-up",
+          "body": "Hi, did you get a chance to look at what I sent for {name}? If it works for you, I have time this week to get it live."
+        }
+      ]
+    },
+    "activity": {
+      "title": "History",
+      "movedTo": "Moved to {status}",
+      "types": {
+        "call": "Call",
+        "whatsapp": "WhatsApp",
+        "email": "Email",
+        "meeting": "Meeting",
+        "note": "Note"
+      },
+      "detail": "What happened (optional)",
+      "save": "Log",
+      "empty": "No activity yet. Call or message and it logs itself."
+    },
+    "call": {
+      "title": "Call mode",
+      "progress": "{current} of {total}",
+      "exit": "Exit",
+      "doneTitle": "Block done",
+      "doneBody": "{count, plural, =0 {You didn't log any outcome.} one {You worked # business.} other {You worked # businesses.}}",
+      "outcomes": {
+        "no_answer": "No answer",
+        "callback": "Call back",
+        "interested": "Interested",
+        "won": "Won",
+        "not_interested": "Not interested"
+      },
+      "backToPortfolio": "Back to portfolio",
+      "note": "Score",
+      "noPhone": "No phone",
+      "howWasIt": "How did it go?",
+      "pro": "Pro",
+      "books": {
+        "no_answer": "Tomorrow",
+        "callback": "In 3 days",
+        "interested": "In 2 days"
+      },
+      "skip": "Skip",
+      "emptyQueueTitle": "Nobody to call",
+      "emptyQueueBody": "Save businesses with a phone number from search and come back."
+    }
+  },
+  "appPricing": {
+    "title": "Choose how you work your clients",
+    "subtitle": "Find businesses without a website, call them from your portfolio and take every deal to the finish.",
+    "period": "/mo",
+    "recommended": "Recommended",
+    "currentPlan": "Your plan",
+    "legacyNote": "You keep the terms you subscribed with: {searches} searches a month. If you change plan, you move to the terms on this page.",
+    "priceNote": "Prices in US dollars. Checkout shows the amount in your currency.",
+    "valueTitle": "One client pays for over a year of Pro",
+    "valueBody": "If you charge $300 for a website, closing a single business covers Huntly Pro for more than 15 months.",
+    "choose": "Choose {plan}",
+    "upgrade": "Upgrade to {plan}",
+    "downgrade": "Switch to {plan}",
+    "confirmUpgrade": "Confirm: you pay the prorated difference today",
+    "confirmDowngrade": "Confirm switch to {plan}",
+    "cancel": "Cancel subscription",
+    "confirmCancel": "Confirm cancellation",
+    "cancelScheduled": "Cancellation scheduled. You keep access until the end of the cycle.",
+    "updated": "Plan updated",
+    "startFree": "Go to search",
+    "error": "Something went wrong. Try again or write to us.",
+    "contactUs": "Questions? Write to",
+    "plans": {
+      "free": {
+        "desc": "See it work. No card needed.",
+        "features": [
+          "3 searches to try it",
+          "Opportunity score on every business",
+          "WhatsApp and call in one click"
+        ],
+        "missing": [
+          "Save businesses to your portfolio",
+          "Web demos to send"
+        ]
+      },
+      "go": {
+        "desc": "To land your first clients.",
+        "features": [
+          "50 searches a month",
+          "10 web demos a month",
+          "Portfolio with board and notes",
+          "Up to 50 open leads",
+          "Call mode",
+          "Search history"
+        ]
+      },
+      "pro": {
+        "desc": "The CRM to call every day without missing a follow-up.",
+        "features": [
+          "150 searches a month",
+          "50 web demos a month",
+          "Unlimited leads",
+          "Reminders and today list",
+          "History for every lead",
+          "Deal value and pipeline total",
+          "Message templates",
+          "CSV export"
+        ]
+      },
+      "agency": {
+        "desc": "More volume for daily prospecting.",
+        "features": [
+          "250 searches a month",
+          "150 web demos a month",
+          "Everything in Pro",
+          "Built for agencies juggling many clients"
+        ]
+      }
+    }
   }
 }

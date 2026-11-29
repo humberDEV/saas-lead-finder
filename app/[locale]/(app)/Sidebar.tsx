@@ -39,12 +39,12 @@ function NavLink({ href, label, icon: Icon, active, open }: {
 export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const t = useTranslations("sidebar");
   const { user } = useUser();
-  const { credits, bonusTokens, plan, triggerNewSearch } = useSidebar();
+  const { credits, bonusTokens, plan, limits, triggerNewSearch } = useSidebar();
   const router = useRouter();
   const pathname = usePathname();
   const isSearch = pathname.includes("/search");
   const displayName = user?.firstName || user?.username || "User";
-  const limit = PLAN_LIMITS[plan] ?? 5;
+  const limit = limits?.searches ?? PLAN_LIMITS[plan] ?? 3;
 
   const newSearch = () => {
     if (isSearch) triggerNewSearch();

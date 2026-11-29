@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 
-const VALID_PLANS = ["go", "pro"];
+const VALID_PLANS = ["go", "pro", "agency"];
 
 export default function CheckoutRedirectPage() {
   const params = useParams();

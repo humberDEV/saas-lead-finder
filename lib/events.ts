@@ -25,7 +25,32 @@ export type ProductEvent =
   | "welcome_email_sent"
   | "limit_reached_email_sent"
   | "referral_rewarded"
-  | "referral_code_claimed";
+  | "referral_code_claimed"
+  // CRM + upgrade funnel (Nov 2026 plans)
+  | "lead_saved"
+  | "lead_cap_reached"
+  | "upgrade_prompt_viewed"
+  | "upgrade_prompt_clicked"
+  | "pro_feature_attempted"
+  | "follow_up_set"
+  | "activity_logged"
+  | "deal_value_set"
+  | "template_created"
+  | "crm_exported"
+  | "call_session_started"
+  | "call_session_finished"
+  | "weekly_summary_viewed";
+
+/** Events the browser may send through POST /api/events. */
+export const CLIENT_EVENTS: ProductEvent[] = [
+  "paywall_viewed",
+  "upgrade_prompt_viewed",
+  "upgrade_prompt_clicked",
+  "pro_feature_attempted",
+  "call_session_started",
+  "call_session_finished",
+  "weekly_summary_viewed",
+];
 
 export async function trackEvent(
   userId: string,

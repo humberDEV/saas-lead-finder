@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ClerkProvider } from "@clerk/nextjs";
 import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
-import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
+import { DM_Sans, IBM_Plex_Mono, Onest } from "next/font/google";
 import Script from "next/script";
 import { Suspense } from "react";
 import CookieBanner from "@/components/CookieBanner";
@@ -16,6 +16,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
+const onest = Onest({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-onest" });
 
 type Props = {
   params: { locale: string };
@@ -107,7 +108,7 @@ export default async function LocaleLayout({
           `}</Script>
         </head>
         <body
-          className={`${dmSans.className} ${plexMono.variable} min-h-screen bg-[#08090b] text-slate-100 selection:bg-violet-500/30`}
+          className={`${dmSans.className} ${plexMono.variable} ${onest.variable} min-h-screen bg-[#08090b] text-slate-100 selection:bg-violet-500/30`}
         >
           <NextIntlClientProvider messages={messages}>
             <MinilyticsAnalytics />

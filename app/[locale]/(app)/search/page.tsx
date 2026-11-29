@@ -16,6 +16,7 @@ import {
 import { SearchResultsGuidance } from "@/components/search/SearchResultsGuidance";
 import { AppToast } from "@/components/ui/AppToast";
 import { useTimedToast } from "@/hooks/useTimedToast";
+import { UpgradePrompt } from "@/components/crm/UpgradePrompt";
 import {
   analyzeSearchResults,
   suggestAlternateNiches,
@@ -347,6 +348,8 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<Place[]>([]);
   const [hiddenIndexes, setHiddenIndexes] = useState<number[]>([]);
+  const [leadCapBlocked, setLeadCapBlocked] = useState(false);
+  const tPro = useTranslations("crmPro");
   const [expandedMessageIndexes, setExpandedMessageIndexes] = useState<number[]>([]);
   const [expandedCardIndexes, setExpandedCardIndexes] = useState<number[]>([]);
   const [searchFeedback, setSearchFeedback] = useState<SearchFeedback | null>(null);
@@ -742,10 +745,10 @@ export default function Dashboard() {
   };
 
   const handleSaveLead = async (index: number, place: Place) => {
+    // Hide optimistically; restore it if the portfolio is full (Go cap).
     setHiddenIndexes((prev) => [...prev, index]);
-    removeFromHistory(place);
     try {
-      await fetch("/api/leads", {
+      const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -763,10 +766,30 @@ export default function Dashboard() {
           suggestedMessage: place.suggestedMessage,
           temperature: place.temperature,
           scoreLabel: place.scoreLabel,
+          source: "search",
         }),
       });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 403 && data.error === "lead_cap") {
+        setHiddenIndexes((prev) => prev.filter((i) => i !== index));
+        setLeadCapBlocked(true);
+        return;
+      }
+      if (!response.ok) {
+        setHiddenIndexes((prev) => prev.filter((i) => i !== index));
+        return;
+      }
+      removeFromHistory(place);
+      const cap = data.cap as { open: number; limit: number } | undefined;
+      if (cap && cap.limit > 0 && cap.open >= Math.ceil(cap.limit * 0.8)) {
+        showDemoToast({
+          variant: "info",
+          title: tPro("cap.count", { open: cap.open, limit: cap.limit }),
+          subtitle: cap.open >= cap.limit ? tPro("cap.full") : tPro("cap.left", { count: cap.limit - cap.open }),
+        });
+      }
     } catch {
-      // silent
+      setHiddenIndexes((prev) => prev.filter((i) => i !== index));
     }
   };
 
@@ -986,6 +1009,11 @@ export default function Dashboard() {
         onDismiss={dismissDemoToast}
         dismissLabel={tResults("toastDismiss")}
       />
+      {leadCapBlocked && (
+        <div className="huntly-portal fixed inset-x-4 bottom-24 z-50 mx-auto max-w-lg overflow-hidden rounded-[22px] shadow-float md:bottom-8">
+          <UpgradePrompt trigger="lead_cap" onDismiss={() => setLeadCapBlocked(false)} />
+        </div>
+      )}
       <SearchFeedbackToast
         feedback={searchFeedback}
         onDismiss={dismissSearchFeedback}

@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   const { userId } = await auth();
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
-  const { planKey, coupon } = await request.json();
+  const { planKey, coupon, source } = await request.json();
   const planConfig = STRIPE_PLANS[planKey];
   if (!planConfig) {
     return NextResponse.json({ error: "Plan inválido" }, { status: 400 });
@@ -55,6 +55,9 @@ export async function POST(request: Request) {
     client_reference_id: userId,
     mode: "subscription",
     line_items: [{ price: planConfig.priceId, quantity: 1 }],
+    // Adaptive Pricing: Stripe shows the price in the buyer's local currency
+    // (MXN, COP, EUR…) and converts. Also needs to be on in Dashboard → Settings → Adaptive Pricing.
+    adaptive_pricing: { enabled: true },
     billing_address_collection: "auto",
     customer_update: { name: "auto", address: "auto" },
     ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
@@ -79,6 +82,8 @@ export async function POST(request: Request) {
   }).catch(() => {});
   await trackEvent(user.id, "checkout_started", {
     planKey,
+    fromPlan: user.plan,
+    source: typeof source === "string" ? source.slice(0, 60) : null,
     checkoutSessionId: session.id,
     stripeCustomerId,
   }).catch(() => {});

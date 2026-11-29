@@ -11,11 +11,23 @@ export type DemoQuotaState = {
   canCreate: boolean;
 };
 
+export type PlanLimitsState = {
+  plan: string;
+  searches: number;
+  demos: number;
+  activeLeads: number;
+  proCrm: boolean;
+  legacy: boolean;
+};
+
 interface SidebarContextType {
   credits: number | null;
   bonusTokens: number;
   plan: string;
   demoQuota: DemoQuotaState | null;
+  limits: PlanLimitsState | null;
+  /** ISO currency for deal values, from the visitor's country. */
+  currency: string;
   refreshDemoQuota: () => void;
   refreshCredits: () => void;
   historyVersion: number;
@@ -32,6 +44,8 @@ const SidebarContext = createContext<SidebarContextType>({
   bonusTokens: 0,
   plan: "free",
   demoQuota: null,
+  limits: null,
+  currency: "EUR",
   refreshDemoQuota: () => {},
   refreshCredits: () => {},
   historyVersion: 0,
@@ -51,6 +65,8 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const [newSearchVersion, setNewSearchVersion] = useState(0);
   const [pendingHistoryId, setPendingHistoryId] = useState<string | null>(null);
   const [demoQuota, setDemoQuota] = useState<DemoQuotaState | null>(null);
+  const [limits, setLimits] = useState<PlanLimitsState | null>(null);
+  const [currency, setCurrency] = useState("EUR");
   const [quotaTick, setQuotaTick] = useState(0);
   const [creditsTick, setCreditsTick] = useState(0);
 
@@ -65,6 +81,8 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
         setBonusTokens(d.bonusTokens ?? 0);
         setPlan(d.plan ?? "free");
         if (d.demoQuota) setDemoQuota(d.demoQuota);
+        if (d.limits) setLimits(d.limits);
+        if (typeof d.currency === "string") setCurrency(d.currency);
       })
       .catch(() => null);
   }, [quotaTick, creditsTick]);
@@ -76,6 +94,8 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
         bonusTokens,
         plan,
         demoQuota,
+        limits,
+        currency,
         refreshDemoQuota,
         refreshCredits,
         historyVersion,

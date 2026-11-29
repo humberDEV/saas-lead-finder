@@ -32,6 +32,8 @@ function toUser(row: any) {
     utmTerm: row.utm_term ?? null,
     referralCode: row.referral_code ?? null,
     referredBy: row.referred_by ?? null,
+    /** "v1" = legacy terms kept by pre-Nov-2026 subscribers. Missing column/null = current terms. */
+    pricingVersion: (row.pricing_version ?? "v2") as string,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -69,10 +71,38 @@ function toLead(row: any) {
     suggestedMessage: row.suggested_message ?? null,
     temperature: row.temperature ?? null,
     scoreLabel: row.score_label ?? null,
+    nextFollowUpAt: row.next_follow_up_at ?? null,
+    dealValue: row.deal_value === null || row.deal_value === undefined ? null : Number(row.deal_value),
+    dealCurrency: row.deal_currency ?? null,
+    lastActivityAt: row.last_activity_at ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
 }
+
+function toActivity(row: any) {
+  if (!row) return null;
+  return {
+    id: row.id as string,
+    leadId: row.lead_id as string,
+    type: row.type as string,
+    body: (row.body ?? null) as string | null,
+    createdAt: row.created_at as string,
+  };
+}
+
+function toTemplate(row: any) {
+  if (!row) return null;
+  return {
+    id: row.id as string,
+    name: row.name as string,
+    body: row.body as string,
+    createdAt: row.created_at as string,
+  };
+}
+
+/** Lead statuses that count as open work (against the Go cap). */
+export const OPEN_LEAD_STATUSES = ["PENDIENTE", "CONTACTADO", "EN_CONTACTO", "INTERESADO"];
 
 export const db = {
   user: {
@@ -123,6 +153,12 @@ export const db = {
         .eq("stripe_customer_id", stripeCustomerId)
         .single();
       return toUser(data);
+    },
+
+    /** Best-effort: the column only exists once docs/sql/2026-11-crm-plans.sql has run. */
+    async setPricingVersion(clerkId: string, version: "v1" | "v2") {
+      const { error } = await supabase.from("users").update({ pricing_version: version }).eq("clerk_id", clerkId);
+      if (error) console.error("[db] pricing_version not updated:", error.message);
     },
 
     async update({
@@ -289,17 +325,45 @@ export const db = {
       return toLead(row)!;
     },
 
+    async findById({ where }: { where: { id: string; userId: string } }) {
+      const { data } = await supabase
+        .from("saved_leads")
+        .select("*")
+        .eq("id", where.id)
+        .eq("user_id", where.userId)
+        .maybeSingle();
+      return toLead(data);
+    },
+
+    async countOpen(userId: string): Promise<number> {
+      const { count, error } = await supabase
+        .from("saved_leads")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .in("status", OPEN_LEAD_STATUSES);
+      if (error) throw error;
+      return count ?? 0;
+    },
+
     async update({
       where,
       data,
     }: {
-      where: { id: string };
-      data: { status?: string; notes?: string | null };
+      where: { id: string; userId: string };
+      data: {
+        status?: string;
+        notes?: string | null;
+        next_follow_up_at?: string | null;
+        deal_value?: number | null;
+        deal_currency?: string | null;
+        last_activity_at?: string;
+      };
     }) {
       const { data: row, error } = await supabase
         .from("saved_leads")
         .update(data)
         .eq("id", where.id)
+        .eq("user_id", where.userId)
         .select()
         .single();
       if (error) throw error;
@@ -312,6 +376,79 @@ export const db = {
         .delete()
         .eq("id", where.id)
         .eq("user_id", where.userId);
+      if (error) throw error;
+    },
+  },
+
+  leadActivity: {
+    async create(data: { userId: string; leadId: string; type: string; body?: string | null }) {
+      const { data: row, error } = await supabase
+        .from("lead_activities")
+        .insert({ user_id: data.userId, lead_id: data.leadId, type: data.type, body: data.body ?? null })
+        .select()
+        .single();
+      if (error) throw error;
+      return toActivity(row)!;
+    },
+
+    async findByLead({ userId, leadId }: { userId: string; leadId: string }) {
+      const { data, error } = await supabase
+        .from("lead_activities")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("lead_id", leadId)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return (data ?? []).map(toActivity).filter(Boolean) as NonNullable<ReturnType<typeof toActivity>>[];
+    },
+
+    async findSince({ userId, since }: { userId: string; since: string }) {
+      const { data, error } = await supabase
+        .from("lead_activities")
+        .select("type, body, created_at")
+        .eq("user_id", userId)
+        .gte("created_at", since);
+      if (error) throw error;
+      return (data ?? []) as { type: string; body: string | null; created_at: string }[];
+    },
+  },
+
+  messageTemplate: {
+    async findMany(userId: string) {
+      const { data, error } = await supabase
+        .from("message_templates")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []).map(toTemplate).filter(Boolean) as NonNullable<ReturnType<typeof toTemplate>>[];
+    },
+
+    async create(data: { userId: string; name: string; body: string }) {
+      const { data: row, error } = await supabase
+        .from("message_templates")
+        .insert({ user_id: data.userId, name: data.name, body: data.body })
+        .select()
+        .single();
+      if (error) throw error;
+      return toTemplate(row)!;
+    },
+
+    async update({ id, userId, name, body }: { id: string; userId: string; name: string; body: string }) {
+      const { data: row, error } = await supabase
+        .from("message_templates")
+        .update({ name, body, updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .eq("user_id", userId)
+        .select()
+        .single();
+      if (error) throw error;
+      return toTemplate(row)!;
+    },
+
+    async delete({ id, userId }: { id: string; userId: string }) {
+      const { error } = await supabase.from("message_templates").delete().eq("id", id).eq("user_id", userId);
       if (error) throw error;
     },
   },

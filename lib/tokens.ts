@@ -2,7 +2,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 import { cookies } from "next/headers";
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { PLAN_LIMITS } from "./plans";
+import { PLAN_LIMITS, limitsForUser } from "./plans";
 import { trackEvent } from "./events";
 
 function generateReferralCode(): string {
@@ -103,15 +103,17 @@ export async function getOrCreateUser(
   if (clerkProfile?.email && !user.email) syncPatch.email = clerkProfile.email;
   if (clerkProfile?.name && !user.name) syncPatch.name = clerkProfile.name;
 
-  // Monthly reset for FREE users only — paid users are reset via invoice.paid webhook
-  // so their tokens align exactly with their Stripe billing date.
+  // Free: 3 searches in total, never renewed (Nov 2026 plans).
+  // Paid users are reset via the invoice.paid webhook so tokens align with their Stripe
+  // billing date. The only monthly reset left here is for a paid plan without a Stripe
+  // subscription (granted by hand), which has no invoice to trigger it.
   const daysSinceReset =
     (Date.now() - new Date(user.tokensResetAt).getTime()) / 86_400_000;
 
-  const isFreeUser = user.plan === "free" || !user.stripeSubscriptionId;
+  const isManualPaidPlan = user.plan !== "free" && !user.stripeSubscriptionId;
 
-  if (isFreeUser && daysSinceReset >= 30) {
-    const limit = PLAN_LIMITS[user.plan] ?? 3;
+  if (isManualPaidPlan && daysSinceReset >= 30) {
+    const limit = limitsForUser(user).searches;
     user = await db.user.update({
       where: { clerkId: clerkUserId },
       data: {

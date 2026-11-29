@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { DEMO_LIMITS } from "@/lib/plans";
+import { getPlanLimits } from "@/lib/plans";
 import { businessDemoKey } from "@/lib/demo-keys";
 
 export { businessDemoKey };
@@ -7,18 +7,13 @@ export { businessDemoKey };
 /** Misma ventana que los tokens de búsqueda (30 días desde `tokens_reset_at`). */
 export const BILLING_CYCLE_MS = 30 * 86_400_000;
 
-/** Legacy DB plan keys → límites en `plans.ts` */
-const PLAN_ALIASES: Record<string, string> = {
-  agency: "pro",
-};
-
-export function getDemoLimitForPlan(plan: string): number {
-  const key = PLAN_ALIASES[plan] ?? plan;
-  return DEMO_LIMITS[key] ?? 0;
+/** Demo limit for a plan; `pricingVersion` "v1" keeps legacy terms. */
+export function getDemoLimitForPlan(plan: string, pricingVersion?: string | null): number {
+  return getPlanLimits(plan, pricingVersion).demos;
 }
 
-export function isUnlimitedDemoPlan(plan: string): boolean {
-  return getDemoLimitForPlan(plan) < 0;
+export function isUnlimitedDemoPlan(plan: string, pricingVersion?: string | null): boolean {
+  return getDemoLimitForPlan(plan, pricingVersion) < 0;
 }
 
 /** Periodo de facturación alineado con tokens (Stripe `invoice.paid` o reset free). */
@@ -45,9 +40,10 @@ export type DemoQuotaInfo = {
 export async function getDemoQuotaForUser(
   userId: string,
   plan: string,
-  tokensResetAt: string
+  tokensResetAt: string,
+  pricingVersion?: string | null
 ): Promise<DemoQuotaInfo> {
-  const limit = getDemoLimitForPlan(plan);
+  const limit = getDemoLimitForPlan(plan, pricingVersion);
   const { start, end } = getBillingPeriodFromReset(tokensResetAt);
 
   if (limit === 0) {

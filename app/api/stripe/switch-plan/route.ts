@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { stripe, getStripePlans } from "@/lib/stripe";
 import { getOrCreateUser } from "@/lib/tokens";
-import { db, PLAN_LIMITS } from "@/lib/db";
+import { db } from "@/lib/db";
+import { getPlanLimits } from "@/lib/plans";
 import { trackEvent } from "@/lib/events";
 
 export async function POST(request: Request) {
@@ -67,10 +68,12 @@ export async function POST(request: Request) {
     where: { clerkId },
     data: {
       plan: planKey,
-      tokens: PLAN_LIMITS[planKey] ?? targetPlan.searches,
+      tokens: getPlanLimits(planKey, "v2").searches,
       tokens_reset_at: new Date().toISOString(),
     },
   });
+  // Changing plan moves a legacy subscriber to current terms.
+  if (user.pricingVersion === "v1") await db.user.setPricingVersion(clerkId, "v2");
 
   await trackEvent(user.id, "plan_changed", { from: previousPlan, to: planKey }).catch(() => {});
 

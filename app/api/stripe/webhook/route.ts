@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { stripe, STRIPE_PLANS } from "@/lib/stripe";
 import { db, PLAN_LIMITS } from "@/lib/db";
+import { getPlanLimits, limitsForUser } from "@/lib/plans";
 import { trackEvent } from "@/lib/events";
 import { sendAdminRiskAlertEmail, sendPaymentFailedEmail, sendPaymentReceiptEmail } from "@/lib/email";
 import type Stripe from "stripe";
@@ -28,16 +29,24 @@ async function upgradeUser(clerkId: string, planKey: string, subscriptionId: str
 
   const user = await db.user.findUnique({ where: { clerkId } });
   const previousPlan = user?.plan ?? "free";
+  // A real plan change (or a new subscription) moves the user to current terms.
+  // `customer.subscription.updated` also fires for unrelated changes (card, renewal):
+  // then a legacy subscriber keeps legacy limits.
+  const planChanged = previousPlan !== planConfig.plan;
+  const version = planChanged ? "v2" : user?.pricingVersion ?? "v2";
 
   await db.user.update({
     where: { clerkId },
     data: {
       plan: planConfig.plan,
-      tokens: PLAN_LIMITS[planConfig.plan] ?? planConfig.searches,
+      tokens: getPlanLimits(planConfig.plan, version).searches,
       tokens_reset_at: new Date().toISOString(),
       stripe_subscription_id: subscriptionId,
     },
   });
+  if (planChanged && user?.pricingVersion === "v1") {
+    await db.user.setPricingVersion(clerkId, "v2");
+  }
 
   if (user) {
     if (previousPlan === "free") {
@@ -174,7 +183,7 @@ export async function POST(request: Request) {
         // Skip if user is already on free (shouldn't happen, but guard)
         if (user.plan === "free") break;
 
-        const limit = PLAN_LIMITS[user.plan] ?? 3;
+        const limit = limitsForUser(user).searches;
         await db.user.update({
           where: { clerkId: user.clerkId },
           data: {

@@ -1,102 +1,63 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { CheckCircle, ArrowRight, Loader2 } from "lucide-react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { ArrowRight, Check, Loader2, Minus } from "lucide-react";
 import { useSidebar } from "../SidebarContext";
-import { useFlashOffer, FLASH_COUPON } from "@/hooks/useFlashOffer";
+import { PLANS, PLAN_ORDER, type PlanKey } from "@/lib/plans";
 
-const BG = {
-  base: "#08090b",
-  deep: "#0b0d0f",
-  mid:  "#0e1012",
-  alt:  "#0d0f11",
-};
+type Pending = { plan: PlanKey; kind: "switch" | "cancel" } | null;
 
-export default function Pricing() {
-  const t = useTranslations("pricing");
-  const tPlans = useTranslations("plans");
-  const period = t("period");
-  const { plan: currentPlan, credits: remaining } = useSidebar();
+export default function PricingPage() {
+  return <Suspense fallback={null}><Pricing /></Suspense>;
+}
+
+function Pricing() {
+  const t = useTranslations("appPricing");
+  const searchParams = useSearchParams();
+  const from = searchParams.get("from");
+  const focusPlan = searchParams.get("plan");
+  const { plan: currentPlan, limits } = useSidebar();
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
-  const [switchSuccess, setSwitchSuccess] = useState<string | null>(null);
-  const flash = useFlashOffer();
+  const [confirm, setConfirm] = useState<Pending>(null);
+  const [result, setResult] = useState<{ plan: string; scheduled?: boolean } | null>(null);
+  const [error, setError] = useState(false);
 
-  // True when the user already has a paid Stripe subscription
-  const hasPaidPlan = currentPlan !== "free" && currentPlan !== null;
+  const hasPaidPlan = currentPlan !== "free";
+  const currentIndex = PLAN_ORDER.indexOf((currentPlan as PlanKey) ?? "free");
+  const highlighted: PlanKey = focusPlan === "agency" ? "agency" : "pro";
 
   useEffect(() => {
     fetch("/api/events", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event: "paywall_viewed", properties: { source: "pricing_page" } }),
+      body: JSON.stringify({ event: "paywall_viewed", properties: { source: from ? `pricing_page:${from}` : "pricing_page" } }),
     }).catch(() => {});
-  }, []);
+  }, [from]);
 
-  const PLANS = [
-    {
-      name: tPlans("free.name"),
-      price: "$0",
-      period,
-      desc: tPlans("free.desc"),
-      features: [
-        ...((tPlans.raw("free.features") as string[]).map((text: string) => ({ text, ok: true }))),
-        ...((tPlans.raw("free.disabledFeatures") as string[]).map((text: string) => ({ text, ok: false }))),
-      ],
-      cta: t("activePlan"),
-      planKey: "free",
-      popular: false,
-    },
-    {
-      name: tPlans("go.name"),
-      price: "$9",
-      originalPrice: "$19",
-      period,
-      desc: tPlans("go.desc"),
-      features: (tPlans.raw("go.features") as string[]).map((text: string) => ({ text, ok: true })),
-      cta: tPlans("go.cta"),
-      planKey: "go",
-      popular: true,
-    },
-    {
-      name: tPlans("pro.name"),
-      price: "$19",
-      originalPrice: "$39",
-      period,
-      desc: tPlans("pro.desc"),
-      features: (tPlans.raw("pro.features") as string[]).map((text: string) => ({ text, ok: true })),
-      cta: tPlans("pro.cta"),
-      planKey: "pro",
-      popular: false,
-      secondary: true,
-    },
-  ];
-
-  async function handleCheckout(planKey: string, withFlash = false) {
+  async function checkout(planKey: PlanKey) {
     setLoadingPlan(planKey);
+    setError(false);
     try {
-      const body: Record<string, string> = { planKey };
-      if (withFlash) body.coupon = FLASH_COUPON;
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ planKey, source: from ?? "pricing_page" }),
       });
       const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        setLoadingPlan(null);
-      }
+      if (data.url) window.location.href = data.url;
+      else { setError(true); setLoadingPlan(null); }
     } catch {
+      setError(true);
       setLoadingPlan(null);
     }
   }
 
-  async function handleSwitchPlan(planKey: string) {
+  async function switchPlan(planKey: PlanKey | "free") {
     setLoadingPlan(planKey);
-    setSwitchSuccess(null);
+    setError(false);
     try {
       const res = await fetch("/api/stripe/switch-plan", {
         method: "POST",
@@ -104,323 +65,137 @@ export default function Pricing() {
         body: JSON.stringify({ planKey }),
       });
       const data = await res.json();
-      if (data.ok) {
-        setSwitchSuccess(planKey);
-        // Cancellation is scheduled — no reload needed (plan stays until period end)
-        // For plan upgrades/downgrades — reload so sidebar reflects new plan
-        if (!data.scheduled) {
-          setTimeout(() => window.location.reload(), 1500);
-        }
-      }
+      if (!data.ok) throw new Error("switch_failed");
+      setResult({ plan: planKey, scheduled: data.scheduled });
+      setConfirm(null);
+      if (!data.scheduled) setTimeout(() => window.location.reload(), 1500);
     } catch {
-      /* silent */
+      setError(true);
     } finally {
       setLoadingPlan(null);
     }
   }
 
+  const onPick = (key: PlanKey) => {
+    if (!hasPaidPlan) return checkout(key);
+    if (confirm?.plan === key && confirm.kind === "switch") return switchPlan(key);
+    setConfirm({ plan: key, kind: "switch" });
+  };
+
   return (
-    <div className="h-full overflow-y-auto text-white antialiased" style={{ background: BG.deep }}>
-      <main className="max-w-5xl mx-auto px-6 py-16 md:py-20">
+    <div className="huntly-portal h-full overflow-y-auto">
+      <main className="mx-auto w-full max-w-[1320px] px-4 pb-24 pt-10 sm:px-6 lg:px-10">
+        <header className="max-w-2xl">
+          <h1 className="font-display text-[clamp(32px,4vw,52px)] font-medium leading-[1.05] text-ink">{t("title")}</h1>
+          <p className="mt-3 text-[17px] leading-relaxed text-ink-muted">{t("subtitle")}</p>
+        </header>
 
-        {/* Header */}
-        <div className="mb-10">
-          <p className="text-[10px] font-mono text-violet-400 uppercase tracking-widest mb-3">
-            {t("label")}
-          </p>
-          <h1
-            className="font-black tracking-tighter text-white mb-3"
-            style={{ fontSize: "clamp(26px, 3.5vw, 42px)" }}
-          >
-            {t("title")}
-            <span className="text-violet-400">{t("titleHighlight")}</span>
-          </h1>
-          <p className="text-sm text-violet-200 max-w-md">
-            {t("subtitle")}
-          </p>
-        </div>
+        {limits?.legacy && <p className="mt-6 max-w-2xl rounded-[20px] bg-accent-soft px-5 py-4 text-sm leading-relaxed text-ink">{t("legacyNote", { searches: limits.searches })}</p>}
+        {error && <p role="alert" className="mt-6 text-sm text-danger">{t("error")}</p>}
 
-        {/* 20× value callout */}
-        <div
-          className="rounded-2xl border border-violet-500/20 mb-8 max-w-2xl"
-          style={{ background: "#141719" }}
-        >
-          {/* Mobile: compact horizontal strip */}
-          <div className="flex md:hidden items-center gap-3 px-4 py-3">
-            <span
-              className="font-bold text-violet-300 shrink-0 leading-none"
-              style={{ fontSize: 28 }}
-            >
-              20×
-            </span>
-            <p className="text-xs text-violet-200 leading-snug">
-              {t("valueCalloutMobile")} <span className="text-violet-100 font-semibold">{t("valueCalloutMobileHighlight")}</span>.
-            </p>
-          </div>
-          {/* Desktop: original layout */}
-          <div className="hidden md:flex items-center gap-4 p-5">
-            <div className="shrink-0 leading-none">
-              <span
-                className="font-bold text-violet-300"
-                style={{ fontSize: "clamp(40px, 5vw, 56px)" }}
-              >
-                20×
-              </span>
-            </div>
-            <div>
-              <p className="text-white font-semibold text-sm leading-snug mb-1">
-                {t("valueCalloutTitle")}
-              </p>
-              <p className="text-violet-200 text-xs leading-relaxed">
-                {t("valueCalloutBody")}
-              </p>
-            </div>
-          </div>
-        </div>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {PLAN_ORDER.map((key, index) => {
+            const plan = PLANS[key];
+            const isCurrent = currentPlan === key;
+            const isHighlight = key === highlighted;
+            const features = t.raw(`plans.${key}.features`) as string[];
+            const missing = key === "free" ? (t.raw("plans.free.missing") as string[]) : [];
+            const isLoading = loadingPlan === key;
+            const confirming = confirm?.plan === key;
+            const isUp = index > currentIndex;
 
-        {/* Plan cards */}
-        <div className="grid md:grid-cols-3 gap-4 items-start">
-          {PLANS.map((plan) => {
-            const isCurrentPlan = currentPlan === plan.planKey;
-            const isLoading = loadingPlan === plan.planKey;
-            const isFree = plan.planKey === "free";
-            const k = plan.planKey as "free" | "go" | "pro";
-
-            // ── Per-tier visual tokens ────────────────────────────────────────
-            const card = {
-              free: {
-                bg:     "rgba(7,5,16,0.97)",
-                shadow: "0 0 0 1px rgba(255,255,255,0.04)",
-                hoverShadow: "0 0 0 1px rgba(255,255,255,0.08)",
-                topLine: null,
-                nameColor: "text-zinc-600",
-                priceColor: "rgba(113,113,122,0.65)",
-                periodColor: "text-zinc-700",
-                descColor: "text-zinc-600",
-                checkColor: "text-zinc-700",
-                featOk: "text-zinc-500",
-                featNo: "text-zinc-700",
-                dashColor: "bg-zinc-800",
-              },
-              go: {
-                bg:     "linear-gradient(155deg, rgba(124,58,237,0.22) 0%, rgba(139,92,246,0.07) 50%, transparent 100%)",
-                shadow: "0 0 0 1px rgba(139,92,246,0.55), 0 0 80px rgba(139,92,246,0.20), 0 0 28px rgba(124,58,237,0.14), inset 0 1px 0 rgba(255,255,255,0.08)",
-                hoverShadow: "",
-                topLine: "linear-gradient(to right, transparent, rgba(167,139,250,1), transparent)",
-                nameColor: "text-violet-300",
-                priceColor: "#ffffff",
-                periodColor: "text-violet-300",
-                descColor: "text-violet-200",
-                checkColor: "text-violet-400",
-                featOk: "text-white",
-                featNo: "",
-                dashColor: "",
-              },
-              pro: {
-                bg:     "linear-gradient(155deg, rgba(22,18,50,0.97) 0%, rgba(10,8,24,0.99) 100%)",
-                shadow: "0 0 0 1px rgba(148,163,184,0.11), 0 8px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05)",
-                hoverShadow: "0 0 0 1px rgba(148,163,184,0.18), 0 8px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07)",
-                topLine: "linear-gradient(to right, transparent, rgba(255,255,255,0.14), transparent)",
-                nameColor: "text-slate-400",
-                priceColor: "rgba(255,255,255,0.92)",
-                periodColor: "text-slate-500",
-                descColor: "text-slate-400",
-                checkColor: "text-violet-400/60",
-                featOk: "text-zinc-200",
-                featNo: "",
-                dashColor: "",
-              },
-            }[k];
+            const primary = "bg-accent text-on-accent hover:bg-accent-hover";
+            const quiet = "bg-surface-raised text-ink hover:bg-line";
+            const onField = "bg-field-ink text-field hover:bg-white/90";
 
             return (
-              <div
-                key={plan.name}
-                className={`group relative rounded-3xl flex flex-col p-6 h-full border transition-colors duration-200 hover:border-[#454554] ${isFree ? "hidden md:flex" : "flex"}`}
-                style={{ background: k === "go" ? "#191d20" : "#141719", borderColor: k === "go" ? "rgba(167,139,250,0.55)" : "#2d3236" }}
+              <article
+                key={key}
+                className={`relative flex flex-col rounded-[28px] p-7 shadow-soft transition-transform duration-200 hover:-translate-y-0.5 ${isHighlight ? "huntly-grain bg-field text-field-ink" : "bg-surface text-ink"} ${key === "free" && hasPaidPlan ? "hidden sm:flex" : ""}`}
               >
-                {/* Card header */}
-                <div className="flex items-center justify-between gap-2 mb-5">
-                  <span className={`text-[10px] font-mono uppercase tracking-widest ${card.nameColor}`}>
-                    {plan.name}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {k === "go" && (
-                      <span className="text-[10px] font-bold text-violet-200 bg-violet-500/20 border border-violet-400/30 px-2.5 py-1 rounded-full uppercase tracking-wider">
-                        {t("mostPopular")}
-                      </span>
-                    )}
-                    {k === "pro" && (
-                      <span className="text-[10px] font-semibold text-slate-400 bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 rounded-full uppercase tracking-wider">
-                        {t("agencies")}
-                      </span>
-                    )}
-                  </div>
+                <div className="relative flex items-center justify-between gap-3">
+                  <h2 className="text-lg font-medium">{plan.displayName}</h2>
+                  {isCurrent ? (
+                    <span className={`text-sm ${isHighlight ? "text-field-muted" : "text-ink-faint"}`}>{t("currentPlan")}</span>
+                  ) : isHighlight ? (
+                    <span className="text-sm text-field-accent">{t("recommended")}</span>
+                  ) : null}
                 </div>
+                <p className="relative mt-5 flex items-baseline gap-1">
+                  <span className="font-display text-[48px] font-medium leading-none tabular-nums">${plan.priceMonthly}</span>
+                  <span className={`text-sm ${isHighlight ? "text-field-muted" : "text-ink-muted"}`}>{t("period")}</span>
+                </p>
+                <p className={`relative mt-3 min-h-[2.75rem] text-[15px] leading-snug ${isHighlight ? "text-field-muted" : "text-ink-muted"}`}>{t(`plans.${key}.desc`)}</p>
 
-                {/* Price */}
-                <div className="mb-5">
-                  {k === "go" && flash.active ? (
-                    <>
-                      <p className="text-xs text-amber-400/80 italic mb-2">{t("flashTitle")}</p>
-                      <div className="flex items-baseline gap-2 mb-1">
-                        <span className="font-black tracking-tight" style={{ fontSize: "clamp(36px, 4vw, 52px)", color: "#fbbf24" }}>
-                          $4.50
-                        </span>
-                        <span className="text-amber-400/60 text-sm">{period}</span>
-                        <span className="text-zinc-600 text-sm line-through">$9</span>
-                      </div>
-                      <p className="text-xs italic mt-0.5" style={{ color: "rgba(245,158,11,0.45)" }}>{t("flashExpires")}</p>
-                      <p className="text-3xl font-black tabular-nums leading-none" style={{ color: "rgba(245,158,11,0.9)" }}>
-                        {flash.mm}:{flash.ss}
-                      </p>
-                      <p className="text-[11px] tabular-nums" style={{ color: "rgba(245,158,11,0.35)" }}>{t("flashThen")}</p>
-                    </>
-                  ) : (
-                    <>
-                      {"originalPrice" in plan && plan.originalPrice && (
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <span className={`text-sm line-through ${k === "free" ? "text-zinc-700" : "text-violet-600"}`}>
-                            {plan.originalPrice}
-                          </span>
-                          <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider bg-emerald-500/10 border border-emerald-500/15 px-1.5 py-0.5 rounded">
-                            -{Math.round((1 - parseInt(plan.price.replace("$", "")) / parseInt((plan.originalPrice as string).replace("$", ""))) * 100)}%
-                          </span>
-                        </div>
-                      )}
-                      <div className="flex items-baseline gap-1.5">
-                        <span
-                          className="font-black tracking-tight"
-                          style={{ fontSize: "clamp(36px, 4vw, 52px)", color: card.priceColor }}
-                        >
-                          {plan.price}
-                        </span>
-                        <span className={`text-sm ${card.periodColor}`}>{plan.period}</span>
-                      </div>
-                    </>
-                  )}
-                  <p className={`text-xs mt-1.5 leading-relaxed ${card.descColor}`}>{plan.desc}</p>
-                </div>
-
-                {/* Features */}
-                <ul className="space-y-2.5 mb-7 flex-1">
-                  {plan.features.map((feat, j) => (
-                    <li key={j} className="flex items-start gap-2.5">
-                      {feat.ok ? (
-                        <CheckCircle className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${card.checkColor}`} />
-                      ) : (
-                        <span className="w-3.5 h-3.5 shrink-0 mt-1.5 flex items-center">
-                          <span className={`w-2.5 h-px block ${card.dashColor}`} />
-                        </span>
-                      )}
-                      <span className={`text-xs leading-snug ${feat.ok ? card.featOk : card.featNo || "text-zinc-700"}`}>
-                        {feat.text}
-                      </span>
+                <ul className="relative mt-6 flex-1 space-y-2.5">
+                  {features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5 text-[15px] leading-snug">
+                      <Check className={`mt-0.5 h-4 w-4 shrink-0 ${isHighlight ? "text-field-accent" : "text-accent"}`} strokeWidth={2} aria-hidden />
+                      {feature}
+                    </li>
+                  ))}
+                  {missing.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5 text-[15px] leading-snug text-ink-faint">
+                      <Minus className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
+                      {feature}
                     </li>
                   ))}
                 </ul>
 
-                {/* CTA */}
-                {isCurrentPlan ? (
-                  <div className="block text-center w-full py-3 rounded-2xl text-sm font-bold bg-white/[0.04] text-zinc-500 border border-white/[0.06]">
-                    {switchSuccess === "free"
-                      ? "✓ Cancelación programada — acceso hasta fin de ciclo"
-                      : switchSuccess === k
-                      ? "✓ Plan actualizado"
-                      : t("activePlan")}
-                  </div>
-                ) : k === "free" ? (
-                  hasPaidPlan ? (
-                    // Downgrade to free = cancel
-                    <button
-                      onClick={() => handleSwitchPlan("free")}
-                      disabled={!!loadingPlan}
-                      className="block w-full py-3 rounded-2xl text-sm font-semibold transition-all text-zinc-600 border border-white/[0.05] hover:border-red-500/20 hover:text-red-400 disabled:opacity-50"
-                    >
-                      {isLoading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Cancelar suscripción"}
-                    </button>
+                <div className="relative mt-8">
+                  {isCurrent ? (
+                    <p className={`flex h-12 items-center justify-center rounded-full text-sm ${isHighlight ? "bg-white/10 text-field-muted" : "bg-canvas text-ink-muted"}`}>
+                      {result?.plan === "free" ? t("cancelScheduled") : result?.plan === key ? t("updated") : t("currentPlan")}
+                    </p>
+                  ) : key === "free" ? (
+                    hasPaidPlan ? (
+                      <button
+                        type="button"
+                        onClick={() => (confirm?.kind === "cancel" ? switchPlan("free") : setConfirm({ plan: "free", kind: "cancel" }))}
+                        disabled={!!loadingPlan}
+                        className="flex h-12 w-full items-center justify-center rounded-full text-sm text-ink-muted transition-colors duration-150 hover:bg-canvas hover:text-danger disabled:opacity-50"
+                      >
+                        {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : confirm?.kind === "cancel" ? t("confirmCancel") : t("cancel")}
+                      </button>
+                    ) : (
+                      <Link href="/search" className={`flex h-12 items-center justify-center rounded-full text-sm transition-colors duration-150 ${quiet}`}>{t("startFree")}</Link>
+                    )
                   ) : (
-                    <Link
-                      href="/dashboard"
-                      className="block text-center w-full py-3 rounded-2xl text-sm font-semibold transition-all text-zinc-600 border border-white/[0.05] hover:border-white/[0.10] hover:text-zinc-400"
+                    <button
+                      type="button"
+                      onClick={() => onPick(key)}
+                      data-ml-goal="checkout_click"
+                      data-ml-goal-plan={key}
+                      disabled={!!loadingPlan}
+                      className={`group flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-center text-[15px] font-medium transition-colors duration-150 disabled:opacity-60 ${isHighlight ? onField : key === "go" && !hasPaidPlan ? primary : quiet}`}
                     >
-                      {t("goToDashboard")}
-                    </Link>
-                  )
-                ) : hasPaidPlan ? (
-                  // Switch between paid plans
-                  <button
-                    onClick={() => handleSwitchPlan(k)}
-                    disabled={!!loadingPlan}
-                    className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-sm font-bold transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                    style={
-                      k === "go"
-                        ? {
-                            background: "#7c3aed",
-                            color: "#fff",
-                          }
-                        : {
-                            background: "rgba(255,255,255,0.03)",
-                            color: "rgba(226,232,240,0.85)",
-                            border: "1px solid rgba(148,163,184,0.14)",
-                          }
-                    }
-                  >
-                    {isLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <>
-                        {currentPlan === "free" || PLANS.findIndex(p => p.planKey === k) > PLANS.findIndex(p => p.planKey === currentPlan)
-                          ? "Subir" : "Bajar"} a {plan.name} <ArrowRight className="w-3.5 h-3.5" />
-                      </>
-                    )}
-                  </button>
-                ) : (
-                  // New subscriber — use checkout
-                  <button
-                    onClick={() => handleCheckout(k, k === "go" && flash.active)}
-                    data-ml-goal="checkout_click"
-                    data-ml-goal-plan={k}
-                    disabled={!!loadingPlan}
-                    className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-sm font-bold transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                    style={
-                      k === "go" && flash.active
-                        ? {
-                            background: "#f59e0b",
-                            color: "#0d0d14",
-                          }
-                        : k === "go"
-                        ? {
-                            background: "#7c3aed",
-                            color: "#fff",
-                          }
-                        : {
-                            background: "rgba(255,255,255,0.03)",
-                            color: "rgba(226,232,240,0.85)",
-                            border: "1px solid rgba(148,163,184,0.14)",
-                          }
-                    }
-                  >
-                    {isLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : k === "go" && flash.active ? (
-                      <>{t("flashCta")} <ArrowRight className="w-3.5 h-3.5" /></>
-                    ) : (
-                      <>{plan.cta} <ArrowRight className="w-3.5 h-3.5" /></>
-                    )}
-                  </button>
-                )}
-              </div>
+                      {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : confirming ? (
+                        isUp ? t("confirmUpgrade") : t("confirmDowngrade", { plan: plan.displayName })
+                      ) : (
+                        <>
+                          {!hasPaidPlan ? t("choose", { plan: plan.displayName }) : isUp ? t("upgrade", { plan: plan.displayName }) : t("downgrade", { plan: plan.displayName })}
+                          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} />
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+              </article>
             );
           })}
         </div>
 
-        <p className="text-xs text-violet-600 mt-8">
-          {t("contactUs")}{" "}
-          <a href="mailto:huntly@outlook.es" className="text-violet-400 hover:text-violet-200 transition-colors">
-            huntly@outlook.es
-          </a>
-        </p>
+        <p className="mt-5 text-sm text-ink-faint">{t("priceNote")}</p>
 
+        <section className="mt-14 max-w-2xl rounded-[28px] bg-surface p-7 shadow-soft">
+          <h2 className="font-display text-xl font-medium text-ink">{t("valueTitle")}</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{t("valueBody")}</p>
+        </section>
+
+        <p className="mt-10 text-sm text-ink-muted">
+          {t("contactUs")}{" "}
+          <a href="mailto:huntly@outlook.es" className="text-accent-ink transition-colors duration-150 hover:text-ink">huntly@outlook.es</a>
+        </p>
       </main>
     </div>
   );

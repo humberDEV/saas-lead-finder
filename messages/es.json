@@ -630,7 +630,7 @@
     "sectionSupport": "Soporte",
     "sectionSession": "Sesión",
     "upgradeLabel": "Actualizar a Go",
-    "upgradeSub": "100 búsquedas/mes · $9",
+    "upgradeSub": "50 búsquedas/mes · $9",
     "viewPlansLabel": "Ver todos los planes",
     "viewPlansSub": "Compara Go y Pro",
     "managePlanLabel": "Gestionar plan",
@@ -658,7 +658,7 @@
     "viewAllPlans": "Ver todos los planes →",
     "messageFeature": "Función exclusiva",
     "messageTitle": "El mensaje con IA es exclusivo del plan Go",
-    "messageSubtitle": "Desbloquea mensajes listos para enviar y 100 búsquedas al mes."
+    "messageSubtitle": "Desbloquea mensajes listos para enviar y 50 búsquedas al mes."
   },
   "mobileNav": {
     "search": "Buscar",
@@ -709,7 +709,7 @@
   },
   "demosQuota": {
     "limitReachedTitle": "Sin demos este ciclo",
-    "limitReachedSub": "Tu plan Go incluye {limit} demos. Se renueva el {date}.",
+    "limitReachedSub": "Tu plan incluye {limit} demos. Se renueva el {date}.",
     "existingTitle": "Link copiado",
     "existingSub": "Ya tenías una demo de este negocio — no gastaste otra."
   },
@@ -809,7 +809,7 @@
     "recAlso": " o {suggestion}",
     "recSearch": "Buscar {niche}",
     "freeUpsellTitle": "Desbloquea el análisis completo",
-    "freeUpsellBody": "Con Go o Pro tienes 100–250 búsquedas al mes, historial completo y análisis con más datos para guiarte mejor.",
+    "freeUpsellBody": "Con Go o Pro tienes de 50 a 150 búsquedas al mes, historial completo y análisis con más datos para guiarte mejor.",
     "viewPlans": "Ver planes",
     "navSearchCredits": "{count} restantes este mes",
     "navSearchDefault": "Busca leads ahora",
@@ -826,5 +826,264 @@
       "Hola, buenas",
       "Hola 👋"
     ]
+  },
+  "crmPro": {
+    "subtitle": "Tu cartera de clientes: a quién llamar hoy, qué toca después y cuánto vale cada oportunidad.",
+    "emptyBody": "Guarda negocios desde la búsqueda. Aquí los llamas, apuntas qué pasó y los sigues hasta cerrarlos.",
+    "selectLeadHint": "Abre un negocio para llamarlo, apuntar el resultado y dejar listo el siguiente paso.",
+    "noWebsite": "Sin web",
+    "note": "Nota",
+    "proTag": "Pro",
+    "sortNext": "Próximo paso",
+    "sortValue": "Mayor valor",
+    "toolbar": {
+      "templates": "Plantillas",
+      "export": "Exportar CSV",
+      "call": "Empezar a llamar"
+    },
+    "view": {
+      "label": "Vista",
+      "list": "Lista",
+      "board": "Tablero"
+    },
+    "upgrade": {
+      "dismiss": "Ahora no",
+      "cta": "Pasar a Pro · {price} $/mes",
+      "fineprint": "Pagas la diferencia prorrateada. Cancela cuando quieras.",
+      "lead_cap": {
+        "title": "Tienes 50 leads abiertos, el máximo de Go",
+        "body": "Cierra o descarta los que ya no vayan a ningún sitio, o pasa a Pro: leads sin límite, recordatorios con fecha y el valor de tu pipeline."
+      },
+      "lead_cap_near": {
+        "title": "Te quedan pocos huecos en tu cartera",
+        "body": "Go guarda hasta 50 leads abiertos. Pro no tiene límite y te dice a quién llamar cada día."
+      },
+      "follow_up": {
+        "title": "Los recordatorios son de Pro",
+        "body": "Pon fecha al siguiente paso y Huntly te lo pone delante el día que toca, en tu lista de hoy."
+      },
+      "deal_value": {
+        "title": "Ponle precio a cada oportunidad con Pro",
+        "body": "Apunta cuánto vale cada cliente y ve el total de tu pipeline por etapa, en tu moneda."
+      },
+      "activity": {
+        "title": "El historial de cada lead es de Pro",
+        "body": "Cada llamada, WhatsApp y email queda apuntado con su fecha, para saber siempre en qué punto estás."
+      },
+      "templates": {
+        "title": "Las plantillas de mensaje son de Pro",
+        "body": "Guarda tus mejores mensajes y envíalos con el nombre y la ciudad de cada negocio ya puestos."
+      },
+      "export": {
+        "title": "Exportar a CSV es de Pro",
+        "body": "Descarga toda tu cartera con estados, valores y fechas para Excel, Sheets o tu facturación."
+      },
+      "today": {
+        "title": "Tu lista de hoy, con Pro",
+        "body": "Pro guarda la fecha de cada seguimiento y cada mañana te dice a quién llamar. Nada se te enfría."
+      },
+      "call_outcome": {
+        "title": "Con Pro, Huntly se acuerda por ti",
+        "body": "Marca «Volver a llamar» y el negocio vuelve a tu lista de hoy en 3 días, con la llamada apuntada en su historial."
+      },
+      "weekly": {
+        "title": "Ve cuánto dinero tienes en juego",
+        "body": "Pro suma el valor de cada oportunidad abierta y de lo que cierras cada semana."
+      }
+    },
+    "cap": {
+      "label": "Leads abiertos",
+      "count": "{open} de {limit}",
+      "full": "Cartera llena. Cierra o descarta leads para guardar más.",
+      "left": "{count, plural, one {Te queda # hueco} other {Te quedan # huecos}}"
+    },
+    "week": {
+      "title": "Esta semana",
+      "range": "Últimos 7 días",
+      "new": "Nuevos",
+      "touches": "Contactos",
+      "toContact": "Por contactar",
+      "won": "Cerrados",
+      "noValue": "Sin valor",
+      "pipeline": "En juego",
+      "pipelineLocked": "Ver el valor de tu pipeline"
+    },
+    "today": {
+      "title": "Hoy toca",
+      "count": "{count, plural, one {# seguimiento} other {# seguimientos}}",
+      "dueToday": "Hoy",
+      "overdue": "{count, plural, one {Hace # día} other {Hace # días}}",
+      "more": "{count, plural, one {Y # más} other {Y # más}}",
+      "emptyWithNew": "Nada pendiente para hoy. Tienes {count, plural, one {# negocio nuevo} other {# negocios nuevos}} esperando la primera llamada.",
+      "empty": "Nada pendiente para hoy. Busca negocios nuevos para llenar la semana.",
+      "goWithNew": "{count, plural, one {# negocio espera} other {# negocios esperan}} tu primera llamada. Llámalos uno detrás de otro sin salir de aquí.",
+      "goEmpty": "Guarda negocios desde la búsqueda y llámalos aquí uno detrás de otro.",
+      "start": "Empezar a llamar",
+      "goReminders": "Recordatorios con fecha"
+    },
+    "followUp": {
+      "title": "Próximo paso",
+      "scheduled": "Llamar {when}",
+      "clear": "Quitar recordatorio",
+      "tomorrow": "Mañana",
+      "in3": "En 3 días",
+      "nextWeek": "El lunes",
+      "pickDate": "Elegir fecha",
+      "today": "hoy",
+      "overdue": "{count, plural, one {hace # día} other {hace # días}}"
+    },
+    "value": {
+      "title": "Valor de la oportunidad",
+      "placeholder": "Ej. 450",
+      "currency": "Moneda",
+      "hint": "La moneda sale de tu país. Cámbiala si cobras en otra."
+    },
+    "templates": {
+      "suggested": "Sugerido",
+      "manage": "Gestionar",
+      "locked": "Mis plantillas",
+      "title": "Plantillas de mensaje",
+      "subtitle": "Tus mensajes de apertura, listos para cada negocio.",
+      "close": "Cerrar",
+      "emptyTitle": "Aún no tienes plantillas",
+      "emptyBody": "Empieza con tres que funcionan y adáptalas a tu estilo.",
+      "addStarters": "Añadir 3 plantillas",
+      "edit": "Editar {name}",
+      "delete": "Borrar {name}",
+      "editTitle": "Editar plantilla",
+      "newTitle": "Nueva plantilla",
+      "name": "Nombre (ej. Primer contacto)",
+      "body": "Mensaje",
+      "bodyPlaceholder": "Hola, vi '{nombre}' en Google Maps…",
+      "variables": "Usa '{nombre}' y '{ciudad}': se rellenan solos con los datos de cada negocio.",
+      "error": "No se pudo guardar. Inténtalo de nuevo.",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "starters": [
+        {
+          "name": "Primer contacto",
+          "body": "Hola, buenas. Vi {nombre} en Google Maps y me gustaron mucho las reseñas. ¿Tenéis página web? Hago webs para negocios de {ciudad} y os puedo enseñar un ejemplo sin compromiso."
+        },
+        {
+          "name": "Demo enviada",
+          "body": "Hola de nuevo. Os preparé una muestra de cómo quedaría la web de {nombre}. ¿Os la paso por aquí y me decís qué os parece?"
+        },
+        {
+          "name": "Seguimiento",
+          "body": "Hola, ¿pudisteis ver lo que os envié para {nombre}? Si os encaja, esta semana tengo hueco para dejarla lista."
+        }
+      ]
+    },
+    "activity": {
+      "title": "Historial",
+      "movedTo": "Pasó a {status}",
+      "types": {
+        "call": "Llamada",
+        "whatsapp": "WhatsApp",
+        "email": "Email",
+        "meeting": "Reunión",
+        "note": "Nota"
+      },
+      "detail": "Qué pasó (opcional)",
+      "save": "Apuntar",
+      "empty": "Aún no hay actividad. Llama o escribe y se apunta sola."
+    },
+    "call": {
+      "title": "Modo llamada",
+      "progress": "{current} de {total}",
+      "exit": "Salir",
+      "doneTitle": "Bloque terminado",
+      "doneBody": "{count, plural, =0 {No marcaste ningún resultado.} one {Has trabajado # negocio.} other {Has trabajado # negocios.}}",
+      "outcomes": {
+        "no_answer": "No contesta",
+        "callback": "Volver a llamar",
+        "interested": "Interesado",
+        "won": "Cerrado",
+        "not_interested": "No le interesa"
+      },
+      "backToPortfolio": "Volver a la cartera",
+      "note": "Nota",
+      "noPhone": "Sin teléfono",
+      "howWasIt": "¿Cómo ha ido?",
+      "pro": "Pro",
+      "books": {
+        "no_answer": "Mañana",
+        "callback": "En 3 días",
+        "interested": "En 2 días"
+      },
+      "skip": "Saltar",
+      "emptyQueueTitle": "No hay nadie a quien llamar",
+      "emptyQueueBody": "Guarda negocios con teléfono desde la búsqueda y vuelve aquí."
+    }
+  },
+  "appPricing": {
+    "title": "Elige cómo trabajas a tus clientes",
+    "subtitle": "Busca negocios sin web, llámalos desde tu cartera y lleva cada oportunidad hasta el cierre.",
+    "period": "/mes",
+    "recommended": "Recomendado",
+    "currentPlan": "Tu plan",
+    "legacyNote": "Mantienes las condiciones con las que te suscribiste: {searches} búsquedas al mes. Si cambias de plan, pasas a las condiciones de esta página.",
+    "priceNote": "Precios en dólares. En el pago verás el importe en tu moneda.",
+    "valueTitle": "Un cliente paga más de un año de Pro",
+    "valueBody": "Si cobras 300 € por una web, con cerrar un solo negocio cubres Huntly Pro durante más de 15 meses.",
+    "choose": "Elegir {plan}",
+    "upgrade": "Subir a {plan}",
+    "downgrade": "Cambiar a {plan}",
+    "confirmUpgrade": "Confirmar: hoy pagas la diferencia prorrateada",
+    "confirmDowngrade": "Confirmar el cambio a {plan}",
+    "cancel": "Cancelar suscripción",
+    "confirmCancel": "Confirmar cancelación",
+    "cancelScheduled": "Cancelación programada. Mantienes el acceso hasta el fin del ciclo.",
+    "updated": "Plan actualizado",
+    "startFree": "Ir a buscar",
+    "error": "No se pudo completar. Inténtalo de nuevo o escríbenos.",
+    "contactUs": "¿Dudas? Escríbenos a",
+    "plans": {
+      "free": {
+        "desc": "Comprueba que funciona. Sin tarjeta.",
+        "features": [
+          "3 búsquedas para probar",
+          "Nota de oportunidad en cada negocio",
+          "WhatsApp y llamada en un clic"
+        ],
+        "missing": [
+          "Guardar negocios en tu cartera",
+          "Demos web para enviar"
+        ]
+      },
+      "go": {
+        "desc": "Para conseguir tus primeros clientes.",
+        "features": [
+          "50 búsquedas al mes",
+          "10 demos web al mes",
+          "Cartera con tablero y notas",
+          "Hasta 50 leads abiertos",
+          "Modo llamada",
+          "Historial de búsquedas"
+        ]
+      },
+      "pro": {
+        "desc": "El CRM para llamar cada día sin perder un seguimiento.",
+        "features": [
+          "150 búsquedas al mes",
+          "50 demos web al mes",
+          "Leads sin límite",
+          "Recordatorios y lista de hoy",
+          "Historial de cada lead",
+          "Valor por oportunidad y total del pipeline",
+          "Plantillas de mensaje",
+          "Exportar a CSV"
+        ]
+      },
+      "agency": {
+        "desc": "Más volumen para quien prospecta a diario.",
+        "features": [
+          "250 búsquedas al mes",
+          "150 demos web al mes",
+          "Todo lo de Pro",
+          "Pensado para agencias con varios clientes a la vez"
+        ]
+      }
+    }
   }
 }

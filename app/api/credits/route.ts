@@ -5,8 +5,10 @@ import { getOrCreateUser } from "@/lib/tokens";
 import { db } from "@/lib/db";
 import { trackEvent } from "@/lib/events";
 import { getDemoQuotaForUser } from "@/lib/demo-quota";
+import { limitsForUser } from "@/lib/plans";
+import { currencyFromHeaders } from "@/lib/currency";
 
-export async function GET() {
+export async function GET(request: Request) {
   const { userId } = await auth();
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
@@ -33,8 +35,10 @@ export async function GET() {
     const demoQuota = await getDemoQuotaForUser(
       user.id,
       user.plan ?? "free",
-      user.tokensResetAt
+      user.tokensResetAt,
+      user.pricingVersion
     );
+    const limits = limitsForUser(user);
 
     return NextResponse.json({
       remaining: user.tokens,
@@ -42,6 +46,8 @@ export async function GET() {
       totalRemaining: user.tokens + user.bonusTokens,
       plan: user.plan,
       demoQuota,
+      limits,
+      currency: currencyFromHeaders(request.headers),
     });
   } catch {
     return NextResponse.json({ remaining: null, plan: "free" });

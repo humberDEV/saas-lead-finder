@@ -93,3 +93,22 @@ export function calculateOpportunityScore(
     label: "Explorar",
   };
 }
+
+/**
+ * Display scale: the stored score stays 0–100; users see a 0–10 note.
+ * 95 → 10, 80 → 8, 60 → 6, 40 → 4, 10 → 1, 0 → 0.
+ */
+export function toNote(score: number | null | undefined): number {
+  if (score == null || Number.isNaN(score)) return 0;
+  return Math.max(0, Math.min(10, Math.round(score / 10)));
+}
+
+export type NoteTone = "great" | "good" | "fair" | "poor";
+
+/** 9–10 green, 7–8 amber, 4–6 orange, 0–3 red. */
+export function noteTone(note: number): NoteTone {
+  if (note >= 9) return "great";
+  if (note >= 7) return "good";
+  if (note >= 4) return "fair";
+  return "poor";
+}

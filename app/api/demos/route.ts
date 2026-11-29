@@ -18,7 +18,7 @@ export async function POST(req: Request) {
 
   const user = await getOrCreateUser(clerkId);
   const plan = user.plan ?? "free";
-  const limit = getDemoLimitForPlan(plan);
+  const limit = getDemoLimitForPlan(plan, user.pricingVersion);
 
   if (limit === 0) {
     return NextResponse.json({ error: "upgrade_required", plan }, { status: 403 });
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
 
   const existing = await findExistingDemoForBusiness(user.id, name, address);
   if (existing) {
-    const quota = await getDemoQuotaForUser(user.id, plan, user.tokensResetAt);
+    const quota = await getDemoQuotaForUser(user.id, plan, user.tokensResetAt, user.pricingVersion);
     return NextResponse.json({
       slug: existing.slug,
       url: `/demo/${existing.slug}`,
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
     });
   }
 
-  const quota = await getDemoQuotaForUser(user.id, plan, user.tokensResetAt);
+  const quota = await getDemoQuotaForUser(user.id, plan, user.tokensResetAt, user.pricingVersion);
   if (!quota.canCreate) {
     return NextResponse.json(
       {
@@ -110,7 +110,7 @@ export async function POST(req: Request) {
     data: { userId: user.id, slug, template, businessData },
   });
 
-  const quotaAfter = await getDemoQuotaForUser(user.id, plan, user.tokensResetAt);
+  const quotaAfter = await getDemoQuotaForUser(user.id, plan, user.tokensResetAt, user.pricingVersion);
 
   return NextResponse.json({
     slug: demo.slug,
@@ -129,7 +129,7 @@ export async function GET() {
   const user = await getOrCreateUser(clerkId);
   const plan = user.plan ?? "free";
   const demos = await db.demo.findMany({ where: { userId: user.id } });
-  const quota = await getDemoQuotaForUser(user.id, plan, user.tokensResetAt);
+  const quota = await getDemoQuotaForUser(user.id, plan, user.tokensResetAt, user.pricingVersion);
 
   return NextResponse.json({ demos, quota });
 }

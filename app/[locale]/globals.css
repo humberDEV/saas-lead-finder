@@ -8,6 +8,130 @@
   --foreground: #f4f4f5;
 }
 
+/* Huntly v2 tokens (RGB channels). Accent shifts between light and dark. */
+:root {
+  --c-canvas: 250 249 252;
+  --c-surface: 255 255 255;
+  --c-surface-raised: 244 242 248;
+  --c-line: 228 225 236;
+  --c-ink: 22 19 33;
+  --c-ink-muted: 88 83 104;
+  --c-ink-faint: 117 112 135;
+  --c-accent: 91 54 230;
+  --c-accent-hover: 76 41 204;
+  --c-accent-soft: 238 234 253;
+  --c-accent-ink: 76 41 204;
+  --c-on-accent: 255 255 255;
+  --c-field: 44 36 110;
+  --c-on-field: 255 255 255;
+  --c-on-field-muted: 214 205 245;
+  --c-field-accent: 172 152 255; /* violet that reads on the field */
+  --c-success: 21 128 61;
+  --c-success-soft: 220 245 228;
+  --c-warning: 161 98 7;
+  --c-caution: 194 65 12;
+  --c-danger: 200 40 40;
+  --c-shadow: 32 16 84;
+}
+
+/* Dark tokens: system dark unless the visitor chose light, or a forced .dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --c-canvas: 14 13 19;
+    --c-surface: 22 20 30;
+    --c-surface-raised: 30 28 40;
+    --c-line: 46 43 60;
+    --c-ink: 240 238 246;
+    --c-ink-muted: 172 167 190;
+    --c-ink-faint: 136 131 154;
+    --c-accent: 157 132 255;
+    --c-accent-hover: 178 158 255;
+    --c-accent-soft: 39 31 74;
+    --c-accent-ink: 182 165 255;
+    --c-on-accent: 20 12 48;
+    --c-field: 28 23 70;
+    --c-on-field: 255 255 255;
+    --c-on-field-muted: 196 186 236;
+    --c-field-accent: 172 152 255;
+    --c-success: 110 210 150;
+    --c-success-soft: 20 50 34;
+    --c-warning: 240 190 70;
+    --c-caution: 250 145 80;
+    --c-danger: 250 110 110;
+    --c-shadow: 0 0 0;
+  }
+}
+:root.dark {
+  --c-canvas: 14 13 19;
+  --c-surface: 22 20 30;
+  --c-surface-raised: 30 28 40;
+  --c-line: 46 43 60;
+  --c-ink: 240 238 246;
+  --c-ink-muted: 172 167 190;
+  --c-ink-faint: 136 131 154;
+  --c-accent: 157 132 255;
+  --c-accent-hover: 178 158 255;
+  --c-accent-soft: 39 31 74;
+  --c-accent-ink: 182 165 255;
+  --c-on-accent: 20 12 48;
+  --c-field: 28 23 70;
+  --c-on-field: 255 255 255;
+  --c-on-field-muted: 196 186 236;
+  --c-field-accent: 172 152 255;
+  --c-success: 110 210 150;
+  --c-success-soft: 20 50 34;
+  --c-warning: 240 190 70;
+  --c-caution: 250 145 80;
+  --c-danger: 250 110 110;
+  --c-shadow: 0 0 0;
+}
+
+/* Scroll-linked parallax for the hero cards (no-op where unsupported). */
+@keyframes huntly-drift-fast { from { transform: translateY(0); } to { transform: translateY(-90px); } }
+@keyframes huntly-drift-slow { from { transform: translateY(0); } to { transform: translateY(-45px); } }
+@supports (animation-timeline: scroll()) {
+  .huntly-parallax-fast,
+  .huntly-parallax-slow {
+    animation: huntly-drift-fast linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 700px;
+  }
+  .huntly-parallax-slow { animation-name: huntly-drift-slow; }
+}
+
+/* Paper grain for colour fields (the hero). */
+/* Parent must be positioned (relative/absolute); this class only adds the grain layer. */
+.huntly-grain {
+  isolation: isolate;
+}
+.huntly-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit; /* follow the block's rounded corners */
+  /* High-contrast speckle so the grain reads on deep violet, like printed paper. */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.2' intercept='-0.6'/%3E%3CfeFuncG type='linear' slope='2.2' intercept='-0.6'/%3E%3CfeFuncB type='linear' slope='2.2' intercept='-0.6'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-word-in,
+  .animate-hero-in,
+  .huntly-parallax-fast,
+  .huntly-parallax-slow,
+  .animate-letter-in,
+  .animate-word-out,
+  .animate-arrow-nudge,
+  .animate-cursor-tap,
+  .animate-rise-in {
+    animation: none !important;
+  }
+}
+
 body {
   color: var(--foreground);
   background: var(--background);
@@ -148,4 +272,85 @@ body {
 .huntly-landing ::selection {
   color: #09090d;
   background: var(--accent);
+}
+
+/* Chat demo: timer under the active suggestion chip. */
+@keyframes chat-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* FAQ accordion: animate the answer's height.
+   Fallback (Safari, Firefox): the answer grows from 0fr on open via @starting-style; closing is instant. */
+.huntly-faq-answer {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease-out;
+}
+@starting-style {
+  .huntly-faq[open] .huntly-faq-answer {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+/* Where auto heights can interpolate (Chrome 131+), animate the native details content both ways. */
+@supports (interpolate-size: allow-keywords) {
+  .huntly-faq {
+    interpolate-size: allow-keywords;
+  }
+  .huntly-faq::details-content {
+    block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: block-size 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out,
+      content-visibility 280ms allow-discrete;
+  }
+  .huntly-faq[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+  .huntly-faq-answer {
+    display: block;
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .huntly-faq::details-content,
+  .huntly-faq-answer {
+    transition: none !important;
+  }
+}
+
+/* App portal (CRM, pricing): the app shell is dark-only, so pin the v2 dark tokens here
+   regardless of the system theme. Same values as :root.dark. */
+.huntly-portal {
+  --c-canvas: 14 13 19;
+  --c-surface: 22 20 30;
+  --c-surface-raised: 30 28 40;
+  --c-line: 46 43 60;
+  --c-ink: 240 238 246;
+  --c-ink-muted: 172 167 190;
+  --c-ink-faint: 136 131 154;
+  --c-accent: 157 132 255;
+  --c-accent-hover: 178 158 255;
+  --c-accent-soft: 39 31 74;
+  --c-accent-ink: 182 165 255;
+  --c-on-accent: 20 12 48;
+  --c-field: 28 23 70;
+  --c-on-field: 255 255 255;
+  --c-on-field-muted: 196 186 236;
+  --c-field-accent: 172 152 255;
+  --c-success: 110 210 150;
+  --c-success-soft: 20 50 34;
+  --c-warning: 240 190 70;
+  --c-caution: 250 145 80;
+  --c-danger: 250 110 110;
+  --c-shadow: 0 0 0;
+  color-scheme: dark;
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-canvas));
+}
+.huntly-portal :where(h1, h2, h3) {
+  font-family: var(--font-onest), system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
