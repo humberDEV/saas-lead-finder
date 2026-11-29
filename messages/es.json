@@ -1,12 +1,353 @@
 {
   "metadata": {
-    "title": "Huntly — Encuentra Negocios Sin Web y Consigue Clientes Web",
-    "description": "Huntly escanea Google Maps por nicho y ciudad y encuentra negocios locales sin página web en segundos. Obtén su teléfono, puntúa leads y contacta por WhatsApp. Herramienta de prospección para freelancers web y agencias. 3 búsquedas gratis.",
-    "keywords": "negocios sin web, encontrar clientes web, prospección freelance web, leads locales google maps, negocios sin página web, agencia web clientes, freelance diseño web clientes, buscar clientes diseño web, negocios locales sin página web",
-    "ogTitle": "Huntly — Encuentra Negocios Sin Web en Segundos",
-    "ogDescription": "Escanea Google Maps por nicho y ciudad. Huntly detecta negocios sin página web, extrae su teléfono y los puntúa. Prospección local automatizada para freelancers y agencias web."
+    "title": "Huntly — Encuentra negocios sin página web y consigue clientes",
+    "description": "Busca por nicho y ciudad y encuentra en segundos negocios locales sin página web en Google Maps, con teléfono y nota del 0 al 10. Leads listos para conseguir clientes por WhatsApp. 3 búsquedas gratis.",
+    "keywords": "negocios sin página web, conseguir clientes, leads google maps, prospección de clientes locales, encontrar clientes para agencia, negocios locales sin web, captar clientes freelance",
+    "ogTitle": "Huntly — Negocios sin página web y leads de Google Maps",
+    "ogDescription": "Encuentra negocios locales que necesitan lo que vendes, con teléfono y nota de oportunidad. Contacta por WhatsApp en un clic."
   },
   "landing": {
+    "v2": {
+      "chat": {
+        "title": "Usa Huntly desde ChatGPT o Claude.",
+        "subtitle": "Conecta tu cuenta y pídeselo como a un socio: busca negocios, te dice a quién llamar hoy y actualiza tu cartera. Sin abrir otra pestaña.",
+        "assistants": ["ChatGPT", "Claude"],
+        "connected": "Huntly conectado",
+        "placeholder": "Pídele algo a Huntly…",
+        "prompts": [
+          {
+            "label": "Buscar clientes",
+            "user": "Búscame clínicas dentales sin web en Madrid y guarda las mejores.",
+            "tool": "Huntly · 24 negocios encontrados",
+            "reply": "Guardadas en tu cartera las 3 con mejor nota:",
+            "items": [
+              ["Clínica Dental Arco", 10],
+              ["Sonrisa Retiro", 9],
+              ["Dentalia Chamberí", 9]
+            ]
+          },
+          {
+            "label": "A quién llamar hoy",
+            "user": "¿A quién llamo hoy?",
+            "tool": "Huntly · revisando tu cartera",
+            "reply": "Estos tienen nota alta y llevan días sin respuesta:",
+            "items": [
+              ["Barbería El Rincón", 10],
+              ["Taller Hnos. Ruiz", 8],
+              ["Gimnasio Norte", 7]
+            ]
+          },
+          {
+            "label": "Mover en la cartera",
+            "user": "Pasa Barbería El Rincón a «En contacto» y prepárales el WhatsApp.",
+            "tool": "Huntly · cartera actualizada",
+            "reply": "Hecho. Estado cambiado y mensaje listo para enviar:",
+            "items": [
+              ["Barbería El Rincón", 10]
+            ]
+          }
+        ],
+        "bullets": [
+          "Busca y guarda negocios hablando",
+          "Te dice a quién llamar cada día",
+          "Mueve leads por tu cartera sin abrir la app"
+        ]
+      },
+      "learn": {
+        "title": "Una IA que aprende qué te funciona.",
+        "subtitle": "Cada negocio lleva una nota del 0 al 10 para que sepas a quién llamar primero. Y cuanto más usas Huntly, más afina: aprende qué zonas y nichos te traen clientes.",
+        "bands": [
+          ["9–10", "Llama hoy", "Activo, con reseñas y con la necesidad clara."],
+          ["7–8", "Buena", "Merece un mensaje esta semana."],
+          ["4–6", "Explorar", "Negocio nuevo, muy grande o con pocas señales."],
+          ["0–3", "Descarta", "Ya lo tiene resuelto o no hay forma de contactar."]
+        ]
+      },
+      "ai": {
+        "reset": "Reiniciar",
+        "niches": { "barber": "barberías", "dental": "clínicas", "garage": "talleres", "gym": "gimnasios" },
+        "title": "Una IA que aprende qué te funciona.",
+        "subtitle": "Cada negocio que cierras o descartas le enseña a Huntly qué zonas y nichos te traen clientes. Tu ranking mejora solo.",
+        "panelTitle": "Tu ranking en Valencia",
+        "closed": "Cerrado",
+        "discard": "Descartar",
+        "hint": "Pruébalo: marca uno como cerrado o descártalo.",
+        "learnedUp": "Aprendido: te funcionan {what}",
+        "learnedDown": "Aprendido: menos {what}",
+        "legend": [
+          ["9–10", "llama hoy"],
+          ["7–8", "buena"],
+          ["4–6", "explorar"],
+          ["0–3", "descarta"]
+        ],
+        "chatTitle": "Desde ChatGPT o Claude",
+        "chatUser": "Búscame barberías sin web en Valencia y guarda las mejores en mi cartera.",
+        "chatTool": "Huntly · 18 negocios encontrados",
+        "chatReply": "Listo. He guardado las 3 con mejor nota en tu cartera:",
+        "chatNote": "Conecta tu cuenta de Huntly y prospecta hablando."
+      },
+      "compare": {
+        "title2": "Deja de prospectar a mano.",
+        "beforeLabel": "Hoy, a mano",
+        "beforeTime": "3–4 h a la semana",
+        "afterLabel": "Con Huntly",
+        "afterTime": "10 s por búsqueda",
+        "handle": "Arrastra para comparar",
+        "tabs": ["Google Maps", "Barbería El Rincón", "barberia el rincon web", "Barber Shop Ruzafa", "Navaja & Co."],
+        "sheetHead": ["Negocio", "¿Web?", "Teléfono", "Estado"],
+        "note": "Llamar el martes?? 96 3•• •• 67",
+        "draft": "Hola, vi vuestro negocio en Google y",
+        "title": "Lo que hoy haces a mano, Huntly lo hace en 10 segundos.",
+        "subtitle": "Buscar clientes locales en Google Maps a mano se come entre 3 y 4 horas a la semana. Esto es todo lo que dejas de hacer.",
+        "colTask": "Lo que haces",
+        "colToday": "Cómo lo haces hoy",
+        "rows": [
+          { "task": "Encontrar negocios por nicho y ciudad", "today": "Google Maps, ficha a ficha" },
+          {
+            "task": "Ver si te necesitan: web, reseñas, actividad",
+            "today": "Abrir cada ficha y buscar en Google"
+          },
+          { "task": "Conseguir su teléfono", "today": "Copiar y pegar en una nota" },
+          { "task": "Decidir a quién llamar primero", "today": "A ojo" },
+          { "task": "Escribir el primer mensaje", "today": "Desde cero, cada vez" },
+          { "task": "Hacer seguimiento", "today": "Excel, notas y chats sueltos" }
+        ],
+        "timeLabel": "Tiempo",
+        "timeToday": "3–4 h a la semana",
+        "timeHuntly": "10 s por búsqueda",
+        "included": "Incluido en Huntly"
+      },
+      "how": {
+        "title": "Cómo funciona: de Google Maps a tu primer cliente en tres pasos.",
+        "steps": [
+          {
+            "title": "Elige nicho y ciudad",
+            "desc": "Barberías en Valencia, clínicas dentales en Madrid o fontaneros en CDMX. Más de 35 nichos y cualquier ciudad, o escribe el tuyo."
+          },
+          {
+            "title": "Huntly encuentra y puntúa",
+            "desc": "Revisa la web, las reseñas, la valoración y la actividad de cada negocio, saca su teléfono y le pone una nota de oportunidad del 0 al 10."
+          },
+          {
+            "title": "Contacta y haz seguimiento",
+            "desc": "WhatsApp con un mensaje ya escrito, llamada en un clic y cada negocio guardado en tu cartera hasta cerrarlo."
+          }
+        ],
+        "chipSearch": "Barberías · Valencia",
+        "chipScore": "10 · Oportunidad ideal",
+        "chipSent": "WhatsApp enviado",
+        "videoLabel": "Vídeo: una búsqueda real en Huntly, de principio a fin",
+        "cta": "Probar con mi ciudad"
+      },
+      "score": {
+        "title": "Por qué este negocio es un 95 y aquel un 10.",
+        "subtitle": "Huntly lee las señales públicas de cada negocio en Google Maps y las convierte en una puntuación. Juega con ellas y mira cómo cambia: es el mismo cálculo que usa la app.",
+        "hasWeb": "Tiene página web",
+        "hasPhone": "Tiene teléfono",
+        "operational": "Abierto en Google Maps",
+        "reviews": "Reseñas",
+        "rating": "Valoración",
+        "labels": {
+          "ideal": "Oportunidad ideal",
+          "high": "Ticket alto",
+          "explore": "Explorar",
+          "web": "Ya tiene web",
+          "nophone": "Sin contacto",
+          "inactive": "Inactivo"
+        },
+        "explain": {
+          "ideal": "Negocio activo, consolidado y sin web. El perfil perfecto para vender una página.",
+          "high": "Negocio grande sin web. Ticket alto, pero la decisión suele tardar más.",
+          "exploreFew": "Negocio nuevo o con poco movimiento. Puede necesitar web, quizá aún sin presupuesto.",
+          "exploreNone": "Sin reseñas. Difícil saber si está activo o si tiene presupuesto.",
+          "web": "Ya tiene web. Puede ser un rediseño, pero no es el perfil ideal.",
+          "nophone": "No tiene teléfono público: no hay forma de contactar.",
+          "inactive": "No aparece como abierto en Google Maps."
+        },
+        "scale": "Escala de oportunidad"
+      },
+      "audience": {
+        "title": "¿Para quién es Huntly?",
+        "subtitle": "Para cualquiera que venda a negocios locales. Tú dices qué vendes y Huntly encuentra a quién le hace falta.",
+        "items": [
+          {
+            "title": "Diseñadores y devs",
+            "desc": "Negocios activos sin web o con teléfono y reseñas, pero nada online. Les escribes con el mensaje listo."
+          },
+          {
+            "title": "Social media y contenido",
+            "desc": "Locales con buenas reseñas que casi nadie encuentra en internet. Les vendes visibilidad."
+          },
+          {
+            "title": "Agencias de marketing",
+            "desc": "Negocios con pocas reseñas o mala valoración que necesitan más clientes ya."
+          },
+          {
+            "title": "Cualquier servicio local",
+            "desc": "TPV, fotografía, seguros, software… Busca por nicho y zona y llama a los que están abiertos."
+          }
+        ]
+      },
+      "sell": {
+        "title": "Dile qué vendes. Huntly ordena por ti.",
+        "subtitle": "Lo eliges una vez al empezar y cada búsqueda pone arriba a los negocios que más te necesitan.",
+        "options": { "web": "Vendo webs", "marketing": "Vendo marketing y reseñas", "any": "Solo busco negocios" },
+        "panelTitle": "Tu búsqueda en Valencia",
+        "noWeb": "Sin web",
+        "hasWeb": "Ya tiene web",
+        "reviews": "reseñas",
+        "rating": "Valoración",
+        "open": "Abierto"
+      },
+      "niches": {
+        "title": "Cualquier nicho. Cualquier ciudad.",
+        "subtitle": "Elige uno de los más buscados cerca de ti o escribe el tuyo. Funciona en España, México, Argentina, Colombia y toda Latinoamérica.",
+        "nicheLabel": "Nicho",
+        "cityLabel": "Ciudad",
+        "search": "Buscar {niche} en {city}",
+        "niches": [
+          "Barberías",
+          "Clínicas dentales",
+          "Talleres mecánicos",
+          "Fisioterapeutas",
+          "Peluquerías",
+          "Gestorías",
+          "Gimnasios",
+          "Restaurantes",
+          "Centros de estética",
+          "Ópticas",
+          "Reformas",
+          "Psicólogos",
+          "Fontaneros",
+          "Electricistas",
+          "Nutricionistas",
+          "Fotógrafos"
+        ]
+      },
+      "pricing": {
+        "title": "Un cliente paga meses de Huntly.",
+        "subtitle": "Empieza gratis. Sube de plan cuando cierres el primero.",
+        "perMonth": "/mes",
+        "searches": "{n} búsquedas al mes",
+        "popular": "El más elegido",
+        "note": "Precios en USD. Sin permanencia, cancelas cuando quieras."
+      },
+      "faq": {
+        "title": "Preguntas frecuentes",
+        "subtitle": "¿Te queda alguna duda? Escríbenos y te respondemos en el día.",
+        "contact": "Escribir a soporte",
+        "items": [
+          {
+            "q": "¿Cómo encuentro negocios sin página web?",
+            "a": "Escribe un nicho y una ciudad en Huntly. En segundos ves los negocios de Google Maps de esa zona, cuáles no tienen web, su teléfono y una nota del 0 al 10 para saber a quién llamar primero."
+          },
+          {
+            "q": "¿Cómo consigo clientes locales como freelance o agencia?",
+            "a": "Huntly te da la lista de negocios que más necesitan lo que vendes, con su teléfono y un mensaje de WhatsApp listo. Tú contactas y haces seguimiento desde tu cartera."
+          },
+          {
+            "q": "¿Sirve si no vendo páginas web?",
+            "a": "Sí. Al empezar le dices qué vendes (webs, marketing, redes o cualquier otro servicio) y Huntly prioriza a los negocios que encajan con tu oferta."
+          },
+          {
+            "q": "¿De dónde salen los leads de Google Maps?",
+            "a": "De datos públicos de las fichas de Google Maps: nombre, dirección, teléfono, web, reseñas, valoración y si el negocio está abierto. Huntly los ordena y los puntúa por ti."
+          },
+          {
+            "q": "¿Qué significa la nota del 0 al 10?",
+            "a": "Es la oportunidad de cada negocio. 9–10: llama hoy. 7–8: merece un mensaje esta semana. 4–6: explora. 0–3: descarta. Se calcula con su web, reseñas, valoración, actividad y teléfono."
+          },
+          {
+            "q": "¿Puedo usar Huntly desde ChatGPT o Claude?",
+            "a": "Sí. Conectas tu cuenta y le pides que busque negocios, te diga a quién llamar hoy o mueva leads en tu cartera, sin abrir Huntly."
+          },
+          {
+            "q": "¿En qué países y ciudades funciona?",
+            "a": "En cualquier ciudad de España, México, Argentina, Colombia, Perú, Chile y el resto de países hispanohablantes. Puedes buscar por ciudad, barrio o zona."
+          },
+          {
+            "q": "¿Cuánto cuesta? ¿Hay prueba gratis?",
+            "a": "Tienes 3 búsquedas gratis sin tarjeta. Después, Go cuesta $9 al mes con 100 búsquedas y Pro $19 al mes con 250. Sin permanencia."
+          },
+          {
+            "q": "¿Huntly garantiza que voy a conseguir clientes?",
+            "a": "No. Huntly te dice a quién contactar y te ahorra horas de búsqueda, pero cerrar depende de tu oferta, tu mensaje y tu seguimiento."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Tu próximo cliente ya está en Google Maps.",
+        "subtitle": "Búscalo ahora. Las 3 primeras búsquedas van por nuestra cuenta."
+      },
+      "footer": {
+        "tagline": "Encuentra negocios locales que necesitan lo que vendes.",
+        "product": "Producto",
+        "forWho": "Para quién",
+        "resources": "Recursos",
+        "howItWorks": "Cómo funciona",
+        "chat": "Desde ChatGPT o Claude",
+        "pricing": "Precios",
+        "faq": "Preguntas frecuentes",
+        "freelancers": "Para freelancers",
+        "agencies": "Para agencias",
+        "guide": "Guía para conseguir clientes",
+        "contact": "Contacto",
+        "rights": "Todos los derechos reservados."
+      }
+    },
+    "hero2": {
+      "sigWeb": "Web",
+      "sigWebValue": "No tiene",
+      "sigReviews": "Reseñas",
+      "sigRating": "Valoración",
+      "sigPhone": "Teléfono",
+      "sigPhoneValue": "Móvil",
+      "msgTime": "Borrador · listo para enviar",
+      "stage": "Pendiente",
+      "stageNext": "En contacto",
+      "noteLabel": "Nota",
+      "titleBefore": "Encuentra",
+      "titleWords": ["negocios", "barberías", "clínicas", "talleres", "gimnasios"],
+      "titleMid": "que te necesitan.",
+      "titleAfter": "",
+      "title": "Encuentra negocios que necesitan lo que vendes y conviértelos en clientes.",
+      "subtitle": "Busca por nicho y ciudad. Huntly te da negocios locales con su teléfono, las señales que dicen si te necesitan (web, reseñas, actividad) y un mensaje listo para WhatsApp.",
+      "nicheLabel": "Nicho",
+      "cityLabel": "Ciudad",
+      "nichePlaceholder": "Barberías, clínicas dentales…",
+      "cityPlaceholder": "Valencia, Madrid, CDMX…",
+      "submit": "Buscar clientes",
+      "freeNote": "3 búsquedas gratis, sin tarjeta.",
+      "statUsers": "freelancers y agencias registrados",
+      "statBusinesses": "negocios encontrados",
+      "example": "Ejemplo",
+      "searchCardTitle": "Barberías en Valencia",
+      "searchCardMeta": "18 resultados · 11 sin web",
+      "leadName": "Barbería El Rincón",
+      "leadMeta": "Barbería · Ruzafa, Valencia",
+      "leadScoreLabel": "Oportunidad ideal",
+      "leadNoWeb": "Sin web",
+      "leadReviews": "112 reseñas",
+      "leadMessage": "Hola, vi vuestra barbería en Google Maps y no encontré vuestra web. ¿Os interesa que os enseñe una propuesta en 5 minutos?",
+      "leadWhatsapp": "WhatsApp",
+      "leadCall": "Llamar",
+      "leadSave": "Guardar en cartera",
+      "crmTitle": "Mi cartera",
+      "crmPending": "Pendiente",
+      "crmContact": "En contacto",
+      "crmClosed": "Cerrado",
+      "nav": {
+        "howItWorks": "Cómo funciona",
+        "pricing": "Precios",
+        "agencies": "Para agencias",
+        "guide": "Guía",
+        "signIn": "Entrar",
+        "start": "Empezar gratis",
+        "dashboard": "Ir al panel",
+        "themeToDark": "Cambiar a modo oscuro",
+        "themeToLight": "Cambiar a modo claro"
+      }
+    },
     "nav": {
       "howItWorks": "Cómo funciona",
       "pricing": "Precios",
@@ -37,11 +378,7 @@
       "items": [
         { "name": "Barbería El Rincón", "city": "Madrid", "rating": "4.8" },
         { "name": "Clínica Dental Arco", "city": "Valencia", "rating": "4.6" },
-        {
-          "name": "Taller Mecánico Castro",
-          "city": "Barcelona",
-          "rating": "4.3"
-        },
+        { "name": "Taller Mecánico Castro", "city": "Barcelona", "rating": "4.3" },
         { "name": "Peluquería Avant", "city": "Sevilla", "rating": "4.9" },
         { "name": "Reformas González", "city": "Bilbao", "rating": "4.5" },
         { "name": "Fisio Centro Norte", "city": "Zaragoza", "rating": "4.7" },
@@ -168,10 +505,7 @@
       "valueCalloutBody": "Los usuarios de Huntly pagan $9 al mes. Una sola web vale 200€ o más. Cierra uno y el plan está pagado 20 veces.",
       "mostPopular": "Más popular"
     },
-    "faq": {
-      "label": "FAQ",
-      "title": "Preguntas frecuentes"
-    },
+    "faq": { "label": "FAQ", "title": "Preguntas frecuentes" },
     "finalCta": {
       "label": "Empieza ahora",
       "title1": "Tu próximo cliente web",
@@ -717,15 +1051,7 @@
     "radar": "Tu radar de prospección.",
     "newSearch": "Nueva búsqueda",
     "creditsRemaining": "{count} restantes",
-    "greetingDays": [
-      "domingo",
-      "lunes",
-      "martes",
-      "miércoles",
-      "jueves",
-      "viernes",
-      "sábado"
-    ],
+    "greetingDays": ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
     "greetingLateNight": "Buena madrugada",
     "greetingMorning": "Buenos días",
     "greetingAfternoon": "Buenas tardes",
@@ -752,31 +1078,13 @@
       "¿Listo para prospectar, {name}?"
     ],
     "greetingByDay0": ["Domingo estratégico", "{name}, hasta el domingo"],
-    "greetingByDay1": [
-      "Semana nueva, clientes nuevos",
-      "Arranca el lunes, {name}",
-      "Lunes. A por ello."
-    ],
+    "greetingByDay1": ["Semana nueva, clientes nuevos", "Arranca el lunes, {name}", "Lunes. A por ello."],
     "greetingByDay2": ["{dc} de resultados, {name}"],
     "greetingByDay3": ["Mitad de semana, a tope", "{name}, mitad de semana"],
-    "greetingByDay4": [
-      "{dc}, casi lo tienes",
-      "Jueves. Casi el finde.",
-      "{dc} de sprint final"
-    ],
-    "greetingByDay5": [
-      "Viernes. Termina fuerte.",
-      "Último sprint, {name}",
-      "Es viernes, a por ello"
-    ],
-    "greetingByDay6": [
-      "Sábado de prospección, {name}",
-      "Prospectando el finde. Respeto."
-    ],
-    "greetingLateNightExtras": [
-      "{name} madrugando. Respeto.",
-      "Madrugada de motivación, {name}"
-    ],
+    "greetingByDay4": ["{dc}, casi lo tienes", "Jueves. Casi el finde.", "{dc} de sprint final"],
+    "greetingByDay5": ["Viernes. Termina fuerte.", "Último sprint, {name}", "Es viernes, a por ello"],
+    "greetingByDay6": ["Sábado de prospección, {name}", "Prospectando el finde. Respeto."],
+    "greetingLateNightExtras": ["{name} madrugando. Respeto.", "Madrugada de motivación, {name}"],
     "greetingLateExtras": ["Noche de prospección, {name}"],
     "statNoWeb": "Sin web encontrados",
     "statNoWebSub": "acumulado total",

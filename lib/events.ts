@@ -26,6 +26,7 @@ export type ProductEvent =
   | "limit_reached_email_sent"
   | "referral_rewarded"
   | "referral_code_claimed"
+  | "google_api_call"
   // CRM + upgrade funnel (Nov 2026 plans)
   | "lead_saved"
   | "lead_cap_reached"

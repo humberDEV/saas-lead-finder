@@ -70,6 +70,10 @@ function toPlaceResourceId(placeId: string): string {
  * Second Google Places call — reviews, extra photos, hours, phone.
  * Only runs when creating a demo (server-side).
  */
+// Caché en memoria por instancia (24 h): evita pagar dos veces el mismo negocio.
+const DETAILS_TTL = 24 * 60 * 60 * 1000;
+const detailsCache = new Map<string, { at: number; value: PlaceDetailsEnrichment }>();
+
 export async function fetchPlaceDetails(
   placeId: string | null | undefined,
   locale: DemoLocale = "es"
@@ -79,6 +83,9 @@ export async function fetchPlaceDetails(
 
   const resource = toPlaceResourceId(placeId);
   const languageCode = locale === "en" ? "en" : "es";
+  const cacheKey = `${resource}|${languageCode}`;
+  const cached = detailsCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < DETAILS_TTL) return cached.value;
 
   try {
     const res = await fetch(
@@ -132,7 +139,7 @@ export async function fetchPlaceDetails(
       .map((p: { name?: string }) => p.name)
       .filter(Boolean) as string[];
 
-    return {
+    const value: PlaceDetailsEnrichment = {
       rating: place.rating,
       reviewCount: place.userRatingCount,
       phone: place.internationalPhoneNumber || place.nationalPhoneNumber || null,
@@ -143,6 +150,9 @@ export async function fetchPlaceDetails(
       iconBackgroundColor: place.iconBackgroundColor ?? null,
       reviews,
     };
+    if (detailsCache.size > 500) detailsCache.clear();
+    detailsCache.set(cacheKey, { at: Date.now(), value });
+    return value;
   } catch (e) {
     console.warn("[demo] Place details error:", e);
     return null;

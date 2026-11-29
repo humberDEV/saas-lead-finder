@@ -126,3 +126,18 @@ STRIPE_STARTER_PRICE_ID            # maps to "pro" plan
 STRIPE_PRO_PRICE_ID                # maps to "agency" plan
 NEXT_PUBLIC_APP_URL
 ```
+
+## Design (landing v2, in progress on branch redesign/huntly-v2)
+
+Read `~/.claude/DESIGN_RULES.md` first; these are Huntly-specific decisions.
+
+- **World:** deep "noche" violet field (light `44 36 110`, dark `28 23 70`; owner rejected the brighter saturated purple) with paper grain (`.huntly-grain`, parent must be positioned) + light canvas sections; purple accent shifts per theme (light `#5b36e6`, dark `#9d84ff`). Light and dark via `prefers-color-scheme`.
+- **Tokens:** RGB-channel CSS vars `--c-*` in `app/[locale]/globals.css`, exposed in `tailwind.config.ts` (`canvas`, `surface`, `ink`, `accent`, `field`, `success/warning/caution/danger`, shadows `soft`/`soft-lg`). Never hex in components. Old dark classes (zinc/violet) still exist in the app and legacy landing sections.
+- **Type:** Onest 400/500 (`font-display`). Use `!font-medium` on headings inside `.huntly-landing` (legacy CSS forces 650).
+- **Landing code:** `app/[locale]/landing/*` (Hero, SiteNav floating glass nav, HeroSearch, RotatingWord blur letters, Compare + BeforeAfter drag slider, HowItWorks with the real demo video — keep the video, AiSection/LearningRanking, LeadCard, InView, SectionEdge diagonals, note-tone). Copy in `messages/{es,en}.json` under `landing.hero2` and `landing.v2.*`.
+- **Positioning:** sell to anyone selling to local businesses, not only web designers. Avoid "diseño web" in new copy. H1: "Encuentra [nicho] que te necesitan."
+- **Notes 0–10:** stored score stays 0–100; display with `toNote()` / `noteTone()` in `lib/score.ts` (9–10 green, 7–8 amber, 4–6 orange, 0–3 red). App shows them via `components/ScoreNote.tsx`.
+- **Features sold as real (must ship before deploying the landing):** using Huntly from ChatGPT/Claude by connecting the account.
+- **Personalisation (not "learning"):** the owner rejected the "AI learns from your closed/discarded leads" pitch and its section was removed. The real model: at onboarding the user says what they sell (websites, social, marketing, other services, or just finding businesses) and scoring adapts to that. Any freelancer or agency, not only web.
+- **Real stats only:** 3.363 registered users, 69.644 businesses found. No invented testimonials/logos.
+- **Plans (lib/plans.ts):** Free 3 searches, Go $9/100, Pro $19/250. App pricing page shows struck-through prices ($19/$39) never charged — legal risk in the EU, flag before keeping.

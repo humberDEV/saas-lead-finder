@@ -14,6 +14,9 @@ const isProtectedRoute = createRouteMatcher([
   "/api/credits(.*)",
   "/api/stats(.*)",
   "/api/demos(.*)",
+  // Rutas que gastan Google: también comprueban sesión dentro (defensa en profundidad)
+  "/api/search(.*)",
+  "/api/autocomplete(.*)",
 ]);
 
 export default clerkMiddleware((auth, req) => {

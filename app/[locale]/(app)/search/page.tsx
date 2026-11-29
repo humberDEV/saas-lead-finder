@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, lazy, Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import ScoreNote from "@/components/ScoreNote";
 import {
   MapPin, Star, Sparkles, Phone, MessageCircle,
   Search, Clock, PartyPopper, Map, MapPin as MapPinIcon, X,
@@ -864,9 +865,7 @@ export default function Dashboard() {
             >
               {place.name}
             </h2>
-            <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[11px] font-medium ${isTop ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-300" : "border-neutral-700 text-zinc-400"}`}>
-              {place.scoreLabel}
-            </span>
+            <ScoreNote score={place.score} label={place.scoreLabel} />
             </div>
             <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-zinc-500" title={place.address}>
               <MapPin className="mt-0.5 h-3 w-3 shrink-0" />

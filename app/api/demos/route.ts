@@ -10,6 +10,10 @@ import {
   getDemoLimitForPlan,
 } from "@/lib/demo-quota";
 import { nanoid } from "nanoid";
+import { consumeGoogleQuota, memoryLimit, tooManyRequests } from "@/lib/rate-limit";
+
+const PLACE_ID_RE = /^(places\/)?[A-Za-z0-9_-]{10,300}$/;
+const PHOTO_NAME_RE = /^places\/[A-Za-z0-9_-]{10,300}\/photos\/[A-Za-z0-9_-]{10,1000}$/;
 
 // POST /api/demos — create a demo from lead data (no DELETE: quota is not refundable)
 export async function POST(req: Request) {
@@ -76,6 +80,20 @@ export async function POST(req: Request) {
     );
   }
 
+  // Validar lo que acaba en llamadas a Google (viene del cliente).
+  const safePlaceId =
+    typeof placeId === "string" && PLACE_ID_RE.test(placeId.trim()) ? placeId.trim() : null;
+  const safePhotoNames = Array.isArray(photoNames)
+    ? photoNames.filter((n: unknown) => typeof n === "string" && PHOTO_NAME_RE.test(n)).slice(0, 6)
+    : undefined;
+
+  if (!memoryLimit(`demo:user:${user.id}`, 3, 60_000)) return tooManyRequests();
+  if (safePlaceId || safePhotoNames?.length) {
+    if (!(await consumeGoogleQuota(user.id, plan, "place_details"))) {
+      return tooManyRequests("Has alcanzado el máximo de demos por hoy. Vuelve mañana.");
+    }
+  }
+
   const leadInput: DemoLeadInput = {
     name,
     address,
@@ -88,8 +106,8 @@ export async function POST(req: Request) {
     website: website ?? null,
     mapsUrl: mapsUrl ?? null,
     googleMapsUri: googleMapsUri ?? null,
-    placeId: placeId ?? null,
-    photoNames: Array.isArray(photoNames) ? photoNames : undefined,
+    placeId: safePlaceId,
+    photoNames: safePhotoNames,
     openingHours: Array.isArray(openingHours) ? openingHours : undefined,
     locale: locale === "en" ? "en" : "es",
     country: country ?? null,

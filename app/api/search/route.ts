@@ -8,6 +8,15 @@ import { trackEvent } from "@/lib/events";
 import { supabase } from "@/lib/supabase";
 import { parsePhoneNumber } from "libphonenumber-js/max";
 import { countLeadOpportunities } from "@/lib/count-opportunities";
+import {
+  cleanQueryText,
+  consumeGoogleQuota,
+  getClientIp,
+  memoryLimit,
+  tooManyRequests,
+  tryLock,
+  unlock,
+} from "@/lib/rate-limit";
 
 const CACHE_DAYS = 7; // Re-use results for 7 days before hitting Google again
 
@@ -18,13 +27,13 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const niche = searchParams.get("niche");
-  const city = searchParams.get("city");
+  const niche = cleanQueryText(searchParams.get("niche"));
+  const city = cleanQueryText(searchParams.get("city"));
   const locale = searchParams.get("locale") === "en" ? "en" : "es";
 
   if (!niche || !city) {
     return NextResponse.json(
-      { error: "Niche and city are required" },
+      { error: "Niche and city are required (2-80 characters)" },
       { status: 400 }
     );
   }
@@ -71,8 +80,29 @@ export async function GET(request: Request) {
     // Cache miss or table not created yet — continue to live fetch
   }
 
+  // ── GOOGLE SPEND GUARDS ──────────────────────────────────────────────────────
+  // Google cobra cada búsqueda en vivo aunque no descontemos crédito
+  // (sin oportunidades = gratis para el usuario), así que limitamos aquí.
+  const ip = getClientIp(request);
+  if (
+    !memoryLimit(`search:user:${user.id}`, 5, 60_000) ||
+    !memoryLimit(`search:ip:${ip}`, 20, 10 * 60_000)
+  ) {
+    return tooManyRequests();
+  }
+  const lockKey = `search:${user.id}`;
+  if (!tryLock(lockKey)) {
+    return tooManyRequests("Ya hay una búsqueda en curso.");
+  }
+
   // ── LIVE FETCH ───────────────────────────────────────────────────────────────
   try {
+    if (!(await consumeGoogleQuota(user.id, user.plan, "search"))) {
+      return tooManyRequests(
+        "Has alcanzado el máximo de búsquedas nuevas por hoy. Vuelve mañana."
+      );
+    }
+
     const query = `${niche} en ${city}`;
     const googleUrl = "https://places.googleapis.com/v1/places:searchText";
 
@@ -239,9 +269,9 @@ export async function GET(request: Request) {
       hasOpportunities,
     });
   } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || "Internal Server Error" },
-      { status: 500 }
-    );
+    console.error("[api/search]", error?.message);
+    return NextResponse.json({ error: "Error al buscar negocios." }, { status: 500 });
+  } finally {
+    unlock(lockKey);
   }
 }

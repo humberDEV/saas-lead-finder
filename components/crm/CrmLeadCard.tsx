@@ -1,5 +1,6 @@
 "use client";
 
+import ScoreNote from "@/components/ScoreNote";
 import { useEffect, useState } from "react";
 import {
   MapPin,
@@ -27,7 +28,6 @@ import {
   type Status,
   normalizeStatus,
   getNextActiveStatus,
-  scoreBadgeClass,
   STATUS_LABEL_KEYS,
   STATUS_VISUAL,
 } from "./crm-constants";
@@ -224,13 +224,7 @@ export function CrmLeadCard({
           <div className="flex-1 min-w-0">
             <h3 className="font-bold text-white text-sm leading-snug line-clamp-2">{lead.name}</h3>
             <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-              {lead.scoreLabel ? (
-                <span
-                  className={`font-bold px-2 py-0.5 rounded-full border ${scoreBadgeClass(lead.temperature)}`}
-                >
-                  {lead.scoreLabel}
-                </span>
-              ) : null}
+              <ScoreNote score={lead.score} label={lead.scoreLabel} />
               <span
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold ${visual.bg} ${visual.color} border ${visual.border}`}
               >

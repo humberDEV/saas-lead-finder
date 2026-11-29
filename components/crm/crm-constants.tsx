@@ -207,10 +207,3 @@ export function getNextActiveStatus(status: Status): Status | null {
   if (idx < 0 || idx >= ACTIVE_STATUSES.length - 1) return null;
   return ACTIVE_STATUSES[idx + 1];
 }
-
-export function scoreBadgeClass(temperature: string | null): string {
-  if (temperature === "🟢") return "bg-emerald-500/15 text-emerald-400 border-emerald-500/25";
-  if (temperature === "🟡") return "bg-amber-500/15 text-amber-400 border-amber-500/25";
-  if (temperature === "🟠") return "bg-orange-500/15 text-orange-400 border-orange-500/25";
-  return "bg-red-500/15 text-red-400 border-red-500/25";
-}

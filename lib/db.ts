@@ -1,6 +1,11 @@
 import { supabase } from "./supabase";
 import { PLAN_LIMITS, DEMO_LIMITS } from "./plans";
 
+/** Escapa comodines de ILIKE para que el texto del usuario se compare literal. */
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
 // Re-export DEMO_LIMITS for convenience
 export { DEMO_LIMITS };
 
@@ -468,8 +473,8 @@ export const db = {
         .from("search_history")
         .select("results, result_count, created_at")
         .eq("user_id", where.userId)
-        .ilike("niche", where.niche)
-        .ilike("city", where.city)
+        .ilike("niche", escapeLike(where.niche))
+        .ilike("city", escapeLike(where.city))
         .gte("created_at", since)
         .order("created_at", { ascending: false })
         .limit(1)

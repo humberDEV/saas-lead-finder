@@ -81,8 +81,14 @@ export default async function LocaleLayout({
 
   return (
     <ClerkProvider afterSignInUrl="/dashboard" afterSignUpUrl="/dashboard">
-      <html lang={locale}>
+      <html lang={locale} suppressHydrationWarning>
         <head>
+          {/* Apply a saved theme before first paint (no flash). */}
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `try{var t=localStorage.getItem("huntly-theme");if(t==="light"||t==="dark")document.documentElement.classList.add(t)}catch(e){}`,
+            }}
+          />
           <Script
             src="https://datafa.st/js/script.js"
             data-website-id="dfid_S2WbyZq6Y63XY9wjb98h4"
