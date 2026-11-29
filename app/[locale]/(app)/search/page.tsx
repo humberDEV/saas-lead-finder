@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, lazy, Suspense, type ReactNode } from "react";
 import Link from "next/link";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import ScoreNote from "@/components/ScoreNote";
 import {
@@ -105,155 +106,101 @@ interface PaywallStats {
   totalSearches: number;
 }
 
-import { useFlashOffer, startFlashOffer, FLASH_COUPON } from "@/hooks/useFlashOffer";
+import { PAID_PLANS, PLANS, TRIAL_DAYS, pricePerMonth, type BillingInterval, type PlanKey } from "@/lib/plans";
+import BillingToggle from "@/components/pricing/BillingToggle";
 
 function PaywallModal({ onClose, source = "default" }: { onClose: () => void; source?: "default" | "message" }) {
-  const tPw = useTranslations("paywall");
-  const [loadingCheckout, setLoadingCheckout] = useState(false);
-  const [loadingFlash, setLoadingFlash] = useState(false);
-  const [stats, setStats] = useState<PaywallStats | null>(null);
-  const flash = useFlashOffer();
+  const t = useTranslations("planCards");
+  const tf = useTranslations("appPricing.plans");
+  const tErr = useTranslations("appPricing");
+  const { trial } = useSidebar();
+  const [interval, setBilling] = useState<BillingInterval>("monthly");
+  const [selected, setSelected] = useState<PlanKey>("pro");
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    fetch("/api/stats")
-      .then((r) => r.json())
-      .then((d: PaywallStats) => setStats(d))
-      .catch(() => {});
-  }, []);
-
-  async function handleCheckout(withFlash = false) {
-    if (withFlash) setLoadingFlash(true);
-    else setLoadingCheckout(true);
+  async function startCheckout() {
+    setLoading(true);
+    setFailed(false);
     try {
-      const body: Record<string, string> = { planKey: "go" };
-      if (withFlash) body.coupon = FLASH_COUPON;
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ planKey: selected, interval, source: source === "message" ? "paywall_message" : "paywall_search" }),
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
-      else { setLoadingCheckout(false); setLoadingFlash(false); }
+      else { setLoading(false); setFailed(true); }
     } catch {
-      setLoadingCheckout(false);
-      setLoadingFlash(false);
+      setLoading(false);
+      setFailed(true);
     }
   }
 
-  const totalSearches = stats?.totalSearches ?? 0;
+  const amount = interval === "annual" ? PLANS[selected].priceAnnual * 12 : PLANS[selected].priceMonthly;
 
   return (
     <div>
-      {/* Header */}
-      <div className="mb-5">
-        {source === "message" ? (
-          <>
-            <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4 text-indigo-400" />
-              </div>
-              <p className="text-[10px] font-black text-indigo-400/90 uppercase tracking-widest">
-                {tPw("messageFeature")}
-              </p>
-            </div>
-            <h2 className="text-xl font-black text-white leading-tight">
-              {tPw("messageTitle")}
-            </h2>
-            <p className="text-sm text-zinc-400 mt-1">
-              {tPw("messageSubtitle")}
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="text-[10px] font-black text-amber-400/90 uppercase tracking-widest mb-2">
-              {tPw("used")}
-            </p>
-            <h2 className="text-xl font-black text-white leading-tight">
-              {tPw("title")}
-            </h2>
-            <p className="text-sm text-zinc-400 mt-1">
-              {tPw("subtitle")}
-            </p>
-          </>
-        )}
+      <h2 className="pr-8 font-display text-[26px] font-medium leading-tight text-ink">
+        {source === "message" ? t("paywallMessageTitle") : trial.eligible ? t("paywallTitle", { days: TRIAL_DAYS }) : t("paywallTitleNoTrial")}
+      </h2>
+      <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{t("paywallBody")}</p>
+
+      <BillingToggle value={interval} onChange={setBilling} tone="canvas" className="mt-5" />
+
+      <div role="radiogroup" aria-label={t("choosePlan")} className="mt-4 space-y-2">
+        {PAID_PLANS.map((key) => {
+          const active = selected === key;
+          const first = (tf.raw(`${key}.features`) as string[])[0];
+          return (
+            <button
+              key={key}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => setSelected(key)}
+              className={`flex w-full items-center gap-4 rounded-[20px] px-4 py-3.5 text-left transition-colors duration-150 ${active ? "bg-accent-soft" : "bg-canvas hover:bg-surface-raised"}`}
+            >
+              <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${active ? "border-accent" : "border-line"}`} aria-hidden>
+                {active && <span className="h-2.5 w-2.5 rounded-full bg-accent" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2 text-[15px] text-ink">
+                  {PLANS[key].displayName}
+                  {key === "pro" && <span className="text-xs text-accent-ink">{t("popular")}</span>}
+                </span>
+                <span className="mt-0.5 block truncate text-[13px] text-ink-muted">{first}</span>
+              </span>
+              <span className="shrink-0 text-right">
+                <span className="font-display text-xl font-medium tabular-nums text-ink">${pricePerMonth(key, interval)}</span>
+                <span className="text-[13px] text-ink-muted">{t("perMonth")}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Personalized stats */}
-      {stats && totalSearches > 0 && (
-        <div className="bg-neutral-800/60 border border-neutral-700/50 rounded-2xl p-4 mb-5">
-          <p className="text-[10px] font-black text-zinc-600 uppercase tracking-widest mb-3">
-            {tPw("statsLabel", { count: totalSearches })}
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { n: stats.noWebsiteFound,    label: tPw("noWebsite") },
-              { n: stats.contactableLeads,  label: tPw("contactable") },
-              { n: stats.whatsappCount,     label: tPw("whatsapp") },
-              { n: stats.searchesThisMonth, label: tPw("thisMonth") },
-            ].map(({ n, label }) => (
-              <div key={label} className="text-center py-2.5 bg-neutral-900/60 rounded-xl border border-neutral-800">
-                <p className="text-xl font-black text-white leading-none">{n}</p>
-                <p className="text-[9px] text-zinc-500 mt-0.5 leading-tight">{label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── CTA ── */}
-      <div className="mb-3">
-        {flash.active && (
-          <div className="flex items-baseline gap-2 mb-3">
-            <p className="text-xs text-amber-400/75 italic">{tPw("used")}</p>
-            <span className="text-xl font-black text-amber-400 tabular-nums leading-none">$4.50</span>
-            <span className="text-zinc-600 text-xs line-through">$9</span>
-            <span className="text-2xl font-black tabular-nums ml-auto leading-none" style={{ color: "rgba(245,158,11,0.85)" }}>
-              {flash.mm}:{flash.ss}
-            </span>
-          </div>
+      <button
+        type="button"
+        onClick={startCheckout}
+        disabled={loading}
+        data-ml-goal="checkout_click"
+        data-ml-goal-plan={selected}
+        className="group mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 text-[15px] font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60"
+      >
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (
+          <>
+            {trial.eligible ? t("ctaTrial", { days: TRIAL_DAYS }) : t("continueWith", { plan: PLANS[selected].displayName })}
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} />
+          </>
         )}
+      </button>
+      {failed && <p role="alert" className="mt-2 text-center text-sm text-danger">{tErr("error")}</p>}
+      {trial.eligible && <p className="mt-3 text-center text-[13px] leading-relaxed text-ink-faint">{t("todayPay", { day: TRIAL_DAYS + 1, amount })}</p>}
 
-        <button
-          onClick={() => handleCheckout(flash.active)}
-          disabled={loadingCheckout || loadingFlash}
-          className="w-full flex items-center justify-center gap-2 py-3.5 text-white font-black text-sm rounded-xl transition-all disabled:opacity-60"
-          style={flash.active ? {
-            background: "linear-gradient(135deg, #d97706, #f59e0b)",
-            boxShadow: "0 0 28px rgba(245,158,11,0.25)",
-          } : {
-            background: "#4f46e5",
-            boxShadow: "0 0 24px rgba(99,102,241,0.3)",
-          }}
-        >
-          {(loadingCheckout || loadingFlash) ? (
-            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-          ) : flash.active ? (
-            <>{tPw("ctaFlash")} <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg></>
-          ) : (
-            <>{tPw("ctaGo")} <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg></>
-          )}
-        </button>
-
-        {flash.active && (
-          <button
-            onClick={() => handleCheckout(false)}
-            disabled={loadingCheckout}
-            className="w-full text-center text-[11px] text-zinc-600 hover:text-zinc-400 transition-colors mt-2"
-          >
-            {tPw("noDiscount")}
-          </button>
-        )}
-      </div>
-
-      {/* Secondary: all plans */}
-      <div className="pt-3 border-t border-neutral-800/60 text-center">
-        <Link
-          href="/pricing"
-          onClick={onClose}
-          className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
-        >
-          {tPw("viewAllPlans")}
+      <div className="mt-4 text-center">
+        <Link href="/pricing" onClick={onClose} className="text-sm text-ink-muted transition-colors duration-150 hover:text-ink">
+          {t("viewAll")}
         </Link>
       </div>
     </div>
@@ -505,7 +452,6 @@ export default function Dashboard() {
 
   const triggerPaywall = (source: "default" | "message" = "default") => {
     setPaywallSource(source);
-    startFlashOffer();
     if (source === "message") {
       // Immediate open — the user already sees the lead, no need for fake loading
       setShowPaywallModal(true);
@@ -1044,33 +990,27 @@ export default function Dashboard() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-4"
             onClick={(e) => { if (e.target === e.currentTarget) setShowPaywallModal(false); }}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 8 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
-              className="relative w-full max-w-lg rounded-2xl border border-neutral-800 bg-[#121619] shadow-[0_0_80px_rgba(0,0,0,0.8)] overflow-hidden"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              role="dialog"
+              aria-modal="true"
+              className="huntly-portal relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-[28px] bg-surface p-6 shadow-float sm:p-7"
             >
-              {/* Top accent line */}
-              <div className="h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
-
-              <div className="p-6">
-                {/* Close */}
-                <div className="flex justify-end mb-1">
-                  <button
-                    onClick={() => setShowPaywallModal(false)}
-                    className="p-1.5 rounded-lg hover:bg-neutral-800 text-zinc-500 hover:text-white transition-colors"
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </div>
-                <PaywallModal onClose={() => setShowPaywallModal(false)} source={paywallSource} />
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowPaywallModal(false)}
+                aria-label={tResults("toastDismiss")}
+                className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-faint transition-colors duration-150 hover:bg-surface-raised hover:text-ink"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+              <PaywallModal onClose={() => setShowPaywallModal(false)} source={paywallSource} />
             </motion.div>
           </motion.div>
         )}

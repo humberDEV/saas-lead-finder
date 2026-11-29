@@ -36,7 +36,8 @@ export async function GET(request: Request) {
       user.id,
       user.plan ?? "free",
       user.tokensResetAt,
-      user.pricingVersion
+      user.pricingVersion,
+      user.trialEndsAt
     );
     const limits = limitsForUser(user);
 
@@ -48,6 +49,11 @@ export async function GET(request: Request) {
       demoQuota,
       limits,
       currency: currencyFromHeaders(request.headers),
+      trial: {
+        endsAt: limits.trialing ? user.trialEndsAt : null,
+        // One trial per account, only for people who never subscribed (mirrors /api/stripe/checkout).
+        eligible: !user.trialUsedAt && !user.stripeSubscriptionId && user.plan === "free",
+      },
     });
   } catch {
     return NextResponse.json({ remaining: null, plan: "free" });

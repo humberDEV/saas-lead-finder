@@ -39,6 +39,9 @@ function toUser(row: any) {
     referredBy: row.referred_by ?? null,
     /** "v1" = legacy terms kept by pre-Nov-2026 subscribers. Missing column/null = current terms. */
     pricingVersion: (row.pricing_version ?? "v2") as string,
+    trialEndsAt: (row.trial_ends_at ?? null) as string | null,
+    trialUsedAt: (row.trial_used_at ?? null) as string | null,
+    billingInterval: (row.billing_interval === "annual" ? "annual" : "monthly") as "monthly" | "annual",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -158,6 +161,17 @@ export const db = {
         .eq("stripe_customer_id", stripeCustomerId)
         .single();
       return toUser(data);
+    },
+
+    /** Best-effort: columns exist once docs/sql/2026-11-crm-plans.sql has run. */
+    async setBillingInterval(clerkId: string, interval: "monthly" | "annual") {
+      const { error } = await supabase.from("users").update({ billing_interval: interval }).eq("clerk_id", clerkId);
+      if (error) console.error("[db] billing_interval not updated:", error.message);
+    },
+
+    async setTrial(clerkId: string, data: { trial_ends_at?: string | null; trial_used_at?: string }) {
+      const { error } = await supabase.from("users").update(data).eq("clerk_id", clerkId);
+      if (error) console.error("[db] trial fields not updated:", error.message);
     },
 
     /** Best-effort: the column only exists once docs/sql/2026-11-crm-plans.sql has run. */

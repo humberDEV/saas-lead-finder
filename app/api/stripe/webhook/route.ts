@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
-import { stripe, STRIPE_PLANS } from "@/lib/stripe";
+import { stripe, intervalOfPrice, isBillingInterval } from "@/lib/stripe";
 import { db, PLAN_LIMITS } from "@/lib/db";
-import { getPlanLimits, limitsForUser } from "@/lib/plans";
+import { getPlanLimits, isPlanKey, isTrialing, limitsForUser, type BillingInterval } from "@/lib/plans";
 import { trackEvent } from "@/lib/events";
-import { sendAdminRiskAlertEmail, sendPaymentFailedEmail, sendPaymentReceiptEmail } from "@/lib/email";
+import { sendAdminRiskAlertEmail, sendPaymentFailedEmail, sendPaymentReceiptEmail, sendTrialEndingEmail } from "@/lib/email";
 import type Stripe from "stripe";
 
 export const runtime = "nodejs";
@@ -23,43 +23,84 @@ function getInvoiceSubscriptionId(invoice: Stripe.Invoice) {
   return typeof subscription === "string" ? subscription : subscription?.id ?? null;
 }
 
-async function upgradeUser(clerkId: string, planKey: string, subscriptionId: string) {
-  const planConfig = STRIPE_PLANS[planKey];
-  if (!planConfig) return;
+/**
+ * Applies a subscription to the user. Tokens are refilled only when something that
+ * changes the allowance happens (new subscription, plan change, trial start or end),
+ * never on unrelated `subscription.updated` events such as a card change.
+ */
+async function upgradeUser(
+  clerkId: string,
+  planKey: string,
+  subscriptionId: string,
+  opts: { trialEnd?: number | null; fromCheckout?: boolean; interval?: BillingInterval } = {}
+) {
+  if (!isPlanKey(planKey) || planKey === "free") return;
+  const planConfig = { plan: planKey };
 
   const user = await db.user.findUnique({ where: { clerkId } });
   const previousPlan = user?.plan ?? "free";
   // A real plan change (or a new subscription) moves the user to current terms.
-  // `customer.subscription.updated` also fires for unrelated changes (card, renewal):
-  // then a legacy subscriber keeps legacy limits.
+  // Unrelated updates keep a legacy subscriber on legacy limits.
   const planChanged = previousPlan !== planConfig.plan;
   const version = planChanged ? "v2" : user?.pricingVersion ?? "v2";
+
+  const trialEndsAt = opts.trialEnd ? new Date(opts.trialEnd * 1000).toISOString() : null;
+  const trialing = Boolean(trialEndsAt) && new Date(trialEndsAt!).getTime() > Date.now();
+  const wasTrialing = user ? isTrialing(user) : false;
+  // Switching plan mid-trial keeps the remaining trial searches (no refills by toggling plans).
+  const refill = (planChanged && !(trialing && wasTrialing)) || Boolean(opts.fromCheckout) || trialing !== wasTrialing || !user?.stripeSubscriptionId;
+  const limits = getPlanLimits(planConfig.plan, version, trialing);
 
   await db.user.update({
     where: { clerkId },
     data: {
       plan: planConfig.plan,
-      tokens: getPlanLimits(planConfig.plan, version).searches,
-      tokens_reset_at: new Date().toISOString(),
       stripe_subscription_id: subscriptionId,
+      ...(refill ? { tokens: limits.searches, tokens_reset_at: new Date().toISOString() } : {}),
     },
   });
   if (planChanged && user?.pricingVersion === "v1") {
     await db.user.setPricingVersion(clerkId, "v2");
   }
+  if (opts.interval && opts.interval !== user?.billingInterval) {
+    await db.user.setBillingInterval(clerkId, opts.interval);
+  }
+  if (trialing) {
+    await db.user.setTrial(clerkId, { trial_ends_at: trialEndsAt, trial_used_at: user?.trialUsedAt ?? new Date().toISOString() });
+  } else if (user?.trialEndsAt && !trialing) {
+    await db.user.setTrial(clerkId, { trial_ends_at: null });
+  }
 
   if (user) {
+    if (trialing && !wasTrialing) {
+      await trackEvent(user.id, "trial_started", { planKey, trialEndsAt });
+    }
     if (previousPlan === "free") {
       await trackEvent(user.id, "subscription_started", {
         planKey,
+        trial: trialing,
         utm_source: (user as any).utmSource ?? null,
         utm_campaign: (user as any).utmCampaign ?? null,
         utm_term: (user as any).utmTerm ?? null,
       });
     } else if (previousPlan !== planKey) {
-      await trackEvent(user.id, "plan_changed", { from: previousPlan, to: planKey });
+      await trackEvent(user.id, "plan_changed", { from: previousPlan, to: planKey, trial: trialing });
     }
   }
+}
+
+/** +50 bonus searches to both sides, once, on the referred user's first real payment. */
+async function rewardReferral(userId: string) {
+  const paidUser = await db.user.findUnique({ where: { id: userId } });
+  if (!paidUser?.referredBy) return;
+  const referral = await db.referral.findUnpaidByReferredUser(paidUser.id).catch(() => null);
+  if (!referral || referral.referrerUserId === paidUser.id) return;
+  await Promise.all([
+    db.user.update({ where: { id: paidUser.id }, data: { bonus_tokens: { increment: 50 } } }),
+    db.user.update({ where: { id: referral.referrerUserId }, data: { bonus_tokens: { increment: 50 } } }),
+    db.referral.markPaid(referral.id),
+  ]);
+  await trackEvent(paidUser.id, "referral_rewarded", { referrerId: referral.referrerUserId }).catch(() => {});
 }
 
 async function downgradeUser(stripeCustomerId: string) {
@@ -111,16 +152,23 @@ export async function POST(request: Request) {
       case "checkout.session.async_payment_succeeded": {
         const session = event.data.object as Stripe.Checkout.Session;
         // Completing Checkout is not proof that a delayed payment has settled.
-        // Grant access and referral credit only after Stripe marks it paid.
-        if (session.payment_status !== "paid") break;
+        // Grant access once Stripe marks it paid, or when nothing is due today (7-day trial).
+        const trialCheckout = session.payment_status === "no_payment_required" && session.mode === "subscription";
+        if (session.payment_status !== "paid" && !trialCheckout) break;
         const clerkId = session.metadata?.clerkId;
         const planKey = session.metadata?.planKey;
         const subscriptionId = session.subscription as string;
 
         if (clerkId && planKey && subscriptionId) {
-          await upgradeUser(clerkId, planKey, subscriptionId);
+          let trialEnd: number | null = null;
+          if (trialCheckout) {
+            const subscription = await stripe.subscriptions.retrieve(subscriptionId).catch(() => null);
+            trialEnd = subscription?.status === "trialing" ? subscription.trial_end : null;
+            if (!trialEnd) break; // nothing paid and no trial: do not grant access
+          }
+          const interval = isBillingInterval(session.metadata?.interval) ? session.metadata!.interval as BillingInterval : "monthly";
+          await upgradeUser(clerkId, planKey, subscriptionId, { trialEnd, fromCheckout: true, interval });
 
-          // Referral reward: +50 bonus tokens to both sides, only on first payment
           const paidUser = await db.user.findUnique({ where: { clerkId } });
           if (paidUser) {
             await trackEvent(paidUser.id, "checkout_completed", {
@@ -129,21 +177,13 @@ export async function POST(request: Request) {
               stripeCustomerId: typeof session.customer === "string" ? session.customer : session.customer?.id,
               subscriptionId,
               planKey,
+              trial: Boolean(trialEnd),
               paymentStatus: session.payment_status,
               amountTotal: session.amount_total,
               currency: session.currency,
             }).catch(() => {});
-          }
-          if (paidUser?.referredBy) {
-            const referral = await db.referral.findUnpaidByReferredUser(paidUser.id).catch(() => null);
-            if (referral && referral.referrerUserId !== paidUser.id) {
-              await Promise.all([
-                db.user.update({ where: { id: paidUser.id }, data: { bonus_tokens: { increment: 50 } } }),
-                db.user.update({ where: { id: referral.referrerUserId }, data: { bonus_tokens: { increment: 50 } } }),
-                db.referral.markPaid(referral.id),
-              ]);
-              await trackEvent(paidUser.id, "referral_rewarded", { referrerId: referral.referrerUserId }).catch(() => {});
-            }
+            // Referral credit only for real money; trials earn it on their first invoice.
+            if (session.payment_status === "paid") await rewardReferral(paidUser.id);
           }
         }
         break;
@@ -160,7 +200,34 @@ export async function POST(request: Request) {
           planKey &&
           (subscription.status === "active" || subscription.status === "trialing")
         ) {
-          await upgradeUser(clerkId, planKey, subscription.id);
+          await upgradeUser(clerkId, planKey, subscription.id, {
+            trialEnd: subscription.status === "trialing" ? subscription.trial_end : null,
+            interval: intervalOfPrice(subscription.items.data[0]?.price),
+          });
+        }
+        break;
+      }
+
+      case "customer.subscription.trial_will_end": {
+        // Stripe sends this 3 days before the first charge: remind the user (fewer disputes).
+        const subscription = event.data.object as Stripe.Subscription;
+        const user = await db.user.findByStripeCustomerId(subscription.customer as string);
+        if (!user || !subscription.trial_end) break;
+        await trackEvent(user.id, "trial_will_end", { trialEnd: subscription.trial_end }).catch(() => {});
+        const item = subscription.items.data[0];
+        const price = item?.price;
+        if (user.email && price?.unit_amount) {
+          const amount = new Intl.NumberFormat("es-ES", { style: "currency", currency: price.currency.toUpperCase() }).format(price.unit_amount / 100);
+          const date = new Date(subscription.trial_end * 1000).toLocaleDateString("es-ES", { day: "numeric", month: "long" });
+          const sent = await sendTrialEndingEmail(user.email, {
+            name: user.name,
+            amount,
+            date,
+            plan: user.plan,
+            subscriptionId: subscription.id,
+            manageUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://huntly.app"}/settings`,
+          });
+          if (sent) await trackEvent(user.id, "trial_reminder_email_sent", { subscriptionId: subscription.id }).catch(() => {});
         }
         break;
       }
@@ -182,8 +249,17 @@ export async function POST(request: Request) {
 
         // Skip if user is already on free (shouldn't happen, but guard)
         if (user.plan === "free") break;
+        // The $0 invoice that opens a trial is not a payment: the trial allowance stands.
+        if (invoice.amount_paid === 0) break;
 
-        const limit = limitsForUser(user).searches;
+        const convertedFromTrial = Boolean(user.trialEndsAt);
+        if (convertedFromTrial) {
+          await db.user.setTrial(user.clerkId, { trial_ends_at: null });
+          await trackEvent(user.id, "trial_converted", { plan: user.plan, amountPaid: invoice.amount_paid, currency: invoice.currency }).catch(() => {});
+        }
+        await rewardReferral(user.id).catch(() => {});
+
+        const limit = limitsForUser({ ...user, trialEndsAt: null }).searches;
         await db.user.update({
           where: { clerkId: user.clerkId },
           data: {

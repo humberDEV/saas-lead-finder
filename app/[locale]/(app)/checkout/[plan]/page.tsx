@@ -20,7 +20,11 @@ export default function CheckoutRedirectPage() {
     fetch("/api/stripe/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ planKey: plan }),
+      body: JSON.stringify({
+        planKey: plan,
+        interval: new URLSearchParams(window.location.search).get("interval") === "annual" ? "annual" : "monthly",
+        source: "landing",
+      }),
     })
       .then((r) => r.json())
       .then((data) => {

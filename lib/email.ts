@@ -87,3 +87,24 @@ export async function sendAdminRiskAlertEmail(
   const html = `<p>${title}. Revisa el caso y su fecha límite en Stripe.</p><p>Referencia: ${referenceId}</p><p><a href="${href}">Abrir Stripe</a></p>`;
   return send(to, `${title} — Huntly`, html, `risk-alert/${stripeEventId}`);
 }
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
+
+/** Plain reminder 3 days before a trial turns into a charge. */
+export async function sendTrialEndingEmail(
+  to: string,
+  details: { name?: string | null; amount: string; date: string; plan: string; subscriptionId: string; manageUrl: string }
+) {
+  if (!to) return false;
+  const hello = details.name ? `Hola, ${escapeHtml(details.name.split(" ")[0])}:` : "Hola:";
+  const plan = details.plan.charAt(0).toUpperCase() + details.plan.slice(1);
+  const html = `<div style="font-family:system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;color:#161321;max-width:520px">
+<p>${hello}</p>
+<p>Tu prueba gratis de Huntly ${escapeHtml(plan)} termina el <strong style="font-weight:500">${escapeHtml(details.date)}</strong>. Ese día se cobrará <strong style="font-weight:500">${escapeHtml(details.amount)}</strong> y seguirás con todo lo que has guardado.</p>
+<p>Si no quieres continuar, cancela antes desde <a href="${escapeHtml(details.manageUrl)}" style="color:#5b36e6">Ajustes</a> y no se te cobrará nada.</p>
+<p>Gracias por probar Huntly.</p>
+</div>`;
+  return send(to, `Tu prueba de Huntly termina el ${details.date}`, html, `trial-ending/${details.subscriptionId}`);
+}

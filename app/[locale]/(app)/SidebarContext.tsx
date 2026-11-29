@@ -18,7 +18,10 @@ export type PlanLimitsState = {
   activeLeads: number;
   proCrm: boolean;
   legacy: boolean;
+  trialing?: boolean;
 };
+
+export type TrialState = { endsAt: string | null; eligible: boolean };
 
 interface SidebarContextType {
   credits: number | null;
@@ -28,6 +31,7 @@ interface SidebarContextType {
   limits: PlanLimitsState | null;
   /** ISO currency for deal values, from the visitor's country. */
   currency: string;
+  trial: TrialState;
   refreshDemoQuota: () => void;
   refreshCredits: () => void;
   historyVersion: number;
@@ -46,6 +50,7 @@ const SidebarContext = createContext<SidebarContextType>({
   demoQuota: null,
   limits: null,
   currency: "EUR",
+  trial: { endsAt: null, eligible: true },
   refreshDemoQuota: () => {},
   refreshCredits: () => {},
   historyVersion: 0,
@@ -67,6 +72,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const [demoQuota, setDemoQuota] = useState<DemoQuotaState | null>(null);
   const [limits, setLimits] = useState<PlanLimitsState | null>(null);
   const [currency, setCurrency] = useState("EUR");
+  const [trial, setTrial] = useState<TrialState>({ endsAt: null, eligible: true });
   const [quotaTick, setQuotaTick] = useState(0);
   const [creditsTick, setCreditsTick] = useState(0);
 
@@ -83,6 +89,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
         if (d.demoQuota) setDemoQuota(d.demoQuota);
         if (d.limits) setLimits(d.limits);
         if (typeof d.currency === "string") setCurrency(d.currency);
+        if (d.trial) setTrial(d.trial);
       })
       .catch(() => null);
   }, [quotaTick, creditsTick]);
@@ -96,6 +103,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
         demoQuota,
         limits,
         currency,
+        trial,
         refreshDemoQuota,
         refreshCredits,
         historyVersion,

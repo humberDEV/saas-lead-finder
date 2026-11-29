@@ -1,19 +1,21 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { auth, currentUser } from "@clerk/nextjs/server";
-import { stripe, STRIPE_PLANS } from "@/lib/stripe";
+import { stripe, getPriceFor, isBillingInterval } from "@/lib/stripe";
 import { getOrCreateUser } from "@/lib/tokens";
 import { db } from "@/lib/db";
 import { trackEvent } from "@/lib/events";
 import { minilyticsMetadata } from "@/lib/minilytics";
+import { TRIAL_DAYS } from "@/lib/plans";
 
 export async function POST(request: Request) {
   const { userId } = await auth();
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
-  const { planKey, coupon, source } = await request.json();
-  const planConfig = STRIPE_PLANS[planKey];
-  if (!planConfig) {
+  const { planKey, coupon, source, interval: rawInterval } = await request.json();
+  const interval = isBillingInterval(rawInterval) ? rawInterval : "monthly";
+  const priceId = getPriceFor(planKey, interval);
+  if (!priceId) {
     return NextResponse.json({ error: "Plan inválido" }, { status: 400 });
   }
 
@@ -50,11 +52,14 @@ export async function POST(request: Request) {
     });
   }
 
+  // One 7-day trial per account, only for people who never subscribed.
+  const trial = !user.trialUsedAt && !user.stripeSubscriptionId && user.plan === "free";
+
   const session = await stripe.checkout.sessions.create({
     customer: stripeCustomerId,
     client_reference_id: userId,
     mode: "subscription",
-    line_items: [{ price: planConfig.priceId, quantity: 1 }],
+    line_items: [{ price: priceId, quantity: 1 }],
     // Adaptive Pricing: Stripe shows the price in the buyer's local currency
     // (MXN, COP, EUR…) and converts. Also needs to be on in Dashboard → Settings → Adaptive Pricing.
     adaptive_pricing: { enabled: true },
@@ -66,12 +71,21 @@ export async function POST(request: Request) {
     metadata: {
       clerkId: userId,
       planKey,
+      interval,
       ...attribution,
       datafast_visitor_id: cookieStore.get("datafast_visitor_id")?.value ?? "",
       datafast_session_id: cookieStore.get("datafast_session_id")?.value ?? "",
     },
+    // Card always collected, also for the trial (charged on day 8 unless cancelled).
+    payment_method_collection: "always",
     subscription_data: {
-      metadata: { clerkId: userId, planKey, ...attribution },
+      metadata: { clerkId: userId, planKey, interval, trial: trial ? "1" : "0", ...attribution },
+      ...(trial
+        ? {
+            trial_period_days: TRIAL_DAYS,
+            trial_settings: { end_behavior: { missing_payment_method: "cancel" as const } },
+          }
+        : {}),
     },
   });
 
@@ -83,10 +97,12 @@ export async function POST(request: Request) {
   await trackEvent(user.id, "checkout_started", {
     planKey,
     fromPlan: user.plan,
+    interval,
+    trial,
     source: typeof source === "string" ? source.slice(0, 60) : null,
     checkoutSessionId: session.id,
     stripeCustomerId,
   }).catch(() => {});
 
-  return NextResponse.json({ url: session.url });
+  return NextResponse.json({ url: session.url, trial });
 }

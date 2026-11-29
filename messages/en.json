@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Huntly — Find businesses without a website and get clients",
-    "description": "Search by niche and city and find local businesses without a website on Google Maps in seconds, with phone and a 0–10 note. Leads ready to win clients over WhatsApp. 3 free searches.",
+    "description": "Search by niche and city and find local businesses without a website on Google Maps in seconds, with phone and a 0–10 note. Leads ready to win clients over WhatsApp. 7 days free.",
     "keywords": "businesses without website, get clients, google maps leads, local lead generation, find clients for agency, local businesses no website, freelance client acquisition",
     "ogTitle": "Huntly — Businesses without a website and Google Maps leads",
     "ogDescription": "Find local businesses that need what you sell, with phone and an opportunity note. Reach out on WhatsApp in one click."
@@ -236,7 +236,7 @@
       },
       "pricing": {
         "title": "One client pays for months of Huntly.",
-        "subtitle": "Start free. Upgrade when you close your first one.",
+        "subtitle": "Try it free for 7 days. One client pays for months of Huntly.",
         "perMonth": "/mo",
         "searches": "{n} searches a month",
         "popular": "Most chosen",
@@ -277,7 +277,7 @@
           },
           {
             "q": "How much does it cost? Is there a free trial?",
-            "a": "You get 3 free searches with no card. After that, Go is $9 a month with 100 searches and Pro is $19 a month with 250. No commitment."
+            "a": "Yes: 7 days free on any plan. We ask for a card, but nothing is charged today and we remind you 3 days before the first charge. Cancel before and you pay nothing. Go is $12 a month ($9 on annual), Pro $22 ($19 annual) and Agency $32 ($29 annual). No commitment."
           },
           {
             "q": "Does Huntly guarantee I'll get clients?",
@@ -327,7 +327,7 @@
       "nichePlaceholder": "Barbershops, dental clinics…",
       "cityPlaceholder": "Valencia, Madrid, Mexico City…",
       "submit": "Find clients",
-      "freeNote": "3 free searches, no credit card.",
+      "freeNote": "7 days free. Cancel before and pay nothing.",
       "statUsers": "freelancers and agencies signed up",
       "statBusinesses": "businesses found",
       "example": "Example",
@@ -352,7 +352,7 @@
         "agencies": "For agencies",
         "guide": "Guide",
         "signIn": "Sign in",
-        "start": "Start free",
+        "start": "Try 7 days free",
         "dashboard": "Go to dashboard",
         "themeToDark": "Switch to dark mode",
         "themeToLight": "Switch to light mode"
@@ -663,7 +663,7 @@
       "cityHint": "Type a specific neighborhood or zone for better results.",
       "outOfSearches": "You've used all your searches this month.",
       "viewPlans": "View plans",
-      "paywallTitle": "You used your free searches",
+      "paywallTitle": "Start your free trial",
       "paywallBody": "Unlock more searches and keep finding real businesses to contact.",
       "paywallCta": "Continue with {plan}",
       "paywallMonth": "/mo",
@@ -902,7 +902,7 @@
     "lockedHeaderDesc": "Save leads and manage the status of each contact.",
     "unlockTitle": "Unlock the portfolio",
     "unlockDesc": "Save leads, update their status and track your deals with a paid plan. All in one visual board.",
-    "priceFrom": "From $9/mo · cancel anytime"
+    "priceFrom": "7 days free · from $9/mo"
   },
   "featureGate": {
     "ctaSecondary": "Keep finding leads",
@@ -946,7 +946,7 @@
     "lockedTitle": "Unlock history",
     "lockedDesc": "Save and relaunch past searches with a paid plan. Access your leads whenever you want, without repeating the search.",
     "viewPlans": "View plans",
-    "priceFrom": "From $9/mo · cancel anytime",
+    "priceFrom": "7 days free · from $9/mo",
     "emptyTitle": "No searches yet",
     "emptyDesc": "Make your first search and it'll appear here.",
     "searchNow": "Search now"
@@ -966,7 +966,7 @@
     "sectionSupport": "Support",
     "sectionSession": "Session",
     "upgradeLabel": "Upgrade to Go",
-    "upgradeSub": "50 searches/mo · $9",
+    "upgradeSub": "50 searches/mo · from $9",
     "viewPlansLabel": "View all plans",
     "viewPlansSub": "Compare Go and Pro",
     "managePlanLabel": "Manage plan",
@@ -1329,13 +1329,15 @@
   "appPricing": {
     "title": "Choose how you work your clients",
     "subtitle": "Find businesses without a website, call them from your portfolio and take every deal to the finish.",
+    "subtitleTrial": "Try it free for {days} days. Find businesses without a website, call them from your portfolio and close clients.",
+    "trialNote": "You are on your {plan} trial until {date}. During the trial you get {searches} searches; once the plan starts they all refill.",
     "period": "/mo",
     "recommended": "Recommended",
     "currentPlan": "Your plan",
     "legacyNote": "You keep the terms you subscribed with: {searches} searches a month. If you change plan, you move to the terms on this page.",
     "priceNote": "Prices in US dollars. Checkout shows the amount in your currency.",
     "valueTitle": "One client pays for over a year of Pro",
-    "valueBody": "If you charge $300 for a website, closing a single business covers Huntly Pro for more than 15 months.",
+    "valueBody": "If you charge $300 for a website, closing a single business covers Huntly Pro for over a year.",
     "choose": "Choose {plan}",
     "upgrade": "Upgrade to {plan}",
     "downgrade": "Switch to {plan}",
@@ -1395,5 +1397,27 @@
         ]
       }
     }
+  },
+  "planCards": {
+    "billing": "Billing",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "save": "Save 25%",
+    "perMonth": "/mo",
+    "billedMonthly": "Billed monthly",
+    "billedAnnually": "${total} a year · you save ${saving}",
+    "trialLine": "{days} days free. Nothing to pay today.",
+    "popular": "Most chosen",
+    "current": "Your plan",
+    "ctaTrial": "Try {days} days free",
+    "trialNote": "We ask for a card, but nothing is charged today. We remind you 3 days before and, if you cancel before day {days}, you pay nothing.",
+    "paywallTitle": "Start your {days} free days",
+    "paywallTitleNoTrial": "Pick a plan to keep searching",
+    "paywallBody": "Find businesses without a website in your city, save them to your portfolio and call them from Huntly.",
+    "paywallMessageTitle": "Ready-to-send messages come with every plan",
+    "viewAll": "See all plans",
+    "choosePlan": "Choose plan",
+    "continueWith": "Continue with {plan}",
+    "todayPay": "Today: $0. On day {day} you're charged ${amount} unless you cancel."
   }
 }

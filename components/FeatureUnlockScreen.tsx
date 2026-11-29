@@ -73,7 +73,7 @@ export function FeatureUnlockScreen({ feature }: { feature: GatedFeature }) {
   const t = useTranslations("featureGate");
   const tf = useTranslations(`featureGate.${feature}`);
   const Icon = FEATURE_ICONS[feature];
-  const goPrice = PLANS.go.priceMonthly;
+  const goPrice = PLANS.go.priceAnnual; // "desde": lowest per-month price (annual)
 
   const benefits = [tf("benefit1"), tf("benefit2"), tf("benefit3")] as const;
 

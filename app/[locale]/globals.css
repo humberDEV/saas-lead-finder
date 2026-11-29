@@ -354,3 +354,6 @@ body {
   font-family: var(--font-onest), system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
+
+/* Pricing: the "most chosen" stamp turns slowly. */
+@keyframes huntly-spin { to { transform: rotate(360deg); } }

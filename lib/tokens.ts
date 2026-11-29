@@ -106,13 +106,15 @@ export async function getOrCreateUser(
   // Free: 3 searches in total, never renewed (Nov 2026 plans).
   // Paid users are reset via the invoice.paid webhook so tokens align with their Stripe
   // billing date. The only monthly reset left here is for a paid plan without a Stripe
-  // subscription (granted by hand), which has no invoice to trigger it.
+  // subscription (granted by hand) and annual subscribers, who get no monthly invoice.
   const daysSinceReset =
     (Date.now() - new Date(user.tokensResetAt).getTime()) / 86_400_000;
 
   const isManualPaidPlan = user.plan !== "free" && !user.stripeSubscriptionId;
+  // Annual plans are invoiced once a year: refill their monthly allowance every 30 days here.
+  const isAnnualPaidPlan = user.plan !== "free" && Boolean(user.stripeSubscriptionId) && user.billingInterval === "annual";
 
-  if (isManualPaidPlan && daysSinceReset >= 30) {
+  if ((isManualPaidPlan || isAnnualPaidPlan) && daysSinceReset >= 30) {
     const limit = limitsForUser(user).searches;
     user = await db.user.update({
       where: { clerkId: clerkUserId },

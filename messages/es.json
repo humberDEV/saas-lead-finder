@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Huntly — Encuentra negocios sin página web y consigue clientes",
-    "description": "Busca por nicho y ciudad y encuentra en segundos negocios locales sin página web en Google Maps, con teléfono y nota del 0 al 10. Leads listos para conseguir clientes por WhatsApp. 3 búsquedas gratis.",
+    "description": "Busca por nicho y ciudad y encuentra en segundos negocios locales sin página web en Google Maps, con teléfono y nota del 0 al 10. Leads listos para conseguir clientes por WhatsApp. 7 días gratis.",
     "keywords": "negocios sin página web, conseguir clientes, leads google maps, prospección de clientes locales, encontrar clientes para agencia, negocios locales sin web, captar clientes freelance",
     "ogTitle": "Huntly — Negocios sin página web y leads de Google Maps",
     "ogDescription": "Encuentra negocios locales que necesitan lo que vendes, con teléfono y nota de oportunidad. Contacta por WhatsApp en un clic."
@@ -226,7 +226,7 @@
       },
       "pricing": {
         "title": "Un cliente paga meses de Huntly.",
-        "subtitle": "Empieza gratis. Sube de plan cuando cierres el primero.",
+        "subtitle": "Pruébalo 7 días gratis. Un solo cliente paga meses de Huntly.",
         "perMonth": "/mes",
         "searches": "{n} búsquedas al mes",
         "popular": "El más elegido",
@@ -267,7 +267,7 @@
           },
           {
             "q": "¿Cuánto cuesta? ¿Hay prueba gratis?",
-            "a": "Tienes 3 búsquedas gratis sin tarjeta. Después, Go cuesta $9 al mes con 100 búsquedas y Pro $19 al mes con 250. Sin permanencia."
+            "a": "Sí: 7 días gratis en cualquier plan. Pedimos tarjeta, pero hoy no se cobra nada y te avisamos 3 días antes del primer cobro. Si cancelas antes, no pagas. Go cuesta $12 al mes (o $9 en anual), Pro $22 ($19 en anual) y Agency $32 ($29 en anual). Sin permanencia."
           },
           {
             "q": "¿Huntly garantiza que voy a conseguir clientes?",
@@ -317,7 +317,7 @@
       "nichePlaceholder": "Barberías, clínicas dentales…",
       "cityPlaceholder": "Valencia, Madrid, CDMX…",
       "submit": "Buscar clientes",
-      "freeNote": "3 búsquedas gratis, sin tarjeta.",
+      "freeNote": "7 días gratis. Cancela antes y no pagas nada.",
       "statUsers": "freelancers y agencias registrados",
       "statBusinesses": "negocios encontrados",
       "example": "Ejemplo",
@@ -342,7 +342,7 @@
         "agencies": "Para agencias",
         "guide": "Guía",
         "signIn": "Entrar",
-        "start": "Empezar gratis",
+        "start": "Probar 7 días gratis",
         "dashboard": "Ir al panel",
         "themeToDark": "Cambiar a modo oscuro",
         "themeToLight": "Cambiar a modo claro"
@@ -661,7 +661,7 @@
       "cityHint": "Escribe un barrio o zona concreta para mejores resultados.",
       "outOfSearches": "Has usado todas tus búsquedas del mes.",
       "viewPlans": "Ver planes",
-      "paywallTitle": "Usaste tus búsquedas gratis",
+      "paywallTitle": "Empieza tu prueba gratis",
       "paywallBody": "Desbloquea más búsquedas y sigue encontrando negocios reales a los que contactar.",
       "paywallCta": "Continuar con {plan}",
       "paywallMonth": "/mes",
@@ -900,7 +900,7 @@
     "lockedHeaderDesc": "Guarda leads y gestiona el estado de cada contacto.",
     "unlockTitle": "Desbloquea la cartera",
     "unlockDesc": "Guarda leads, cambia su estado y haz seguimiento real con un plan de pago. Todo en un tablero visual.",
-    "priceFrom": "Desde $9/mes · cancela cuando quieras"
+    "priceFrom": "7 días gratis · desde $9/mes"
   },
   "featureGate": {
     "ctaSecondary": "Seguir buscando leads",
@@ -944,7 +944,7 @@
     "lockedTitle": "Desbloquea el historial",
     "lockedDesc": "Guarda y relanza búsquedas anteriores con un plan de pago. Accede a tus leads cuando quieras, sin repetir la búsqueda.",
     "viewPlans": "Ver planes",
-    "priceFrom": "Desde $9/mes · cancela cuando quieras",
+    "priceFrom": "7 días gratis · desde $9/mes",
     "emptyTitle": "Aún no hay búsquedas",
     "emptyDesc": "Haz tu primera búsqueda y aparecerá aquí.",
     "searchNow": "Buscar ahora"
@@ -964,7 +964,7 @@
     "sectionSupport": "Soporte",
     "sectionSession": "Sesión",
     "upgradeLabel": "Actualizar a Go",
-    "upgradeSub": "50 búsquedas/mes · $9",
+    "upgradeSub": "50 búsquedas/mes · desde $9",
     "viewPlansLabel": "Ver todos los planes",
     "viewPlansSub": "Compara Go y Pro",
     "managePlanLabel": "Gestionar plan",
@@ -1327,13 +1327,15 @@
   "appPricing": {
     "title": "Elige cómo trabajas a tus clientes",
     "subtitle": "Busca negocios sin web, llámalos desde tu cartera y lleva cada oportunidad hasta el cierre.",
+    "subtitleTrial": "Pruébalo {days} días gratis. Busca negocios sin web, llámalos desde tu cartera y cierra clientes.",
+    "trialNote": "Estás en tu prueba de {plan} hasta el {date}. Durante la prueba tienes {searches} búsquedas; al empezar el plan se recargan todas.",
     "period": "/mes",
     "recommended": "Recomendado",
     "currentPlan": "Tu plan",
     "legacyNote": "Mantienes las condiciones con las que te suscribiste: {searches} búsquedas al mes. Si cambias de plan, pasas a las condiciones de esta página.",
     "priceNote": "Precios en dólares. En el pago verás el importe en tu moneda.",
     "valueTitle": "Un cliente paga más de un año de Pro",
-    "valueBody": "Si cobras 300 € por una web, con cerrar un solo negocio cubres Huntly Pro durante más de 15 meses.",
+    "valueBody": "Si cobras 300 € por una web, con cerrar un solo negocio cubres Huntly Pro más de un año.",
     "choose": "Elegir {plan}",
     "upgrade": "Subir a {plan}",
     "downgrade": "Cambiar a {plan}",
@@ -1393,5 +1395,27 @@
         ]
       }
     }
+  },
+  "planCards": {
+    "billing": "Facturación",
+    "monthly": "Mensual",
+    "annual": "Anual",
+    "save": "Ahorra 25 %",
+    "perMonth": "/mes",
+    "billedMonthly": "Facturado cada mes",
+    "billedAnnually": "{total} $ al año · ahorras {saving} $",
+    "trialLine": "{days} días gratis. Hoy no pagas nada.",
+    "popular": "El más elegido",
+    "current": "Tu plan",
+    "ctaTrial": "Probar {days} días gratis",
+    "trialNote": "Pedimos tarjeta, pero hoy no se cobra nada. Te avisamos 3 días antes y, si cancelas antes del día {days}, no pagas.",
+    "paywallTitle": "Empieza tus {days} días gratis",
+    "paywallTitleNoTrial": "Elige tu plan para seguir buscando",
+    "paywallBody": "Busca negocios sin web en tu ciudad, guárdalos en tu cartera y llámalos desde Huntly.",
+    "paywallMessageTitle": "Los mensajes listos para enviar vienen con cualquier plan",
+    "viewAll": "Ver todos los planes",
+    "choosePlan": "Elegir plan",
+    "continueWith": "Continuar con {plan}",
+    "todayPay": "Hoy: 0 $. El día {day} se cobran {amount} $ salvo que canceles."
   }
 }

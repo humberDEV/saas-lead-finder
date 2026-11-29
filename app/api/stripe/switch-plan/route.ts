@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { stripe, getStripePlans } from "@/lib/stripe";
+import { stripe, getPriceFor } from "@/lib/stripe";
 import { getOrCreateUser } from "@/lib/tokens";
 import { db } from "@/lib/db";
-import { getPlanLimits } from "@/lib/plans";
+import { getPlanLimits, isTrialing } from "@/lib/plans";
 import { trackEvent } from "@/lib/events";
 
 export async function POST(request: Request) {
@@ -39,9 +39,9 @@ export async function POST(request: Request) {
   }
 
   // ── Switch between paid plans ───────────────────────────────────────────────
-  const plans = getStripePlans();
-  const targetPlan = plans[planKey];
-  if (!targetPlan) return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
+  // Same billing interval as the current subscription, at current prices.
+  const priceId = getPriceFor(planKey, user.billingInterval);
+  if (!priceId) return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
 
   // Retrieve subscription to get the item ID
   const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
@@ -58,18 +58,19 @@ export async function POST(request: Request) {
 
   // Update price + metadata (webhook will see planKey and confirm in DB)
   await stripe.subscriptions.update(user.stripeSubscriptionId, {
-    items: [{ id: itemId, price: targetPlan.priceId }],
+    items: [{ id: itemId, price: priceId }],
     proration_behavior: "create_prorations",
     metadata: { clerkId, planKey },
   });
 
-  // Optimistic DB update — webhook also fires and is idempotent
+  // Optimistic DB update — webhook also fires and is idempotent.
+  // Mid-trial the remaining trial searches stay as they are.
+  const trialing = isTrialing(user);
   await db.user.update({
     where: { clerkId },
     data: {
       plan: planKey,
-      tokens: getPlanLimits(planKey, "v2").searches,
-      tokens_reset_at: new Date().toISOString(),
+      ...(trialing ? {} : { tokens: getPlanLimits(planKey, "v2").searches, tokens_reset_at: new Date().toISOString() }),
     },
   });
   // Changing plan moves a legacy subscriber to current terms.

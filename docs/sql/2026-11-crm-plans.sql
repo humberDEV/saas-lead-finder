@@ -26,6 +26,19 @@ WHERE plan <> 'free'
 UPDATE users SET pricing_version = 'v2' WHERE pricing_version IS NULL;
 ALTER TABLE users ALTER COLUMN pricing_version SET DEFAULT 'v2';
 
+-- ── 1b. Prueba gratis de 7 días con tarjeta ───────────────────
+-- trial_ends_at: fin de la prueba en curso (NULL si no está en prueba).
+-- trial_used_at: cuándo empezó su única prueba (una por cuenta).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_ends_at timestamptz;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_used_at timestamptz;
+-- Quien ya paga o pagó no tiene prueba.
+UPDATE users SET trial_used_at = coalesce(trial_used_at, now())
+WHERE stripe_subscription_id IS NOT NULL;
+
+-- ── 1c. Facturación mensual o anual ───────────────────────────
+-- Los planes anuales se cobran una vez al año; la app recarga sus búsquedas cada 30 días.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS billing_interval text NOT NULL DEFAULT 'monthly';
+
 -- ── 2. CRM: seguimiento y valor por oportunidad ───────────────
 ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS next_follow_up_at timestamptz;
 ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS deal_value numeric(14,2);
@@ -124,13 +137,28 @@ WHERE event IN ('upgrade_prompt_viewed','upgrade_prompt_clicked')
   AND created_at > now() - interval '30 days'
 GROUP BY 1 ORDER BY clics DESC;
 
--- C. Embudo de pago: límite gratis → checkout → pagado (por semana)
-SELECT date_trunc('week', created_at) AS semana,
-       count(DISTINCT user_id) FILTER (WHERE event = 'free_limit_reached')  AS limite_gratis,
-       count(DISTINCT user_id) FILTER (WHERE event = 'checkout_started')    AS checkout,
-       count(DISTINCT user_id) FILTER (WHERE event = 'checkout_completed')  AS pagado
-FROM product_events
+-- C. Embudo de la prueba: registro → checkout → prueba → primer cobro (por semana de registro)
+WITH firsts AS (
+  SELECT user_id,
+         min(created_at) FILTER (WHERE event = 'user_signed_up')   AS signup,
+         min(created_at) FILTER (WHERE event = 'checkout_started') AS checkout,
+         min(created_at) FILTER (WHERE event = 'trial_started')    AS trial,
+         min(created_at) FILTER (WHERE event = 'trial_converted')  AS converted
+  FROM product_events GROUP BY user_id
+)
+SELECT date_trunc('week', signup) AS semana,
+       count(*)          AS registros,
+       count(checkout)   AS checkout,
+       count(trial)      AS pruebas,
+       count(converted)  AS pagan,
+       round(100.0 * count(converted) / NULLIF(count(trial), 0), 1) AS prueba_a_pago_pct
+FROM firsts WHERE signup IS NOT NULL
 GROUP BY 1 ORDER BY 1 DESC LIMIT 12;
+
+-- C2. Pruebas canceladas antes de cobrar
+SELECT count(*) FILTER (WHERE event = 'trial_started')  AS pruebas,
+       count(*) FILTER (WHERE event = 'subscription_cancelled' AND properties->>'previousPlan' IS NOT NULL) AS cancelaciones
+FROM product_events WHERE created_at > now() - interval '30 days';
 
 -- D. Uso del CRM (hábito diario): usuarios activos y acciones por día
 SELECT date_trunc('day', created_at) AS dia,
@@ -144,8 +172,13 @@ WHERE event IN ('activity_logged','follow_up_set','call_session_started','lead_s
 GROUP BY 1 ORDER BY 1 DESC;
 
 -- E. MRR estimado desde la base (cruzar con Stripe → Billing → Analytics)
-SELECT plan, pricing_version, count(*) AS clientes,
-       count(*) * CASE plan WHEN 'go' THEN 9 WHEN 'pro' THEN 19 WHEN 'agency' THEN 39 ELSE 0 END AS mrr_usd
+-- v1 = precios antiguos (9 / 19); v2 mensual 12 / 22 / 32; v2 anual 9 / 19 / 29 al mes.
+SELECT plan, pricing_version, billing_interval, count(*) AS clientes,
+       count(*) * CASE
+         WHEN pricing_version = 'v1' THEN CASE plan WHEN 'go' THEN 9 WHEN 'pro' THEN 19 ELSE 39 END
+         WHEN billing_interval = 'annual' THEN CASE plan WHEN 'go' THEN 9 WHEN 'pro' THEN 19 WHEN 'agency' THEN 29 ELSE 0 END
+         ELSE CASE plan WHEN 'go' THEN 12 WHEN 'pro' THEN 22 WHEN 'agency' THEN 32 ELSE 0 END
+       END AS mrr_usd
 FROM users
 WHERE plan <> 'free' AND stripe_subscription_id IS NOT NULL
-GROUP BY 1, 2 ORDER BY mrr_usd DESC;
+GROUP BY 1, 2, 3 ORDER BY mrr_usd DESC;

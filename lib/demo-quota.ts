@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { getPlanLimits } from "@/lib/plans";
+import { getPlanLimits, isTrialing } from "@/lib/plans";
 import { businessDemoKey } from "@/lib/demo-keys";
 
 export { businessDemoKey };
@@ -8,8 +8,8 @@ export { businessDemoKey };
 export const BILLING_CYCLE_MS = 30 * 86_400_000;
 
 /** Demo limit for a plan; `pricingVersion` "v1" keeps legacy terms. */
-export function getDemoLimitForPlan(plan: string, pricingVersion?: string | null): number {
-  return getPlanLimits(plan, pricingVersion).demos;
+export function getDemoLimitForPlan(plan: string, pricingVersion?: string | null, trialEndsAt?: string | null): number {
+  return getPlanLimits(plan, pricingVersion, isTrialing({ plan, trialEndsAt })).demos;
 }
 
 export function isUnlimitedDemoPlan(plan: string, pricingVersion?: string | null): boolean {
@@ -41,9 +41,10 @@ export async function getDemoQuotaForUser(
   userId: string,
   plan: string,
   tokensResetAt: string,
-  pricingVersion?: string | null
+  pricingVersion?: string | null,
+  trialEndsAt?: string | null
 ): Promise<DemoQuotaInfo> {
-  const limit = getDemoLimitForPlan(plan, pricingVersion);
+  const limit = getDemoLimitForPlan(plan, pricingVersion, trialEndsAt);
   const { start, end } = getBillingPeriodFromReset(tokensResetAt);
 
   if (limit === 0) {

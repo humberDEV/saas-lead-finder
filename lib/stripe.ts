@@ -1,21 +1,20 @@
 import Stripe from "stripe";
-import { PLANS, getStripePriceId } from "./plans";
+import { getStripePriceId, isPlanKey, type BillingInterval } from "./plans";
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2026-03-25.dahlia",
 });
 
-/** Builds the STRIPE_PLANS map at call time so env vars are resolved. */
-export function getStripePlans(): Record<string, { priceId: string; plan: string; searches: number }> {
-  const map: Record<string, { priceId: string; plan: string; searches: number }> = {};
-  for (const plan of Object.values(PLANS)) {
-    const priceId = getStripePriceId(plan.key);
-    if (priceId) {
-      map[plan.key] = { priceId, plan: plan.key, searches: plan.searches };
-    }
-  }
-  return map;
+export function isBillingInterval(value: unknown): value is BillingInterval {
+  return value === "monthly" || value === "annual";
 }
 
-// Keep backward-compat export for existing call sites
-export const STRIPE_PLANS = getStripePlans();
+/** Price ID for a paid plan and interval, or null when the plan or price is not configured. */
+export function getPriceFor(planKey: unknown, interval: BillingInterval): string | null {
+  return isPlanKey(planKey) && planKey !== "free" ? getStripePriceId(planKey, interval) : null;
+}
+
+/** Interval of a Stripe price (`year` → annual). */
+export function intervalOfPrice(price: Stripe.Price | null | undefined): BillingInterval {
+  return price?.recurring?.interval === "year" ? "annual" : "monthly";
+}

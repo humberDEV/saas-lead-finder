@@ -40,7 +40,12 @@ export type ProductEvent =
   | "crm_exported"
   | "call_session_started"
   | "call_session_finished"
-  | "weekly_summary_viewed";
+  | "weekly_summary_viewed"
+  // 7-day card trial
+  | "trial_started"
+  | "trial_converted"
+  | "trial_will_end"
+  | "trial_reminder_email_sent";
 
 /** Events the browser may send through POST /api/events. */
 export const CLIENT_EVENTS: ProductEvent[] = [
