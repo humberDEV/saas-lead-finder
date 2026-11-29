@@ -38,7 +38,7 @@ export const clerkAppearance: Appearance = {
   },
   elements: {
     rootBox: "w-full",
-    card: "shadow-none border-0 bg-transparent px-0 sm:px-0",
+    card: "shadow-none border-0 bg-transparent",
     cardBox: "shadow-none border-0 bg-transparent w-full",
     headerTitle: "font-display text-[26px] font-medium tracking-[-0.02em]",
     headerSubtitle: "text-[15px]",
