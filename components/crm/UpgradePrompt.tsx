@@ -17,7 +17,8 @@ export type UpgradeTrigger =
   | "export"
   | "today"
   | "call_outcome"
-  | "weekly";
+  | "weekly"
+  | "morning_email";
 
 const seen = new Set<string>();
 

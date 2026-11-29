@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { SignedIn, SignedOut, SignInButton, SignUpButton } from "@clerk/nextjs";
+import { SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
 import { ArrowUpRight } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
@@ -81,11 +81,11 @@ export default function SiteNav({ labels, locale }: { labels: Labels; locale: st
                 {labels.signIn}
               </button>
             </SignInButton>
-            <SignUpButton mode="redirect">
+            <SignInButton mode="redirect">
               <button type="button" className={primary}>
                 {labels.start} <ArrowUpRight className="h-4 w-4" aria-hidden />
               </button>
-            </SignUpButton>
+            </SignInButton>
           </SignedOut>
           <SignedIn>
             <Link href="/dashboard" className={primary}>

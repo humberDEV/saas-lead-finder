@@ -1200,7 +1200,8 @@
       "weekly": {
         "title": "Ve cuánto dinero tienes en juego",
         "body": "Pro suma el valor de cada oportunidad abierta y de lo que cierras cada semana."
-      }
+      },
+      "morning_email": {"title": "Esta lista, en tu email cada mañana", "body": "Con Pro te llega a las 8:00 a quién llamar hoy, los seguimientos vencidos y los nuevos, con un botón que abre el modo llamada."}
     },
     "cap": {
       "label": "Leads abiertos",
@@ -1480,5 +1481,58 @@
     "bonus": "+{count} extra",
     "trialLeft": "{count, plural, =0 {La prueba termina hoy} one {Queda # día de prueba} other {Quedan # días de prueba}}",
     "trial": "prueba"
+  },
+  "today": {
+    "greeting": {
+      "night": "Trabajando tarde, {name}",
+      "morning": "Buenos días, {name}",
+      "afternoon": "Buenas tardes, {name}",
+      "evening": "Buenas noches, {name}"
+    },
+    "callAll": "Llamar a {count, plural, one {#} other {#}} ahora",
+    "loadError": "No se pudo cargar tu lista. Recarga la página.",
+    "close": "Cerrar ficha",
+    "call": "Llamar a",
+    "whatsapp": "WhatsApp a",
+    "welcome": {
+      "title": "Tu prueba ha empezado",
+      "body": "Busca un nicho en tu ciudad, guarda los negocios que te encajen y llámalos desde aquí. Mañana esta pantalla te dirá a quién volver a llamar.",
+      "dismiss": "Cerrar"
+    },
+    "empty": {
+      "title": "Empieza por tu primera búsqueda",
+      "body": "Elige un tipo de negocio y una ciudad. Huntly te enseña los que no tienen web, con su teléfono y una nota de oportunidad."
+    },
+    "search": {
+      "niche": "Tipo de negocio",
+      "nichePlaceholder": "Barberías, dentistas, talleres…",
+      "city": "Ciudad",
+      "cityPlaceholder": "Madrid, Bogotá, CDMX…",
+      "cta": "Buscar"
+    },
+    "fresh": {
+      "title": "Para llamar ahora",
+      "all": "Ver todos",
+      "empty": "No tienes negocios nuevos por llamar. Busca más para llenar la semana."
+    },
+    "recent": {
+      "title": "Tus búsquedas",
+      "empty": "Aún no has buscado nada.",
+      "new": "Nueva búsqueda"
+    },
+    "morning": {
+      "pro": "Te mandamos esta lista cada mañana a las 8:00.",
+      "settings": "Cambiar en Ajustes"
+    },
+    "streak": {
+      "label": "Racha",
+      "days": "{count, plural, one {día} other {días}}",
+      "loading": "Cargando…",
+      "doneToday": "Hoy ya cuenta. Sigue así.",
+      "keepIt": "Contacta a un negocio hoy para no perderla.",
+      "start": "Contacta a un negocio hoy para empezar tu racha.",
+      "week": "Últimos 7 días",
+      "best": "Tu mejor racha: {count} días"
+    }
   }
 }

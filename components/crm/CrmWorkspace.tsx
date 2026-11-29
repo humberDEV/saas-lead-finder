@@ -15,6 +15,7 @@ import { TemplatesDialog } from "@/components/crm/TemplatesDialog";
 import { UpgradePrompt, type UpgradeTrigger } from "@/components/crm/UpgradePrompt";
 import { formatFollowUp } from "@/components/crm/FollowUpPicker";
 import { useTimedToast } from "@/hooks/useTimedToast";
+import { useLeads } from "@/hooks/useLeads";
 import {
   ACTIVE_STATUSES, cityFromAddress, daysFromToday, formatMoney, isDueToday, isOpenStatus, normalizeStatus,
   STATUS_LABEL_KEYS, sumByCurrency, trackClient,
@@ -35,10 +36,6 @@ const STATUS_DOT: Record<Status, string> = {
   DESCARTADO: "bg-line",
 };
 
-function toPatchBody(patch: LeadPatch) {
-  return patch;
-}
-
 /** Portfolio workspace. `initialView` picks Leads (list) or Pipeline (board). */
 export default function CrmWorkspace({ initialView = "list" }: { initialView?: "list" | "board" }) {
   const t = useTranslations("crm");
@@ -50,16 +47,13 @@ export default function CrmWorkspace({ initialView = "list" }: { initialView?: "
   const proCrm = Boolean(limits?.proCrm);
   const activeLimit = limits?.activeLeads ?? -1;
   const { toast, show: showToast, dismiss: dismissToast } = useTimedToast();
-  const [leads, setLeads] = useState<Lead[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const { leads, loading, error, templates, setTemplates, patchLead, markActivity, deleteLead: removeLead } = useLeads();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("ALL");
   const [sort, setSort] = useState<Sort>("next");
   const [view, setView] = useState<View>(initialView);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
-  const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [showTemplates, setShowTemplates] = useState(false);
   const [session, setSession] = useState<Lead[] | null>(null);
   const [toolbarPrompt, setToolbarPrompt] = useState<UpgradeTrigger | null>(null);
@@ -67,29 +61,6 @@ export default function CrmWorkspace({ initialView = "list" }: { initialView?: "
 
   const isFree = limits ? limits.plan === "free" : plan === "free";
   const ready = limits !== null;
-
-  useEffect(() => {
-    if (!ready || isFree) {
-      if (ready) setLoading(false);
-      return;
-    }
-    const controller = new AbortController();
-    fetch("/api/leads", { signal: controller.signal })
-      .then((response) => { if (!response.ok) throw new Error("load_failed"); return response.json(); })
-      .then((data) => {
-        if (!Array.isArray(data)) throw new Error("invalid_data");
-        setLeads(data.map((lead: Lead) => ({ ...lead, status: normalizeStatus(lead.status) })));
-        setError(false);
-      })
-      .catch((reason) => { if (reason.name !== "AbortError") setError(true); })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
-  }, [ready, isFree]);
-
-  useEffect(() => {
-    if (!proCrm) return;
-    fetch("/api/templates").then((r) => (r.ok ? r.json() : [])).then((data) => Array.isArray(data) && setTemplates(data)).catch(() => {});
-  }, [proCrm]);
 
   useEffect(() => {
     if (!mobileDetailOpen) return;
@@ -135,43 +106,15 @@ export default function CrmWorkspace({ initialView = "list" }: { initialView?: "
 
   const selectedLead = leads.find((lead) => lead.id === selectedId) ?? null;
 
-  const patchLead = useCallback(async (id: string, patch: LeadPatch): Promise<string | null> => {
-    const previous = leads.find((lead) => lead.id === id);
-    if (!previous) return "not_found";
-    setLeads((current) => current.map((lead) => (lead.id === id ? { ...lead, ...patch } : lead)));
-    try {
-      const response = await fetch("/api/leads", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ leadId: id, ...toPatchBody(patch) }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setLeads((current) => current.map((lead) => (lead.id === id ? previous : lead)));
-        return typeof data.error === "string" ? data.error : "failed";
-      }
-      setLeads((current) => current.map((lead) => (lead.id === id ? { ...lead, ...data, status: normalizeStatus(data.status ?? lead.status) } : lead)));
-      return null;
-    } catch {
-      setLeads((current) => current.map((lead) => (lead.id === id ? previous : lead)));
-      return "failed";
-    }
-  }, [leads]);
-
   const setStatusQuick = async (id: string, status: Status) => {
     const error = await patchLead(id, { status });
     if (error === "lead_cap") setToolbarPrompt("lead_cap");
   };
 
-  const markActivity = useCallback((leadId: string, at: string) => {
-    setLeads((current) => current.map((lead) => (lead.id === leadId ? { ...lead, lastActivityAt: at } : lead)));
-  }, []);
-
   const deleteLead = (id: string) => {
-    setLeads((current) => current.filter((lead) => lead.id !== id));
+    removeLead(id);
     setSelectedId(null);
     setMobileDetailOpen(false);
-    fetch("/api/leads", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ leadId: id }) }).catch(() => {});
   };
 
   const openLead = (id: string) => {

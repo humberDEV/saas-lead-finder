@@ -3,7 +3,7 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ClerkProvider } from "@clerk/nextjs";
 import { clerkModalAppearance } from "@/lib/clerk-appearance";
-import { esES } from "@clerk/localizations";
+import { clerkLocalization } from "@/lib/clerk-appearance";
 import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
 import { DM_Sans, IBM_Plex_Mono, Onest } from "next/font/google";
@@ -84,7 +84,7 @@ export default async function LocaleLayout({
   return (
     <ClerkProvider
       appearance={clerkModalAppearance}
-      localization={locale === "es" ? esES : undefined}
+      localization={clerkLocalization(locale)}
       signInUrl={`/${locale}/sign-in`}
       signUpUrl={`/${locale}/sign-up`}
       signInFallbackRedirectUrl="/start"

@@ -4,7 +4,7 @@ import { clerkAppearance } from "@/lib/clerk-appearance";
 
 export default function SignInPage({ params }: { params: { locale: string } }) {
   return (
-    <AuthShell mode="sign-in">
+    <AuthShell>
       <SignIn
         path={`/${params.locale}/sign-in`}
         routing="path"

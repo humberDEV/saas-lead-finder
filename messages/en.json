@@ -1202,7 +1202,8 @@
       "weekly": {
         "title": "See how much money is on the table",
         "body": "Pro adds up the value of every open deal and of what you close each week."
-      }
+      },
+      "morning_email": {"title": "This list in your inbox every morning", "body": "With Pro you get who to call today, overdue follow-ups and new leads at 8:00, with a button that opens call mode."}
     },
     "cap": {
       "label": "Open leads",
@@ -1482,5 +1483,58 @@
     "bonus": "+{count} extra",
     "trialLeft": "{count, plural, =0 {Trial ends today} one {# trial day left} other {# trial days left}}",
     "trial": "trial"
+  },
+  "today": {
+    "greeting": {
+      "night": "Working late, {name}",
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "callAll": "Call {count} now",
+    "loadError": "Could not load your list. Reload the page.",
+    "close": "Close",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "welcome": {
+      "title": "Your trial has started",
+      "body": "Search a niche in your city, save the businesses that fit and call them from here. Tomorrow this screen will tell you who to call back.",
+      "dismiss": "Close"
+    },
+    "empty": {
+      "title": "Start with your first search",
+      "body": "Pick a type of business and a city. Huntly shows the ones without a website, with their phone and an opportunity score."
+    },
+    "search": {
+      "niche": "Type of business",
+      "nichePlaceholder": "Barbers, dentists, garages…",
+      "city": "City",
+      "cityPlaceholder": "Madrid, Bogotá, Mexico City…",
+      "cta": "Search"
+    },
+    "fresh": {
+      "title": "Call now",
+      "all": "See all",
+      "empty": "No new businesses to call. Search for more to fill your week."
+    },
+    "recent": {
+      "title": "Your searches",
+      "empty": "No searches yet.",
+      "new": "New search"
+    },
+    "morning": {
+      "pro": "We send you this list every morning at 8:00.",
+      "settings": "Change in Settings"
+    },
+    "streak": {
+      "label": "Streak",
+      "days": "{count, plural, one {day} other {days}}",
+      "loading": "Loading…",
+      "doneToday": "Today counts. Keep it up.",
+      "keepIt": "Contact one business today to keep it.",
+      "start": "Contact one business today to start your streak.",
+      "week": "Last 7 days",
+      "best": "Your best streak: {count} days"
+    }
   }
 }

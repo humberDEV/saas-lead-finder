@@ -4,7 +4,7 @@ import { clerkAppearance } from "@/lib/clerk-appearance";
 
 export default function SignUpPage({ params }: { params: { locale: string } }) {
   return (
-    <AuthShell mode="sign-up">
+    <AuthShell>
       <SignUp
         path={`/${params.locale}/sign-up`}
         routing="path"

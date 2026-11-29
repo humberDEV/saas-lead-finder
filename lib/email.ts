@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import { render } from "@react-email/components";
 import { PaymentFailedEmail } from "@/emails/PaymentFailedEmail";
 import { PaymentReceiptEmail } from "@/emails/PaymentReceiptEmail";
+import { MorningDigestEmail } from "@/emails/MorningDigestEmail";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -107,4 +108,19 @@ export async function sendTrialEndingEmail(
 <p>Gracias por probar Huntly.</p>
 </div>`;
   return send(to, `Tu prueba de Huntly termina el ${details.date}`, html, `trial-ending/${details.subscriptionId}`);
+}
+
+export async function sendMorningDigestEmail(
+  to: string,
+  props: Parameters<typeof MorningDigestEmail>[0],
+  idempotencyKey: string
+) {
+  if (!to) return false;
+  const html = await render(MorningDigestEmail(props));
+  const subject = props.kind === "daily"
+    ? props.dueCount > 0
+      ? `Hoy toca: ${props.dueCount} ${props.dueCount === 1 ? "llamada pendiente" : "llamadas pendientes"}`
+      : `${props.freshCount} ${props.freshCount === 1 ? "negocio espera" : "negocios esperan"} tu llamada`
+    : "Tu semana en Huntly";
+  return send(to, subject, html, idempotencyKey);
 }

@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import type { ClerkProvider } from "@clerk/nextjs";
+import { esES } from "@clerk/localizations";
 
 type Appearance = NonNullable<ComponentProps<typeof ClerkProvider>["appearance"]>;
 
@@ -56,3 +57,23 @@ export const clerkModalAppearance: Appearance = {
   ...clerkAppearance,
   elements: { ...clerkAppearance.elements, card: "shadow-float", cardBox: "rounded-[28px]" },
 };
+
+type Localization = NonNullable<ComponentProps<typeof ClerkProvider>["localization"]>;
+
+/**
+ * Sign-in and sign-up are one screen: with Google or Apple, a new account is
+ * created on the spot. The copy says so instead of "Sign in".
+ */
+export function clerkLocalization(locale: string): Localization {
+  if (locale === "es") {
+    return {
+      ...esES,
+      signIn: { ...esES.signIn, start: { ...esES.signIn?.start, title: "Entra en Huntly", subtitle: "Si aún no tienes cuenta, se crea al momento." } },
+      signUp: { ...esES.signUp, start: { ...esES.signUp?.start, title: "Entra en Huntly", subtitle: "Tu cuenta se crea al momento." } },
+    } as Localization;
+  }
+  return {
+    signIn: { start: { title: "Sign in to Huntly", subtitle: "No account yet? One is created on the spot." } },
+    signUp: { start: { title: "Sign in to Huntly", subtitle: "Your account is created on the spot." } },
+  } as Localization;
+}
