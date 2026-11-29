@@ -357,3 +357,26 @@ body {
 
 /* Pricing: the "most chosen" stamp turns slowly. */
 @keyframes huntly-spin { to { transform: rotate(360deg); } }
+
+/* Pricing cards: a quick glint sweeps across on hover. Clipped to the card's radius. */
+.huntly-sheen { isolation: isolate; }
+.huntly-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.14) 50%, transparent 62%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  opacity: 0;
+}
+.huntly-sheen:hover::after {
+  opacity: 1;
+  background-position: -30% 0;
+  transition: background-position 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .huntly-sheen::after { display: none; }
+}

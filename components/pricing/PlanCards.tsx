@@ -63,15 +63,15 @@ export default function PlanCards({
               style={{ transitionDelay: `${i * 80}ms` }}
             >
               <article
-                className={`group/card relative flex h-full flex-col rounded-[32px] p-7 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1.5 ${
+                className={`huntly-sheen group/card relative flex h-full flex-col overflow-visible rounded-[32px] p-7 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1.5 ${
                   isFeatured
                     ? "huntly-grain bg-field text-field-ink shadow-soft-lg hover:shadow-float md:-my-4 md:py-11"
                     : "bg-surface text-ink shadow-soft hover:shadow-soft-lg"
                 }`}
               >
                 {isFeatured && (
-                  <div className="absolute -right-3 -top-9 z-10 rotate-12 transition-transform duration-200 ease-out group-hover/card:-rotate-6 group-hover/card:scale-105 sm:-right-6">
-                    <PopularStamp label={t("popular")} size={104} />
+                  <div className="absolute -right-2 -top-7 z-10 rotate-12 transition-transform duration-200 ease-out group-hover/card:-rotate-6 group-hover/card:scale-105 sm:-right-6">
+                    <PopularStamp label={t("popular")} size={84} />
                   </div>
                 )}
                 <div className="relative flex items-baseline justify-between gap-3 pr-16">
@@ -80,10 +80,10 @@ export default function PlanCards({
                 </div>
 
                 <p className="relative mt-6 flex items-baseline gap-1">
-                  <span key={`${key}-${interval}`} className="inline-block animate-rise-in text-[56px] font-medium leading-none tracking-[-0.04em] tabular-nums">${price}</span>
-                  <span className={muted}>{t("perMonth")}</span>
+                  <span key={`${key}-${interval}`} className="inline-block animate-rise-in text-[56px] font-medium leading-none tracking-[-0.02em]">${price}</span>
+                  <span className={`ml-0.5 ${muted}`}>{t("perMonth")}</span>
                 </p>
-                <p className={`relative mt-2 min-h-[1.5rem] text-sm tabular-nums ${muted}`}>
+                <p className={`relative mt-2 min-h-[1.5rem] text-sm ${muted}`}>
                   {interval === "annual" ? t("billedAnnually", { total: yearly, saving }) : t("billedMonthly")}
                 </p>
                 {trial && (
