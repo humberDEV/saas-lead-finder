@@ -308,3 +308,20 @@ export function buildCallScript(lead: LeadLike, prefs: MessagePrefs = DEFAULT_PR
       : es(c, `Te propongo esto: preparo un ejemplo de web con vuestro nombre y fotos y te lo enseño esta semana. Si te gusta, hablamos de precio; si no, sin compromiso.`, `Le propongo esto: preparo un ejemplo de página web con su nombre y fotos y se lo muestro esta semana. Si le gusta, hablamos de precio; si no, sin compromiso.`),
   };
 }
+
+/** Short share message using the same tones as the rest of outreach. */
+export function buildQuoteWhatsApp(link: string, tone: Tone, lang: "es" | "en") {
+  const messages = {
+    en: {
+      cercano: `Hi! Here’s the quote we talked about: ${link}\nLet me know if you have any questions.`,
+      profesional: `I’m sharing the quote for your review: ${link}\nI’m happy to answer any questions.`,
+      directo: `Here’s the quote: ${link}`,
+    },
+    es: {
+      cercano: `¡Hola! Te paso el presupuesto que comentamos: ${link}\nSi tienes alguna duda, dime.`,
+      profesional: `Te envío el presupuesto para que lo puedas revisar: ${link}\nQuedo pendiente si tienes dudas.`,
+      directo: `Te paso el presupuesto: ${link}`,
+    },
+  };
+  return messages[lang][tone];
+}

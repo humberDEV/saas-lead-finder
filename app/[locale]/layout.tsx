@@ -1,5 +1,6 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ClerkProvider } from "@clerk/nextjs";
 import { clerkModalAppearance } from "@/lib/clerk-appearance";
@@ -81,15 +82,8 @@ export default async function LocaleLayout({
 
   const messages = await getMessages();
 
-  return (
-    <ClerkProvider
-      appearance={clerkModalAppearance}
-      localization={clerkLocalization(locale)}
-      signInUrl={`/${locale}/sign-in`}
-      signUpUrl={`/${locale}/sign-up`}
-      signInFallbackRedirectUrl="/start"
-      signUpFallbackRedirectUrl="/start"
-    >
+  const quoteDocument = headers().get("x-huntly-quote-document") === "1";
+  const document = (
       <html lang={locale} suppressHydrationWarning>
         <head>
           {/* Apply a saved theme before first paint (no flash). */}
@@ -98,6 +92,7 @@ export default async function LocaleLayout({
               __html: `try{var t=localStorage.getItem("huntly-theme");if(t==="light"||t==="dark")document.documentElement.classList.add(t)}catch(e){}`,
             }}
           />
+          {!quoteDocument && <>
           <Script
             src="https://datafa.st/js/script.js"
             data-website-id="dfid_S2WbyZq6Y63XY9wjb98h4"
@@ -121,20 +116,34 @@ export default async function LocaleLayout({
             gtag('js', new Date());
             gtag('config', 'AW-18141614708');
           `}</Script>
+          </>}
         </head>
         <body
-          className={`${dmSans.className} ${plexMono.variable} ${onest.variable} min-h-screen bg-[#08090b] text-slate-100 selection:bg-violet-500/30`}
+          className={`${dmSans.className} ${plexMono.variable} ${onest.variable} min-h-screen ${quoteDocument ? "bg-canvas text-ink" : "bg-[#08090b] text-slate-100 selection:bg-violet-500/30"}`}
         >
           <NextIntlClientProvider messages={messages}>
+            {!quoteDocument && <>
             <MinilyticsAnalytics />
             <Suspense fallback={null}>
               <UTMTracker />
             </Suspense>
+            </>}
             {children}
-            <CookieBanner />
+            {!quoteDocument && <CookieBanner />}
           </NextIntlClientProvider>
         </body>
       </html>
+  );
+  return quoteDocument ? document : (
+    <ClerkProvider
+      appearance={clerkModalAppearance}
+      localization={clerkLocalization(locale)}
+      signInUrl={`/${locale}/sign-in`}
+      signUpUrl={`/${locale}/sign-up`}
+      signInFallbackRedirectUrl="/start"
+      signUpFallbackRedirectUrl="/start"
+    >
+      {document}
     </ClerkProvider>
   );
 }

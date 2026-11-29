@@ -3,8 +3,8 @@ import { render } from "@react-email/components";
 import { PaymentFailedEmail } from "@/emails/PaymentFailedEmail";
 import { PaymentReceiptEmail } from "@/emails/PaymentReceiptEmail";
 import { MorningDigestEmail } from "@/emails/MorningDigestEmail";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+import { QuoteAcceptedEmail } from "@/emails/QuoteAcceptedEmail";
+import type { Quote } from "@/lib/quotes/model";
 
 const FROM = process.env.EMAIL_FROM ?? "Huntly <hola@huntly.app>";
 /** Logs delivery errors but never throws into a request/webhook handler. */
@@ -15,6 +15,8 @@ async function send(
   idempotencyKey?: string
 ) {
   try {
+    if (!process.env.RESEND_API_KEY) return false;
+    const resend = new Resend(process.env.RESEND_API_KEY);
     const { error } = await resend.emails.send(
       { from: FROM, to, subject, html },
       idempotencyKey ? { idempotencyKey } : undefined
@@ -28,6 +30,15 @@ async function send(
     console.error("[email] Failed to send to", to, err);
     return false;
   }
+}
+
+export async function sendQuoteAcceptedEmail(to: string, quote: Quote, locale: "es" | "en") {
+  const name = quote.customer.name.replace(/[\r\n]+/g, " ").trim();
+  const title = locale === "es" ? `¡${name} ha aceptado tu presupuesto!` : `${name} accepted your quote!`;
+  const base = process.env.NEXT_PUBLIC_APP_URL || "https://tryhuntly.com";
+  const href = new URL(`/${locale}/quotes/${quote.id}`, base).toString();
+  const html = await render(QuoteAcceptedEmail({ title, label: `${quote.number} · ${quote.title}`, href, locale }));
+  return send(to, title, html, `quote-accepted/${quote.id}`);
 }
 
 export async function sendPaymentFailedEmail(

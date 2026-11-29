@@ -7,6 +7,7 @@ import { ArrowUpRight, CreditCard, LogOut, Mail, Settings2 } from "lucide-react"
 import { useTranslations } from "next-intl";
 import { useSidebar } from "../SidebarContext";
 import { ReferralCard } from "@/components/settings/ReferralCard";
+import { BusinessProfileSettings } from "@/components/quotes/BusinessProfileSettings";
 import { MessageSettings } from "@/components/settings/MessageSettings";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -93,6 +94,8 @@ export default function SettingsPage() {
           </Section>
 
           <Section title={t("sectionMessages")}><MessageSettings /></Section>
+
+          <BusinessProfileSettings />
 
           <Section title={t("sectionEmails")}>
             <div className="flex items-start gap-4 px-5 py-5">

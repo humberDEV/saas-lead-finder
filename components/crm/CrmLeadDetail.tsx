@@ -9,6 +9,7 @@ import {
 import NoteGauge from "@/components/NoteGauge";
 import { toNote } from "@/lib/score";
 import { SUPPORTED_CURRENCIES } from "@/lib/currency";
+import { CreateQuoteButton } from "@/components/quotes/CreateQuoteButton";
 import { FollowUpPicker } from "./FollowUpPicker";
 import { CallScriptView } from "./CallScriptView";
 import { useMessages } from "@/hooks/useMessages";
@@ -229,6 +230,8 @@ export function CrmLeadDetail({
           )}
           {capError && promptFor("lead_cap")}
         </section>
+
+        <CreateQuoteButton key={lead.id} leadId={lead.id} />
 
         {/* Contact */}
         <section>

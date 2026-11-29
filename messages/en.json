@@ -1408,7 +1408,8 @@
           "Portfolio with board and notes",
           "Portfolio of up to 50 open businesses",
           "Call mode",
-          "Search history"
+          "Search history",
+          "Branded quotes with online acceptance"
         ]
       },
       "pro": {
@@ -1420,14 +1421,16 @@
           "History for every lead",
           "Deal value and pipeline total",
           "Message templates",
-          "CSV export"
+          "CSV export",
+          "Branded quotes with online acceptance"
         ]
       },
       "agency": {
         "desc": "More volume for daily prospecting.",
         "features": [
           "250 searches a month",
-          "Everything in Pro"
+          "Everything in Pro",
+          "Branded quotes with online acceptance"
         ]
       }
     }
@@ -1504,6 +1507,7 @@
     "seePlans": "See plans"
   },
   "appNav": {
+    "quotes": "Quotes",
     "label": "Navigation",
     "today": "Today",
     "search": "Search",
@@ -1720,5 +1724,162 @@
     },
     "countryNote": "Huntly adapts every message to the business's country, sector, city and reviews.",
     "saved": "Saved"
+  },
+  "quotes": {
+    "title": "Quotes",
+    "create": "Create quote",
+    "creating": "Creating quote…",
+    "retry": "Try again",
+    "reload": "Reload quote",
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "save": "Save draft",
+    "saving": "Saving…",
+    "prepare": "Prepare to share",
+    "preparing": "Preparing link…",
+    "prepareHint": "Preparing to share activates the link and moves the lead to Proposal.",
+    "configureBusiness": "Set up your business",
+    "configureHint": "to add your details to the quote.",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "copyManually": "Select and copy the link.",
+    "link": "Link for the customer",
+    "openPublic": "Open customer link",
+    "print": "Download PDF",
+    "revise": "Revise and resend",
+    "reviseHint": "The current link will stop working. You can share a new link when the revision is ready.",
+    "view": "Quote view",
+    "preview": "Preview",
+    "edit": "Edit",
+    "items": "Line items",
+    "item": "Line item {position}",
+    "addItem": "Add line item",
+    "remove": "Remove line item {position}",
+    "moveUp": "Move line item {position} up",
+    "moveDown": "Move line item {position} down",
+    "moved": "Line item moved to position {position}.",
+    "description": "Description",
+    "quantity": "Quantity",
+    "unitPrice": "Unit price",
+    "discount": "Discount",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "taxRate": "Tax (%)",
+    "currency": "Currency",
+    "total": "Total",
+    "validUntil": "Valid until",
+    "notes": "Notes for the customer",
+    "terms": "Terms",
+    "billing": "Pricing and validity",
+    "notices": "Accepted quotes",
+    "dismissNotice": "Dismiss notice for {name}",
+    "acceptedNotice": "{name} accepted your quote!",
+    "viewQuote": "View quote",
+    "business": {
+      "title": "Your business on quotes",
+      "subtitle": "These details appear on the quotes you share with customers.",
+      "businessName": "Business name",
+      "taxId": "Tax ID",
+      "email": "Business email",
+      "phone": "Business phone",
+      "logo": "Logo",
+      "logoHint": "PNG, JPG, or WebP. Up to 2 MB.",
+      "removeLogo": "Remove logo",
+      "brandColor": "Brand color",
+      "validity": "Default number of days",
+      "defaultTerms": "Default terms",
+      "save": "Save business details",
+      "saved": "Business details saved."
+    },
+    "list": {
+      "subtitle": "Find your drafts and see how each customer responded.",
+      "brand": "Business details",
+      "filter": "Filter quotes",
+      "filters": {
+        "all": "All",
+        "draft": "Drafts",
+        "sent": "Sent",
+        "accepted": "Accepted"
+      },
+      "emptyFilter": "No quotes match this filter.",
+      "empty": "Create your first quote",
+      "emptyHelp": "Open a saved lead or a customer card and choose Create quote.",
+      "leads": "Go to Saved leads"
+    },
+    "status": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "viewed": "Viewed",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "expired": "Expired"
+    },
+    "document": {
+      "number": "Quote {number}",
+      "title": "Quote title",
+      "for": "Prepared for",
+      "signed": "Accepted by {name} on {date}."
+    },
+    "customer": {
+      "title": "Customer details",
+      "name": "Customer name",
+      "taxId": "Tax ID",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address"
+    },
+    "templates": {
+      "design": "Website design",
+      "hosting": "Domain and hosting",
+      "maintenance": "Monthly maintenance",
+      "seo": "Local SEO"
+    },
+    "rejection": {
+      "first": "The customer declined the quote. Move the lead to Negotiation?",
+      "again": "The customer declined the quote again. Which stage should the lead be in?",
+      "negotiate": "Move to Negotiation",
+      "lost": "Mark as Lost",
+      "keep": "Keep current stage"
+    },
+    "feedback": {
+      "save": "Draft saved.",
+      "send": "The link is active and ready to share.",
+      "revise": "Draft reopened for editing.",
+      "negotiate": "Decision saved.",
+      "lost": "Decision saved.",
+      "keep": "Stage kept."
+    },
+    "public": {
+      "unavailable": "Quote unavailable",
+      "unavailableHint": "Ask the sender to share the current link with you.",
+      "response": "Respond to the quote",
+      "prompt": "Respond to the quote here.",
+      "accept": "Accept",
+      "reject": "Decline",
+      "signature": "Your full name as signature",
+      "confirmAccept": "Sign and accept",
+      "confirmReject": "Confirm decline",
+      "rejectPrompt": "Do you want to decline this quote?",
+      "changed": "The quote has changed. Reload the page to see its status.",
+      "accepted": "You accepted this quote.",
+      "rejected": "You declined this quote.",
+      "expired": "This quote has expired."
+    },
+    "errors": {
+      "unavailable": "Quotes are temporarily unavailable. Try again later.",
+      "load": "We couldn’t load the details. Try again.",
+      "create": "We couldn’t create the quote. Try again.",
+      "failed": "We couldn’t save your change. Try again.",
+      "not_found": "We couldn’t find the quote.",
+      "conflict": "The quote has changed since you opened it. Reload it to continue.",
+      "locked": "This action is no longer available for the quote.",
+      "invalid": "Check the fields and amounts before continuing.",
+      "lead_cap": "You’ve reached your open lead limit. Close or discard another lead before reopening this one.",
+      "missingBusiness": "Add your business name in Settings before sharing.",
+      "missingItems": "Add at least one line item before sharing.",
+      "date": "Choose a valid-until date of today or later.",
+      "discount": "The discount cannot exceed the subtotal.",
+      "invalid_logo": "Choose a PNG, JPG, or WebP up to 2 MB."
+    }
   }
 }

@@ -11,6 +11,7 @@ import { useLeads } from "@/hooks/useLeads";
 import { useMessages } from "@/hooks/useMessages";
 import ScoreNote from "@/components/ScoreNote";
 import StreakCard from "@/components/today/StreakCard";
+import { QuoteAcceptanceNotices } from "@/components/quotes/QuoteAcceptanceNotices";
 import { PipelineOverview } from "@/components/crm/PipelineOverview";
 import { CallSession } from "@/components/crm/CallSession";
 import { LeadDrawer } from "@/components/crm/LeadDrawer";
@@ -119,6 +120,8 @@ function Today() {
             </button>
           )}
         </header>
+
+        <QuoteAcceptanceNotices />
 
         {welcome && (
           <section className="huntly-grain relative mb-6 overflow-hidden rounded-[28px] bg-field p-6 text-field-ink shadow-soft sm:p-8">

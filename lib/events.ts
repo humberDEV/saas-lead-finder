@@ -48,7 +48,12 @@ export type ProductEvent =
   | "trial_reminder_email_sent"
   | "deal_won"
   | "morning_email_sent"
-  | "weekly_email_sent";
+  | "weekly_email_sent"
+  | "quote_created"
+  | "quote_sent"
+  | "quote_viewed"
+  | "quote_accepted"
+  | "quote_rejected";
 
 /** Events the browser may send through POST /api/events. */
 export const CLIENT_EVENTS: ProductEvent[] = [

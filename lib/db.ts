@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { PLAN_LIMITS } from "./plans";
+import { DEFAULT_BUSINESS, effectiveStatus, type BusinessProfile, type Quote, type QuoteContent } from "./quotes/model";
 
 /** Escapa comodines de ILIKE para que el texto del usuario se compare literal. */
 function escapeLike(value: string) {
@@ -107,7 +108,117 @@ function toTemplate(row: any) {
 /** Lead statuses that count as open work (against the Go cap). */
 export const OPEN_LEAD_STATUSES = ["PENDIENTE", "CONTACTADO", "EN_CONTACTO", "INTERESADO", "PROPUESTA", "NEGOCIACION"];
 
+function toBusinessProfile(row: Record<string, any>): BusinessProfile {
+  return {
+    businessName: row.business_name, taxId: row.tax_id, email: row.email, phone: row.phone,
+    address: row.address, logoUrl: row.logo_url, brandColor: row.brand_color, defaultTerms: row.default_terms,
+    defaultValidityDays: row.default_validity_days, currency: row.currency, taxRate: Number(row.tax_rate),
+  };
+}
+
+function toQuote(row: Record<string, any>): Quote {
+  const validUntil = (row.valid_until as string).slice(0, 10);
+  return {
+    id: row.id, leadId: row.lead_id, number: row.number, publicToken: row.public_token, title: row.title,
+    status: effectiveStatus({ status: row.status, validUntil, validTimezone: row.valid_timezone }),
+    items: row.items, discount: Number(row.discount), taxRate: Number(row.tax_rate), currency: row.currency,
+    notes: row.notes, terms: row.terms, validUntil, validTimezone: row.valid_timezone,
+    customer: row.customer, business: row.business, revision: row.revision, rejectionCount: row.rejection_count,
+    rejectionResolvedAt: row.rejection_resolved_at,
+    sentAt: row.sent_at, viewedAt: row.viewed_at, acceptedAt: row.accepted_at, acceptedName: row.accepted_name,
+    createdAt: row.created_at, updatedAt: row.updated_at,
+  };
+}
+
+export function isQuoteSchemaMissing(error: unknown) {
+  return ["42P01", "42703", "42883", "PGRST202", "PGRST205"].includes((error as { code?: string } | null)?.code ?? "");
+}
+
 export const db = {
+  businessProfile: {
+    async get(userId: string) {
+      const { data, error } = await supabase.from("business_profiles").select("*").eq("user_id", userId).maybeSingle();
+      if (error) throw error;
+      return data ? toBusinessProfile(data) : null;
+    },
+    async save(userId: string, profile: BusinessProfile, logo: File | null) {
+      const previous = await this.get(userId);
+      let logoUrl = profile.logoUrl ? previous?.logoUrl ?? "" : "";
+      let newPath: string | undefined;
+      const bucket = supabase.storage.from("logos");
+      if (logo) {
+        const extension = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[logo.type];
+        newPath = `${userId}/${crypto.randomUUID()}.${extension}`;
+        const uploaded = await bucket.upload(newPath, await logo.arrayBuffer(), { contentType: logo.type });
+        if (uploaded.error) throw uploaded.error;
+        logoUrl = bucket.getPublicUrl(newPath).data.publicUrl;
+      }
+      const { data, error } = await supabase.from("business_profiles").upsert({
+        user_id: userId, business_name: profile.businessName, tax_id: profile.taxId, email: profile.email,
+        phone: profile.phone, address: profile.address, logo_url: logoUrl, brand_color: profile.brandColor,
+        default_terms: profile.defaultTerms, default_validity_days: profile.defaultValidityDays,
+        currency: profile.currency, tax_rate: profile.taxRate, updated_at: new Date().toISOString(),
+      }).select().single();
+      if (error) {
+        if (newPath) await bucket.remove([newPath]);
+        throw error;
+      }
+      // Sent documents retain the original logo URL and therefore the original file.
+      return toBusinessProfile(data);
+    },
+  },
+  quote: {
+    async list(userId: string) {
+      const { data, error } = await supabase.from("quotes").select("*").eq("user_id", userId).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data.map(toQuote);
+    },
+    async get(userId: string, id: string) {
+      const { data, error } = await supabase.from("quotes").select("*").eq("user_id", userId).eq("id", id).maybeSingle();
+      if (error) throw error;
+      return data ? toQuote(data) : null;
+    },
+    async create(userId: string, leadId: string, content: QuoteContent, business: BusinessProfile | null, validTimezone: string) {
+      const { data, error } = await supabase.from("quotes").insert({
+        user_id: userId, lead_id: leadId, title: content.title, items: content.items, discount: content.discount,
+        tax_rate: content.taxRate, currency: content.currency, valid_until: content.validUntil, valid_timezone: validTimezone,
+        notes: content.notes, terms: content.terms, customer: content.customer, business: business ?? DEFAULT_BUSINESS,
+      }).select().single();
+      if (error) throw error;
+      return toQuote(data);
+    },
+    async ownerAction(userId: string, id: string, revision: number, action: string, activeLeadLimit: number, patch?: QuoteContent & { business: BusinessProfile }) {
+      const { data, error } = await supabase.rpc("quote_owner_action", {
+        p_user: userId, p_id: id, p_revision: revision, p_action: action, p_patch: { ...patch, activeLeadLimit },
+      }).single<Record<string, unknown>>();
+      if (error) throw error;
+      return toQuote(data);
+    },
+    async publicGet(token: string) {
+      const { data, error } = await supabase.from("quotes").select("*").eq("public_token", token).neq("status", "draft").maybeSingle();
+      if (error) throw error;
+      return data ? toQuote(data) : null;
+    },
+    async publicAction(token: string, action: "view" | "accept" | "reject", name?: string) {
+      const { data, error } = await supabase.rpc("quote_public_action", { p_token: token, p_action: action, p_name: name ?? null });
+      if (error) throw error;
+      return { quote: toQuote(data.quote), userId: data.quote.user_id as string, changed: Boolean(data.changed), firstView: Boolean(data.first_view) };
+    },
+    async pendingAcceptances(userId: string, surface: "today" | "clients") {
+      const field = surface === "clients" ? "celebrated_at" : "notified_at";
+      const { data, error } = await supabase.from("quotes").select("id,customer").eq("user_id", userId).eq("status", "accepted")
+        .is(field, null).order("accepted_at", { ascending: false }).limit(30);
+      if (error) throw error;
+      return data.map((row) => ({ id: row.id as string, name: row.customer.name as string }));
+    },
+    async acknowledge(userId: string, ids: string[], surface: "today" | "clients") {
+      const field = surface === "clients" ? "celebrated_at" : "notified_at";
+      const { data, error } = await supabase.from("quotes").update({ [field]: new Date().toISOString() })
+        .eq("user_id", userId).eq("status", "accepted").is(field, null).in("id", ids).select("id");
+      if (error) throw error;
+      return data.length;
+    },
+  },
   user: {
     async findUnique({ where }: { where: { clerkId?: string; id?: string } }) {
       const column = where.clerkId ? "clerk_id" : "id";

@@ -12,6 +12,8 @@ import { CalendarClock, Columns3, List, Lock, Trophy } from "lucide-react";
 import { useSidebar } from "@/app/[locale]/(app)/SidebarContext";
 import { useLeads } from "@/hooks/useLeads";
 import ScoreNote from "@/components/ScoreNote";
+import { CreateQuoteButton } from "@/components/quotes/CreateQuoteButton";
+import { QuoteAcceptanceNotices } from "@/components/quotes/QuoteAcceptanceNotices";
 import { LeadDrawer } from "./LeadDrawer";
 import { TemplatesDialog } from "./TemplatesDialog";
 import { UpgradePrompt, type UpgradeTrigger } from "./UpgradePrompt";
@@ -50,7 +52,7 @@ function Card({ lead, proCrm, currency, locale, onOpen, dragging = false }: {
       type="button"
       onClick={onOpen}
       className={`block w-full rounded-[20px] bg-surface-raised p-4 text-left transition-[transform,box-shadow,background-color] duration-150 ${
-        dragging ? "rotate-[2deg] scale-[1.03] shadow-float-lg" : "shadow-soft hover:-translate-y-0.5 hover:shadow-soft-lg"
+        dragging ? "rotate-[2deg] scale-[1.03] shadow-float-lg" : "!rounded-b-none hover:bg-line"
       }`}
     >
       <span className="flex items-start justify-between gap-2">
@@ -74,8 +76,9 @@ function Card({ lead, proCrm, currency, locale, onOpen, dragging = false }: {
 function DraggableCard(props: { lead: Lead; proCrm: boolean; currency: string; locale: string; onOpen: () => void }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: props.lead.id });
   return (
-    <div ref={setNodeRef} {...listeners} {...attributes} className={`touch-manipulation outline-none ${isDragging ? "opacity-30" : ""}`}>
-      <Card {...props} />
+    <div ref={setNodeRef} className={`touch-manipulation rounded-[20px] bg-surface-raised ${isDragging ? "opacity-30" : ""}`}>
+      <div {...listeners} {...attributes} className="outline-none"><Card {...props} /></div>
+      <CreateQuoteButton leadId={props.lead.id} compact />
     </div>
   );
 }
@@ -232,6 +235,8 @@ export default function ClientsView() {
             ))}
           </div>
         </header>
+
+        <QuoteAcceptanceNotices celebrate={celebrate} />
 
         {/* Money at stake */}
         <dl className="mb-7 grid gap-3 sm:grid-cols-3">

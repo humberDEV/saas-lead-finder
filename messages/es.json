@@ -1406,7 +1406,8 @@
           "Cartera con tablero y notas",
           "Cartera de hasta 50 negocios abiertos",
           "Modo llamada",
-          "Historial de búsquedas"
+          "Historial de búsquedas",
+          "Presupuestos con tu marca y aceptación por enlace"
         ]
       },
       "pro": {
@@ -1418,14 +1419,16 @@
           "Historial de cada lead",
           "Valor por oportunidad y total del pipeline",
           "Plantillas de mensaje",
-          "Exportar a CSV"
+          "Exportar a CSV",
+          "Presupuestos con tu marca y aceptación por enlace"
         ]
       },
       "agency": {
         "desc": "Más volumen para quien prospecta a diario.",
         "features": [
           "250 búsquedas al mes",
-          "Todo lo de Pro"
+          "Todo lo de Pro",
+          "Presupuestos con tu marca y aceptación por enlace"
         ]
       }
     }
@@ -1502,6 +1505,7 @@
     "seePlans": "Ver planes"
   },
   "appNav": {
+    "quotes": "Presupuestos",
     "label": "Navegación",
     "today": "Hoy",
     "search": "Buscar",
@@ -1718,5 +1722,162 @@
     },
     "countryNote": "Huntly adapta cada mensaje al país del negocio (vosotros en España, ustedes en Latinoamérica), a su sector, su ciudad y sus reseñas.",
     "saved": "Guardado"
+  },
+  "quotes": {
+    "title": "Presupuestos",
+    "create": "Crear presupuesto",
+    "creating": "Creando presupuesto…",
+    "retry": "Reintentar",
+    "reload": "Recargar presupuesto",
+    "loading": "Cargando…",
+    "cancel": "Cancelar",
+    "save": "Guardar borrador",
+    "saving": "Guardando…",
+    "prepare": "Preparar envío",
+    "preparing": "Preparando enlace…",
+    "prepareHint": "Al preparar el envío se activa el enlace y el lead pasa a Propuesta.",
+    "configureBusiness": "Configura tu negocio",
+    "configureHint": "para añadir tus datos al presupuesto.",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado.",
+    "copyManually": "Selecciona y copia el enlace.",
+    "link": "Enlace para el cliente",
+    "openPublic": "Abrir enlace del cliente",
+    "print": "Descargar PDF",
+    "revise": "Revisar y volver a enviar",
+    "reviseHint": "El enlace actual dejará de funcionar. Podrás compartir un enlace nuevo cuando prepares el envío.",
+    "view": "Vista del presupuesto",
+    "preview": "Vista previa",
+    "edit": "Editar",
+    "items": "Conceptos",
+    "item": "Concepto {position}",
+    "addItem": "Añadir concepto",
+    "remove": "Eliminar concepto {position}",
+    "moveUp": "Subir concepto {position}",
+    "moveDown": "Bajar concepto {position}",
+    "moved": "Concepto movido a la posición {position}.",
+    "description": "Descripción",
+    "quantity": "Cantidad",
+    "unitPrice": "Precio unitario",
+    "discount": "Descuento",
+    "subtotal": "Subtotal",
+    "tax": "Impuestos",
+    "taxRate": "Impuesto (%)",
+    "currency": "Moneda",
+    "total": "Total",
+    "validUntil": "Válido hasta",
+    "notes": "Notas para el cliente",
+    "terms": "Condiciones",
+    "billing": "Importes y validez",
+    "notices": "Presupuestos aceptados",
+    "dismissNotice": "Ocultar aviso de {name}",
+    "acceptedNotice": "¡{name} ha aceptado tu presupuesto!",
+    "viewQuote": "Ver presupuesto",
+    "business": {
+      "title": "Tu negocio en los presupuestos",
+      "subtitle": "Estos datos aparecen en los presupuestos que compartes con tus clientes.",
+      "businessName": "Nombre de tu negocio",
+      "taxId": "Identificación fiscal (NIF, RFC, NIT…)",
+      "email": "Correo de tu negocio",
+      "phone": "Teléfono de tu negocio",
+      "logo": "Logotipo",
+      "logoHint": "PNG, JPG o WebP. Hasta 2 MB.",
+      "removeLogo": "Quitar logotipo",
+      "brandColor": "Color de marca",
+      "validity": "Validez habitual en días",
+      "defaultTerms": "Condiciones habituales",
+      "save": "Guardar datos del negocio",
+      "saved": "Datos guardados."
+    },
+    "list": {
+      "subtitle": "Consulta tus borradores y las respuestas de cada cliente.",
+      "brand": "Datos de tu negocio",
+      "filter": "Filtrar presupuestos",
+      "filters": {
+        "all": "Todos",
+        "draft": "Borradores",
+        "sent": "Enviados",
+        "accepted": "Aceptados"
+      },
+      "emptyFilter": "No hay presupuestos en este filtro.",
+      "empty": "Crea tu primer presupuesto",
+      "emptyHelp": "Abre un lead guardado o una tarjeta de Clientes y pulsa Crear presupuesto.",
+      "leads": "Ir a Guardados"
+    },
+    "status": {
+      "draft": "Borrador",
+      "sent": "Enviado",
+      "viewed": "Visto",
+      "accepted": "Aceptado",
+      "rejected": "Rechazado",
+      "expired": "Vencido"
+    },
+    "document": {
+      "number": "Presupuesto {number}",
+      "title": "Título del presupuesto",
+      "for": "Preparado para",
+      "signed": "Aceptado por {name} el {date}."
+    },
+    "customer": {
+      "title": "Datos del cliente",
+      "name": "Nombre del cliente",
+      "taxId": "Identificación fiscal",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "address": "Dirección"
+    },
+    "templates": {
+      "design": "Diseño web",
+      "hosting": "Dominio y hosting",
+      "maintenance": "Mantenimiento mensual",
+      "seo": "SEO local"
+    },
+    "rejection": {
+      "first": "El cliente ha rechazado el presupuesto. ¿Quieres mover el lead a Negociación?",
+      "again": "El cliente ha vuelto a rechazar el presupuesto. ¿En qué etapa quieres dejar el lead?",
+      "negotiate": "Mover a Negociación",
+      "lost": "Marcar como Perdido",
+      "keep": "Mantener etapa"
+    },
+    "feedback": {
+      "save": "Borrador guardado.",
+      "send": "El enlace ya está activo y listo para compartir.",
+      "revise": "Borrador abierto para revisión.",
+      "negotiate": "Decisión guardada.",
+      "lost": "Decisión guardada.",
+      "keep": "Etapa conservada."
+    },
+    "public": {
+      "unavailable": "Presupuesto no disponible",
+      "unavailableHint": "Pide a quien te lo envió que te comparta el enlace actual.",
+      "response": "Responder al presupuesto",
+      "prompt": "Responde al presupuesto desde aquí.",
+      "accept": "Aceptar",
+      "reject": "Rechazar",
+      "signature": "Tu nombre completo para firmar",
+      "confirmAccept": "Firmar y aceptar",
+      "confirmReject": "Confirmar rechazo",
+      "rejectPrompt": "¿Quieres rechazar este presupuesto?",
+      "changed": "El presupuesto ha cambiado. Recarga la página para ver su estado.",
+      "accepted": "Has aceptado el presupuesto.",
+      "rejected": "Has rechazado el presupuesto.",
+      "expired": "Este presupuesto ha vencido."
+    },
+    "errors": {
+      "unavailable": "Presupuestos aún no está disponible. Vuelve a intentarlo más tarde.",
+      "load": "No se han podido cargar los datos. Vuelve a intentarlo.",
+      "create": "No se ha podido crear el presupuesto. Vuelve a intentarlo.",
+      "failed": "No se ha podido guardar el cambio. Vuelve a intentarlo.",
+      "not_found": "No se ha encontrado el presupuesto.",
+      "conflict": "El presupuesto ha cambiado desde que lo abriste. Recárgalo para continuar.",
+      "locked": "Esta acción ya no está disponible para el presupuesto.",
+      "invalid": "Revisa los campos y los importes antes de continuar.",
+      "lead_cap": "Has llegado al límite de leads abiertos. Cierra o descarta otro lead antes de reabrir este.",
+      "missingBusiness": "Añade el nombre de tu negocio en Ajustes antes de enviar.",
+      "missingItems": "Añade al menos un concepto antes de enviar.",
+      "date": "Elige una fecha de validez de hoy en adelante.",
+      "discount": "El descuento no puede superar el subtotal.",
+      "invalid_logo": "Elige un PNG, JPG o WebP de hasta 2 MB."
+    }
   }
 }

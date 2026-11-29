@@ -1,0 +1,51 @@
+.paper {
+  --quote-paper: rgb(255 255 255);
+  --quote-ink: rgb(22 19 33);
+  --quote-muted: rgb(88 83 104);
+  --quote-line: rgb(228 225 236);
+  --quote-brand: rgb(var(--c-accent));
+  container-type: inline-size;
+  background: var(--quote-paper);
+  color: var(--quote-ink);
+  color-scheme: light;
+  overflow-wrap: anywhere;
+}
+.paper a { color: var(--quote-ink); }
+.rule { border-top: 4px solid var(--quote-brand); }
+.muted { color: var(--quote-muted); }
+.line { border-color: var(--quote-line); }
+.itemHead { border-color: var(--quote-line); }
+.amount { font-variant-numeric: tabular-nums; }
+
+@container (width < 28rem) {
+  .itemHead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .itemRow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.25rem 0.5rem;
+    padding-block: 0.75rem;
+  }
+  .itemRow > * { padding: 0; }
+  .itemRow > :first-child { grid-column: 1 / -1; }
+  .itemRow > :last-child { text-align: end; }
+  .itemRow > :not(:first-child, :last-child) { text-align: start; }
+  .cellLabel { display: block; }
+}
+
+@media print {
+  @page { margin: 15mm; }
+  .publicShell [data-no-print] { display: none !important; }
+  .publicShell { display: block; padding: 0 !important; margin: 0 !important; max-width: none !important; min-height: 0 !important; background: white !important; }
+  .paper { container-type: normal; padding: 0 !important; border-radius: 0 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .itemHead { position: static; inline-size: auto; block-size: auto; clip-path: none; overflow: visible; display: table-header-group; }
+  .itemRow { display: table-row; break-inside: avoid; }
+  .cellLabel { display: none !important; }
+  .keep { break-inside: avoid; }
+}
