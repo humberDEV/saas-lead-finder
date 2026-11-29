@@ -70,7 +70,9 @@ export default function PlanCards({
                 }`}
               >
                 {isFeatured && (
-                  <PopularStamp label={t("popular")} size={92} className="absolute -right-3 -top-7 z-10 rotate-6 transition-transform duration-200 group-hover/card:rotate-0 sm:-right-5" />
+                  <div className="absolute -right-3 -top-9 z-10 rotate-12 transition-transform duration-200 ease-out group-hover/card:-rotate-6 group-hover/card:scale-105 sm:-right-6">
+                    <PopularStamp label={t("popular")} size={104} />
+                  </div>
                 )}
                 <div className="relative flex items-baseline justify-between gap-3 pr-16">
                   <h3 className="text-[21px] font-medium">{plan.displayName}</h3>

@@ -1156,7 +1156,7 @@
     },
     "upgrade": {
       "dismiss": "Ahora no",
-      "cta": "Pasar a Pro · {price} $/mes",
+      "cta": "Pasar a Pro · ${price}/mes",
       "fineprint": "Pagas la diferencia prorrateada. Cancela cuando quieras.",
       "lead_cap": {
         "title": "Tienes 50 leads abiertos, el máximo de Go",
@@ -1403,7 +1403,7 @@
     "save": "Ahorra 25 %",
     "perMonth": "/mes",
     "billedMonthly": "Facturado cada mes",
-    "billedAnnually": "{total} $ al año · ahorras {saving} $",
+    "billedAnnually": "${total} al año · ahorras ${saving}",
     "trialLine": "{days} días gratis. Hoy no pagas nada.",
     "popular": "El más elegido",
     "current": "Tu plan",
@@ -1416,6 +1416,6 @@
     "viewAll": "Ver todos los planes",
     "choosePlan": "Elegir plan",
     "continueWith": "Continuar con {plan}",
-    "todayPay": "Hoy: 0 $. El día {day} se cobran {amount} $ salvo que canceles."
+    "todayPay": "Hoy: $0. El día {day} se cobran ${amount} salvo que canceles."
   }
 }
