@@ -64,7 +64,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const refreshCredits = useCallback(() => setCreditsTick((v) => v + 1), []);
 
   useEffect(() => {
-    fetch("/api/credits")
+    fetch("/api/credits", { headers: { "x-timezone": Intl.DateTimeFormat().resolvedOptions().timeZone } })
       .then((r) => r.json())
       .then((d) => {
         setCredits(d.remaining ?? null);

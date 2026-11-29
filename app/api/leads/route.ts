@@ -5,6 +5,7 @@ import { getOrCreateUser } from "@/lib/tokens";
 import { limitsForUser } from "@/lib/plans";
 import { trackEvent } from "@/lib/events";
 import { isSupportedCurrency } from "@/lib/currency";
+import { recordActivity } from "@/lib/streak";
 
 const VALID_STATUSES = ["PENDIENTE", "CONTACTADO", "EN_CONTACTO", "INTERESADO", "CERRADO", "DESCARTADO"];
 const MAX_DEAL_VALUE = 100_000_000;
@@ -169,6 +170,9 @@ export async function PATCH(req: Request) {
     if (Object.keys(patch).length === 0) return NextResponse.json(current);
 
     const lead = await db.savedLead.update({ where: { id: leadId, userId: user.id }, data: patch });
+
+    // Moving a lead forward is work: it counts for the streak.
+    if (patch.status && patch.status !== "DESCARTADO") await recordActivity(user.id, user.timezone);
 
     if (limits.proCrm && patch.status) {
       await db.leadActivity

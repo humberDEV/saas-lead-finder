@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getOrCreateUser } from "@/lib/tokens";
 import { limitsForUser } from "@/lib/plans";
 import { trackEvent } from "@/lib/events";
+import { recordActivity } from "@/lib/streak";
 
 const ACTIVITY_TYPES = ["call", "whatsapp", "email", "meeting", "note"] as const;
 
@@ -52,6 +53,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
       .update({ where: { id: lead.id, userId: user.id }, data: { last_activity_at: activity.createdAt } })
       .catch(() => {});
     await trackEvent(user.id, "activity_logged", { type, plan: user.plan });
+    if (type !== "note") await recordActivity(user.id, user.timezone);
     return NextResponse.json(activity);
   } catch {
     return new NextResponse("Internal Error", { status: 500 });

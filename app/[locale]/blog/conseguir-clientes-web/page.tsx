@@ -62,12 +62,12 @@ export default function GuiaConseguirClientesWeb() {
           </Link>
           <div className="flex items-center gap-2">
             <SignedOut>
-              <SignInButton mode="modal">
+              <SignInButton mode="redirect">
                 <button className="flex items-center gap-1.5 text-sm font-semibold px-4 py-1.5 rounded-lg border border-violet-500/30 text-violet-200 hover:bg-violet-500/10 transition-all">
                   Entrar
                 </button>
               </SignInButton>
-              <SignInButton mode="modal">
+              <SignInButton mode="redirect">
                 <button
                   className="flex items-center gap-1.5 text-sm font-bold px-5 py-2 rounded-lg text-white"
                   style={{ background: "linear-gradient(135deg, #7c3aed, #a855f7)" }}
@@ -306,7 +306,7 @@ export default function GuiaConseguirClientesWeb() {
                 3 búsquedas gratis, sin tarjeta. Comprueba cuántos negocios sin web hay en tu ciudad.
               </p>
               <SignedOut>
-                <SignInButton mode="modal">
+                <SignInButton mode="redirect">
                   <button
                     className="inline-flex items-center gap-2.5 px-8 py-4 bg-white text-[#0e0b1e] font-bold text-[15px] rounded-2xl hover:bg-violet-50 transition-all"
                   >

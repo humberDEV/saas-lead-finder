@@ -12,7 +12,7 @@ import { SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { FollowUpPicker } from "./FollowUpPicker";
 import { UpgradePrompt, type UpgradeTrigger } from "./UpgradePrompt";
 import {
-  ACTIVE_STATUSES, fillTemplate, normalizeStatus, STATUS_LABEL_KEYS, trackClient,
+  ACTIVE_STATUSES, fillTemplate, normalizeStatus, STATUS_LABEL_KEYS, touchStreak, trackClient,
   type Activity, type Lead, type MessageTemplate, type Status,
 } from "./crm-constants";
 
@@ -108,7 +108,8 @@ export function CrmLeadDetail({
   }, [confirmDelete]);
 
   const logActivity = async (type: string, body?: string) => {
-    if (!proCrm) return;
+    // Go has no activity log, but every contact still counts for the streak.
+    if (!proCrm) { if (type !== "note") touchStreak(); return; }
     try {
       const response = await fetch(`/api/leads/${lead.id}/activities`, {
         method: "POST",

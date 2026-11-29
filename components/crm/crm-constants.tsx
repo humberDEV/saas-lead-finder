@@ -207,3 +207,10 @@ export function getNextActiveStatus(status: Status): Status | null {
   if (idx < 0 || idx >= ACTIVE_STATUSES.length - 1) return null;
   return ACTIVE_STATUSES[idx + 1];
 }
+
+/** A contact happened (call or WhatsApp opened): counts for today's streak. */
+export function touchStreak() {
+  fetch("/api/streak", { method: "POST", keepalive: true })
+    .then(() => window.dispatchEvent(new Event("huntly:streak")))
+    .catch(() => {});
+}

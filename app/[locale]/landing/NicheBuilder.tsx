@@ -65,7 +65,7 @@ export default function NicheBuilder({ copy }: { copy: Copy }) {
       {group(copy.cityLabel, MapPin, copy.cities, city, setCity, 200)}
       <div className="pt-2">
         <SignedOut>
-          <SignInButton mode="modal" forceRedirectUrl={target}>
+          <SignInButton mode="redirect" forceRedirectUrl={target}>
             <button type="button" className={button}>{inner}</button>
           </SignInButton>
         </SignedOut>

@@ -111,7 +111,7 @@ export default async function HowItWorks() {
           </InView>
           <div className="mt-10">
             <SignedOut>
-              <SignInButton mode="modal" forceRedirectUrl="/search">
+              <SignInButton mode="redirect" forceRedirectUrl="/search">
                 <button type="button" className={cta}>
                   {t("cta")} <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover/cta:translate-x-1" aria-hidden />
                 </button>

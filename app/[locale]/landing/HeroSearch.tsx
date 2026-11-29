@@ -65,7 +65,7 @@ export default function HeroSearch({ labels }: { labels: Labels }) {
         />
       </label>
       <SignedOut>
-        <SignInButton mode="modal" forceRedirectUrl={target}>
+        <SignInButton mode="redirect" forceRedirectUrl={target}>
           <button type="button" className={button}>
             {labels.submit}
             <ArrowRight className={arrow} aria-hidden />

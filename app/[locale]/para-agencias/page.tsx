@@ -78,12 +78,12 @@ export default function ParaAgenciasPage() {
           </Link>
           <div className="flex items-center gap-2">
             <SignedOut>
-              <SignInButton mode="modal">
+              <SignInButton mode="redirect">
                 <button className="flex items-center gap-1.5 text-sm font-semibold px-4 py-1.5 rounded-lg border border-violet-500/30 text-violet-200 hover:bg-violet-500/10 transition-all">
                   Entrar
                 </button>
               </SignInButton>
-              <SignInButton mode="modal">
+              <SignInButton mode="redirect">
                 <button
                   className="flex items-center gap-1.5 text-sm font-bold px-5 py-2 rounded-lg text-white"
                   style={{ background: "#7c3aed" }}
@@ -125,7 +125,7 @@ export default function ParaAgenciasPage() {
               Huntly busca en Google Maps por nicho y ciudad, filtra los negocios sin página web y te entrega leads listos para contactar. Tu equipo cierra. Huntly prospecta.
             </p>
             <SignedOut>
-              <SignInButton mode="modal">
+              <SignInButton mode="redirect">
                 <button
                   className="inline-flex items-center gap-2.5 px-8 py-4 bg-white text-[#0e0b1e] font-bold text-[15px] rounded-2xl hover:bg-violet-50 transition-all"
                 >
@@ -252,7 +252,7 @@ export default function ParaAgenciasPage() {
               ))}
             </ul>
             <SignedOut>
-              <SignInButton mode="modal" forceRedirectUrl="/checkout/pro">
+              <SignInButton mode="redirect" forceRedirectUrl="/checkout/pro">
                 <button
                   className="inline-flex items-center gap-2.5 px-8 py-4 bg-violet-600 hover:bg-violet-500 text-white font-bold text-[15px] rounded-2xl transition-all shadow-[0_0_32px_rgba(139,92,246,0.3)]"
                 >

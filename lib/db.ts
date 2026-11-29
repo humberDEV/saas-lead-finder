@@ -39,6 +39,9 @@ function toUser(row: any) {
     trialEndsAt: (row.trial_ends_at ?? null) as string | null,
     trialUsedAt: (row.trial_used_at ?? null) as string | null,
     billingInterval: (row.billing_interval === "annual" ? "annual" : "monthly") as "monthly" | "annual",
+    timezone: (row.timezone ?? null) as string | null,
+    /** Morning email (Pro, Agency) or Monday summary (Go). Missing column = on. */
+    emailDigest: row.email_digest !== false,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -148,6 +151,12 @@ export const db = {
     },
 
     /** Best-effort: columns exist once docs/sql/2026-11-crm-plans.sql has run. */
+    /** Best-effort profile fields that only exist once the phase-2 SQL has run. */
+    async setPrefs(clerkId: string, data: { timezone?: string; email_digest?: boolean }) {
+      const { error } = await supabase.from("users").update(data).eq("clerk_id", clerkId);
+      if (error) console.error("[db] prefs not updated:", error.message);
+    },
+
     async setBillingInterval(clerkId: string, interval: "monthly" | "annual") {
       const { error } = await supabase.from("users").update({ billing_interval: interval }).eq("clerk_id", clerkId);
       if (error) console.error("[db] billing_interval not updated:", error.message);
