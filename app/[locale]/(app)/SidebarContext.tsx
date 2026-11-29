@@ -22,6 +22,8 @@ interface SidebarContextType {
   /** ISO currency for deal values, from the visitor's country. */
   currency: string;
   trial: TrialState;
+  emailDigest: boolean;
+  setEmailDigest: (on: boolean) => void;
   refreshCredits: () => void;
   historyVersion: number;
   newSearchVersion: number;
@@ -39,6 +41,8 @@ const SidebarContext = createContext<SidebarContextType>({
   limits: null,
   currency: "EUR",
   trial: { endsAt: null, eligible: true },
+  emailDigest: true,
+  setEmailDigest: () => {},
   refreshCredits: () => {},
   historyVersion: 0,
   newSearchVersion: 0,
@@ -59,6 +63,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const [limits, setLimits] = useState<PlanLimitsState | null>(null);
   const [currency, setCurrency] = useState("EUR");
   const [trial, setTrial] = useState<TrialState>({ endsAt: null, eligible: true });
+  const [emailDigest, setEmailDigest] = useState(true);
   const [creditsTick, setCreditsTick] = useState(0);
 
   const refreshCredits = useCallback(() => setCreditsTick((v) => v + 1), []);
@@ -73,6 +78,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
         if (d.limits) setLimits(d.limits);
         if (typeof d.currency === "string") setCurrency(d.currency);
         if (d.trial) setTrial(d.trial);
+        if (typeof d.emailDigest === "boolean") setEmailDigest(d.emailDigest);
       })
       .catch(() => null);
   }, [creditsTick]);
@@ -86,6 +92,8 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
         limits,
         currency,
         trial,
+        emailDigest,
+        setEmailDigest,
         refreshCredits,
         historyVersion,
         newSearchVersion,

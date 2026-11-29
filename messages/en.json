@@ -955,6 +955,11 @@
     "searchNow": "Search now"
   },
   "settings": {
+    "sectionEmails": "Emails",
+    "digestDaily": "Today's list, every morning",
+    "digestDailySub": "First thing: today's follow-ups, overdue ones and new businesses to call.",
+    "digestWeekly": "Monday summary",
+    "digestWeeklySub": "Every Monday: what you saved and closed last week and who to call.",
     "title": "Settings",
     "subtitle": "Account, subscription and access.",
     "currentPlan": "{plan} plan",
@@ -1203,7 +1208,7 @@
         "title": "See how much money is on the table",
         "body": "Pro adds up the value of every open deal and of what you close each week."
       },
-      "morning_email": {"title": "This list in your inbox every morning", "body": "With Pro you get who to call today, overdue follow-ups and new leads at 8:00, with a button that opens call mode."}
+      "morning_email": {"title": "This list in your inbox every morning", "body": "With Pro you get who to call today, overdue follow-ups and new leads first thing, with a button that opens call mode."}
     },
     "cap": {
       "label": "Open leads",
@@ -1523,7 +1528,7 @@
       "new": "New search"
     },
     "morning": {
-      "pro": "We send you this list every morning at 8:00.",
+      "pro": "We send you this list first thing every morning.",
       "settings": "Change in Settings"
     },
     "streak": {

@@ -39,6 +39,18 @@ WHERE stripe_subscription_id IS NOT NULL;
 -- Los planes anuales se cobran una vez al año; la app recarga sus búsquedas cada 30 días.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS billing_interval text NOT NULL DEFAULT 'monthly';
 
+-- ── 1d. Hoy: zona horaria, email de la mañana y racha ─────────
+ALTER TABLE users ADD COLUMN IF NOT EXISTS timezone text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_digest boolean NOT NULL DEFAULT true;
+
+-- Un registro por usuario y día local con al menos un contacto (llamada, WhatsApp, cambio de etapa).
+CREATE TABLE IF NOT EXISTS daily_activity (
+  user_id  uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day      date NOT NULL,
+  actions  integer NOT NULL DEFAULT 1,
+  PRIMARY KEY (user_id, day)
+);
+
 -- ── 2. CRM: seguimiento y valor por oportunidad ───────────────
 ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS next_follow_up_at timestamptz;
 ALTER TABLE saved_leads ADD COLUMN IF NOT EXISTS deal_value numeric(14,2);
@@ -100,6 +112,7 @@ ALTER TABLE lead_activities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE message_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE product_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE places_cache ENABLE ROW LEVEL SECURITY;
+ALTER TABLE daily_activity ENABLE ROW LEVEL SECURITY;
 
 DO $$
 BEGIN
@@ -108,6 +121,9 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'message_templates' AND policyname = 'block_direct_access_message_templates') THEN
     CREATE POLICY "block_direct_access_message_templates" ON message_templates FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'daily_activity' AND policyname = 'block_direct_access_daily_activity') THEN
+    CREATE POLICY "block_direct_access_daily_activity" ON daily_activity FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'places_cache' AND policyname = 'block_direct_access_places_cache') THEN
     CREATE POLICY "block_direct_access_places_cache" ON places_cache FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);

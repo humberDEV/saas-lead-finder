@@ -54,6 +54,7 @@ WHERE u.plan = 'free'
 DELETE FROM search_history WHERE user_id IN (SELECT id FROM cleanup_ids);
 DELETE FROM referrals WHERE referrer_user_id IN (SELECT id FROM cleanup_ids) OR referred_user_id IN (SELECT id FROM cleanup_ids);
 DELETE FROM product_events WHERE user_id IN (SELECT id FROM cleanup_ids);
+-- daily_activity, lead_activities y message_templates se borran solos (ON DELETE CASCADE).
 -- Quien fue invitado por un usuario borrado conserva su cuenta, sin el enlace al invitador.
 UPDATE users SET referred_by = NULL WHERE referred_by IN (SELECT id FROM cleanup_ids);
 DELETE FROM users WHERE id IN (SELECT id FROM cleanup_ids);

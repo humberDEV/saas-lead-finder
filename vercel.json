@@ -1,8 +1,12 @@
 {
   "crons": [
     {
-      "path": "/api/cron/reactivation",
-      "schedule": "0 10 * * *"
+      "path": "/api/cron/morning?band=eu",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/morning?band=am",
+      "schedule": "0 13 * * *"
     }
   ]
 }

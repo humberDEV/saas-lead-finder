@@ -19,7 +19,14 @@ export default function SettingsPage() {
   const t = useTranslations("settings");
   const { user } = useUser();
   const { signOut } = useClerk();
-  const { plan, credits, bonusTokens } = useSidebar();
+  const { plan, credits, bonusTokens, limits, emailDigest, setEmailDigest } = useSidebar();
+  const toggleDigest = () => {
+    const next = !emailDigest;
+    setEmailDigest(next);
+    fetch("/api/me/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ emailDigest: next }) })
+      .then((r) => { if (!r.ok) setEmailDigest(!next); })
+      .catch(() => setEmailDigest(!next));
+  };
   const [loadingPortal, setLoadingPortal] = useState(false);
   const [portalError, setPortalError] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -82,6 +89,25 @@ export default function SettingsPage() {
               <CreditCard className="h-4 w-4 text-zinc-500" /><span className="flex-1">{loadingPortal ? t("managePlanLoading") : t("billingLabel")}</span><ArrowUpRight className="h-4 w-4 text-zinc-600" />
             </button>}
             {portalError && <p role="alert" className="border-t border-neutral-800 px-5 py-3 text-xs text-red-300">{t("portalError")}</p>}
+          </Section>
+
+          <Section title={t("sectionEmails")}>
+            <div className="flex items-start gap-4 px-5 py-5">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-zinc-100">{limits?.proCrm ? t("digestDaily") : t("digestWeekly")}</p>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-500">{limits?.proCrm ? t("digestDailySub") : t("digestWeeklySub")}</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={emailDigest}
+                aria-label={limits?.proCrm ? t("digestDaily") : t("digestWeekly")}
+                onClick={toggleDigest}
+                className={`relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 ${emailDigest ? "bg-accent" : "bg-line"}`}
+              >
+                <span className={`inline-block h-5 w-5 rounded-full bg-white shadow-soft transition-transform duration-200 ${emailDigest ? "translate-x-6" : "translate-x-1"}`} />
+              </button>
+            </div>
           </Section>
 
           <Section title={t("sectionReferral")}><ReferralCard /></Section>

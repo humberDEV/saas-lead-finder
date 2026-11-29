@@ -953,6 +953,11 @@
     "searchNow": "Buscar ahora"
   },
   "settings": {
+    "sectionEmails": "Emails",
+    "digestDaily": "Tu lista de hoy, cada mañana",
+    "digestDailySub": "A primera hora: seguimientos del día, vencidos y negocios nuevos por llamar.",
+    "digestWeekly": "Resumen de los lunes",
+    "digestWeeklySub": "Cada lunes: lo que guardaste y cerraste la semana pasada y a quién llamar.",
     "title": "Configuración",
     "subtitle": "Cuenta, suscripción y acceso.",
     "currentPlan": "Plan {plan}",
@@ -1201,7 +1206,7 @@
         "title": "Ve cuánto dinero tienes en juego",
         "body": "Pro suma el valor de cada oportunidad abierta y de lo que cierras cada semana."
       },
-      "morning_email": {"title": "Esta lista, en tu email cada mañana", "body": "Con Pro te llega a las 8:00 a quién llamar hoy, los seguimientos vencidos y los nuevos, con un botón que abre el modo llamada."}
+      "morning_email": {"title": "Esta lista, en tu email cada mañana", "body": "Con Pro te llega a primera hora a quién llamar hoy, los seguimientos vencidos y los nuevos, con un botón que abre el modo llamada."}
     },
     "cap": {
       "label": "Leads abiertos",
@@ -1521,7 +1526,7 @@
       "new": "Nueva búsqueda"
     },
     "morning": {
-      "pro": "Te mandamos esta lista cada mañana a las 8:00.",
+      "pro": "Te mandamos esta lista cada mañana a primera hora.",
       "settings": "Cambiar en Ajustes"
     },
     "streak": {
