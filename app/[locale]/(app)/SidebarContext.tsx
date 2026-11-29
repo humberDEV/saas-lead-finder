@@ -2,19 +2,10 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-export type DemoQuotaState = {
-  limit: number;
-  used: number;
-  remaining: number | null;
-  periodStart: string;
-  periodEnd: string;
-  canCreate: boolean;
-};
 
 export type PlanLimitsState = {
   plan: string;
   searches: number;
-  demos: number;
   activeLeads: number;
   proCrm: boolean;
   legacy: boolean;
@@ -27,12 +18,10 @@ interface SidebarContextType {
   credits: number | null;
   bonusTokens: number;
   plan: string;
-  demoQuota: DemoQuotaState | null;
   limits: PlanLimitsState | null;
   /** ISO currency for deal values, from the visitor's country. */
   currency: string;
   trial: TrialState;
-  refreshDemoQuota: () => void;
   refreshCredits: () => void;
   historyVersion: number;
   newSearchVersion: number;
@@ -47,11 +36,9 @@ const SidebarContext = createContext<SidebarContextType>({
   credits: null,
   bonusTokens: 0,
   plan: "free",
-  demoQuota: null,
   limits: null,
   currency: "EUR",
   trial: { endsAt: null, eligible: true },
-  refreshDemoQuota: () => {},
   refreshCredits: () => {},
   historyVersion: 0,
   newSearchVersion: 0,
@@ -69,14 +56,11 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const [historyVersion, setHistoryVersion] = useState(0);
   const [newSearchVersion, setNewSearchVersion] = useState(0);
   const [pendingHistoryId, setPendingHistoryId] = useState<string | null>(null);
-  const [demoQuota, setDemoQuota] = useState<DemoQuotaState | null>(null);
   const [limits, setLimits] = useState<PlanLimitsState | null>(null);
   const [currency, setCurrency] = useState("EUR");
   const [trial, setTrial] = useState<TrialState>({ endsAt: null, eligible: true });
-  const [quotaTick, setQuotaTick] = useState(0);
   const [creditsTick, setCreditsTick] = useState(0);
 
-  const refreshDemoQuota = useCallback(() => setQuotaTick((v) => v + 1), []);
   const refreshCredits = useCallback(() => setCreditsTick((v) => v + 1), []);
 
   useEffect(() => {
@@ -86,13 +70,12 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
         setCredits(d.remaining ?? null);
         setBonusTokens(d.bonusTokens ?? 0);
         setPlan(d.plan ?? "free");
-        if (d.demoQuota) setDemoQuota(d.demoQuota);
         if (d.limits) setLimits(d.limits);
         if (typeof d.currency === "string") setCurrency(d.currency);
         if (d.trial) setTrial(d.trial);
       })
       .catch(() => null);
-  }, [quotaTick, creditsTick]);
+  }, [creditsTick]);
 
   return (
     <SidebarContext.Provider
@@ -100,11 +83,9 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
         credits,
         bonusTokens,
         plan,
-        demoQuota,
         limits,
         currency,
         trial,
-        refreshDemoQuota,
         refreshCredits,
         historyVersion,
         newSearchVersion,

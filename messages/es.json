@@ -673,6 +673,9 @@
       "remaining": "({count} restantes)"
     },
     "results": {
+      "loadMore": "Ver 20 resultados más",
+      "loadingMore": "Cargando más…",
+      "moreError": "No se pudieron cargar más resultados. Inténtalo de nuevo.",
       "businessesFound": "{count} negocios encontrados",
       "opportunitiesFound": "{count} oportunidades de venta",
       "reviewResults": "Revisa los resultados abajo",
@@ -1160,7 +1163,7 @@
       "fineprint": "Pagas la diferencia prorrateada. Cancela cuando quieras.",
       "lead_cap": {
         "title": "Tienes 50 leads abiertos, el máximo de Go",
-        "body": "Cierra o descarta los que ya no vayan a ningún sitio, o pasa a Pro: leads sin límite, recordatorios con fecha y el valor de tu pipeline."
+        "body": "Cierra o descarta los que ya no vayan a ningún sitio, o pasa a Pro: cartera sin tope, recordatorios con fecha y el valor de tu pipeline."
       },
       "lead_cap_near": {
         "title": "Te quedan pocos huecos en tu cartera",
@@ -1366,7 +1369,7 @@
         "features": [
           "50 búsquedas al mes",
           "Cartera con tablero y notas",
-          "Hasta 50 leads abiertos",
+          "Cartera de hasta 50 negocios abiertos",
           "Modo llamada",
           "Historial de búsquedas"
         ]
@@ -1375,7 +1378,7 @@
         "desc": "El CRM para llamar cada día sin perder un seguimiento.",
         "features": [
           "150 búsquedas al mes",
-          "Leads sin límite",
+          "Cartera sin tope de negocios",
           "Recordatorios y lista de hoy",
           "Historial de cada lead",
           "Valor por oportunidad y total del pipeline",
@@ -1387,8 +1390,7 @@
         "desc": "Más volumen para quien prospecta a diario.",
         "features": [
           "250 búsquedas al mes",
-          "Todo lo de Pro",
-          "Pensado para agencias con varios clientes a la vez"
+          "Todo lo de Pro"
         ]
       }
     }
@@ -1414,5 +1416,69 @@
     "choosePlan": "Elegir plan",
     "continueWith": "Continuar con {plan}",
     "todayPay": "Hoy: $0. El día {day} se cobran ${amount} salvo que canceles."
+  },
+  "auth": {
+    "headline": "Tu lista de clientes para hoy, lista antes del café.",
+    "points": [
+      "Encuentra negocios sin web en tu ciudad en segundos",
+      "Llámalos uno detrás de otro, sin hojas de cálculo",
+      "Apunta qué pasó y Huntly te dice cuándo volver"
+    ],
+    "queueTitle": "Hoy toca",
+    "queueCount": "{count} llamadas",
+    "queue": [
+      {
+        "name": "Barbería El Rincón",
+        "when": "Hace 2 días",
+        "overdue": true
+      },
+      {
+        "name": "Clínica Dental Arco",
+        "when": "Hoy"
+      },
+      {
+        "name": "Taller Hermanos Ruiz",
+        "when": "Hoy"
+      },
+      {
+        "name": "Peluquería Toni",
+        "when": "Nuevo"
+      }
+    ],
+    "queueCta": "Empezar a llamar",
+    "trialLine": "{days} días gratis en cualquier plan. Cancela cuando quieras.",
+    "noAccount": "¿No tienes cuenta?",
+    "toSignUp": "Crear cuenta",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "toSignIn": "Entrar"
+  },
+  "start": {
+    "title": "Elige tu plan. Los primeros {days} días son gratis.",
+    "titleNoTrial": "Elige tu plan para entrar",
+    "subtitle": "Busca negocios sin web, llámalos desde tu cartera y lleva cada oportunidad hasta el cierre.",
+    "subtitleSaved": "Tienes {count, plural, one {# negocio guardado} other {# negocios guardados}} esperándote. Elige un plan para seguir donde lo dejaste.",
+    "noTrialNote": "Ya usaste tu prueba gratis. Sin permanencia: cancela cuando quieras.",
+    "signOut": "Salir",
+    "activatingTitle": "Activando tu cuenta…",
+    "activatingBody": "Un segundo, estamos preparando tu espacio.",
+    "activatingSlow": "Está tardando más de lo normal. Si no avanza, recarga la página.",
+    "preparing": "Preparando el pago…",
+    "checkoutError": "No se pudo iniciar el pago. Inténtalo de nuevo.",
+    "seePlans": "Ver planes"
+  },
+  "appNav": {
+    "label": "Navegación",
+    "today": "Hoy",
+    "search": "Buscar",
+    "leads": "Leads",
+    "pipeline": "Pipeline",
+    "settings": "Ajustes",
+    "newSearch": "Nueva búsqueda",
+    "collapse": "Contraer menú",
+    "expand": "Expandir menú",
+    "searchesLeft": "Búsquedas este mes",
+    "bonus": "+{count} extra",
+    "trialLeft": "{count, plural, =0 {La prueba termina hoy} one {Queda # día de prueba} other {Quedan # días de prueba}}",
+    "trial": "prueba"
   }
 }

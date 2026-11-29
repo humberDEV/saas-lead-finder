@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 const VALID_PLANS = ["go", "pro", "agency"];
 
 export default function CheckoutRedirectPage() {
   const params = useParams();
   const plan = params.plan as string;
+  const t = useTranslations("start");
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -36,11 +38,11 @@ export default function CheckoutRedirectPage() {
 
   if (error) {
     return (
-      <div className="h-full flex items-center justify-center bg-[#0A0A0A]">
+      <div className="huntly-portal flex min-h-dvh items-center justify-center px-5">
         <div className="text-center">
-          <p className="text-zinc-400 text-sm mb-3">No se pudo iniciar el pago.</p>
-          <Link href="/pricing" className="text-indigo-400 hover:text-indigo-300 text-sm font-semibold transition-colors">
-            Ver planes →
+          <p className="mb-4 text-[15px] text-ink-muted">{t("checkoutError")}</p>
+          <Link href="/start" className="inline-flex h-11 items-center rounded-full bg-surface-raised px-5 text-sm text-ink transition-colors duration-150 hover:bg-line">
+            {t("seePlans")}
           </Link>
         </div>
       </div>
@@ -48,9 +50,9 @@ export default function CheckoutRedirectPage() {
   }
 
   return (
-    <div className="h-full flex flex-col items-center justify-center gap-3 bg-[#0A0A0A]">
-      <Loader2 className="w-7 h-7 text-indigo-400 animate-spin" />
-      <p className="text-zinc-400 text-sm">Preparando tu checkout…</p>
+    <div className="huntly-portal flex min-h-dvh flex-col items-center justify-center gap-4">
+      <Loader2 className="h-7 w-7 animate-spin text-accent" />
+      <p className="text-[15px] text-ink-muted">{t("preparing")}</p>
     </div>
   );
 }

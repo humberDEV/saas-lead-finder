@@ -6,7 +6,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import ScoreNote from "@/components/ScoreNote";
 import {
-  MapPin, Star, Sparkles, Phone, MessageCircle,
+  MapPin, Star, Phone, MessageCircle,
   Search, Clock, PartyPopper, Map, MapPin as MapPinIcon, X,
   BookmarkPlus, Trash2, ChevronDown,
 } from "lucide-react";
@@ -30,8 +30,6 @@ import type { Place } from "@/types";
 import { useSidebar } from "../SidebarContext";
 import CITIES, { CITIES_EN } from "@/lib/cities";
 import { countLeadOpportunities } from "@/lib/count-opportunities";
-import { demoMapForPlaces } from "@/lib/demo-keys";
-import { useUserDemosByKey } from "@/hooks/useUserDemosByKey";
 
 const MapPickerModal = lazy(() => import("@/components/MapPickerModal"));
 
@@ -213,8 +211,7 @@ export default function Dashboard() {
   const tSearch = useTranslations("dashboard.search");
   const tUpgrade = useTranslations("dashboard.upgrade");
   const tHistory = useTranslations("dashboard.history");
-  const tDemoQuota = useTranslations("demosQuota");
-  const { toast: demoToast, show: showDemoToast, dismiss: dismissDemoToast } = useTimedToast();
+  const { toast: appToast, show: showAppToast, dismiss: dismissAppToast } = useTimedToast();
   const timeAgo = useTimeAgo();
   const locale = useLocale();
 
@@ -229,8 +226,6 @@ export default function Dashboard() {
     pendingHistoryId,
     setPendingHistoryId,
     newSearchVersion,
-    refreshDemoQuota,
-    demoQuota,
   } = useSidebar();
 
   const searchParams = useSearchParams();
@@ -308,6 +303,9 @@ export default function Dashboard() {
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [historyContext, setHistoryContext] = useState<{ niche: string; city: string; createdAt: string } | null>(null);
   const [currentHistoryId, setCurrentHistoryId] = useState<string | null>(null);
+  // "See 20 more": page two of the same search, no extra credit.
+  const [moreQuery, setMoreQuery] = useState<{ niche: string; city: string } | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const resultsRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
@@ -320,113 +318,27 @@ export default function Dashboard() {
   const [paywallSource, setPaywallSource] = useState<"default" | "message">("default");
   const [fakeLoading, setFakeLoading] = useState(false);
 
-  // Demo state per card: index → slug | "loading" | "copied"
-  const [demoMap, setDemoMap] = useState<Record<number, string | "loading" | "copied">>({});
-  const { byKey: demosByKey, getSlug: getDemoSlug, rememberSlug: rememberDemoSlug, reload: reloadDemos } =
-    useUserDemosByKey(plan !== "free");
-
-  useEffect(() => {
-    if (plan !== "free") reloadDemos().then(() => refreshDemoQuota());
-  }, [plan, reloadDemos, refreshDemoQuota]);
-
-  useEffect(() => {
-    if (!results.length) return;
-    setDemoMap((prev) => {
-      const prefilled = demoMapForPlaces(results, demosByKey);
-      const next = { ...prev };
-      for (const [idx, slug] of Object.entries(prefilled)) {
-        const i = Number(idx);
-        const cur = next[i];
-        if (!cur || cur === "loading") next[i] = slug;
-      }
-      return next;
-    });
-  }, [results, demosByKey]);
-
-  const formatQuotaReset = (periodEndIso: string) =>
-    new Date(periodEndIso).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", {
-      day: "numeric",
-      month: "short",
-      timeZone: "UTC",
-    });
-
-  const handleCreateDemo = async (index: number, place: Place) => {
-    const current = demoMap[index];
-    if (current === "loading") return;
-
-    const knownSlug =
-      typeof current === "string" && current !== "loading" && current !== "copied"
-        ? current
-        : getDemoSlug(place.name, place.address);
-
-    if (knownSlug) {
-      const url = `${window.location.origin}/demo/${knownSlug}`;
-      await navigator.clipboard.writeText(url);
-      setDemoMap((prev) => ({ ...prev, [index]: "copied" }));
-      setTimeout(() => setDemoMap((prev) => ({ ...prev, [index]: knownSlug })), 2000);
-      return;
-    }
-
-    setDemoMap(prev => ({ ...prev, [index]: "loading" }));
+  const loadMoreResults = async () => {
+    if (!moreQuery || loadingMore) return;
+    setLoadingMore(true);
     try {
-      const res = await fetch("/api/demos", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: place.name,
-          address: place.address,
-          phone: place.phone ?? null,
-          rating: place.rating ?? 0,
-          reviewCount: place.user_ratings_total ?? 0,
-          hasWhatsapp: place.has_whatsapp,
-          website: place.website ?? null,
-          niche: customNiche || niche,
-          city,
-          placeId: place.place_id ?? null,
-          googleMapsUri: place.google_maps_uri ?? null,
-          photoNames: place.photo_names ?? [],
-          openingHours: place.opening_hours ?? null,
-          locale: locale === "en" ? "en" : "es",
-        }),
-      });
+      const params = new URLSearchParams({ niche: moreQuery.niche, city: moreQuery.city, locale, ...(currentHistoryId ? { historyId: currentHistoryId } : {}) });
+      const res = await fetch(`/api/search/more?${params}`);
       const data = await res.json();
-      if (!res.ok) {
-        if (data.error === "demo_limit_reached") {
-          const reset = data.periodEnd ? formatQuotaReset(data.periodEnd) : "";
-          showDemoToast({
-            variant: "warning",
-            title: tDemoQuota("limitReachedTitle"),
-            subtitle: tDemoQuota("limitReachedSub", {
-              limit: data.limit ?? demoQuota?.limit ?? 10,
-              date: reset,
-            }),
-          });
-        }
-        throw new Error(data.error);
-      }
-      const url = `${window.location.origin}/demo/${data.slug}`;
-      if (data.existing) {
-        await navigator.clipboard.writeText(url);
-        setDemoMap((prev) => ({ ...prev, [index]: "copied" }));
-        showDemoToast({
-          variant: "success",
-          title: tDemoQuota("existingTitle"),
-          subtitle: tDemoQuota("existingSub"),
+      if (!res.ok) throw new Error(data?.error);
+      const more: Place[] = data.results || [];
+      if (more.length) {
+        setResults((prev) => {
+          const next = [...prev, ...more];
+          setResultInsights(analyzeSearchResults(next));
+          return next;
         });
-        setTimeout(() => {
-          setDemoMap((prev) => ({ ...prev, [index]: data.slug }));
-        }, 2000);
-      } else {
-        setDemoMap((prev) => ({ ...prev, [index]: data.slug }));
       }
-      rememberDemoSlug(place.name, place.address, data.slug);
-      refreshDemoQuota();
+      setMoreQuery(null);
     } catch {
-      setDemoMap((prev) => {
-        const next = { ...prev };
-        delete next[index];
-        return next;
-      });
+      showAppToast({ variant: "warning", title: tResults("moreError") });
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -480,7 +392,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (newSearchVersion > prevNewSearchVersion.current) {
       prevNewSearchVersion.current = newSearchVersion;
-      setResults([]);
+      setResults([]); setMoreQuery(null);
       setExpandedMessageIndexes([]);
       setError(null);
       setHistoryContext(null);
@@ -497,7 +409,7 @@ export default function Dashboard() {
 
     setLoading(true);
     setError(null);
-    setResults([]);
+    setResults([]); setMoreQuery(null);
     setHiddenIndexes([]);
     setExpandedMessageIndexes([]);
 
@@ -505,7 +417,6 @@ export default function Dashboard() {
       .then((r) => r.json())
       .then((data) => {
         const found = data.results ?? [];
-        setDemoMap(demoMapForPlaces(found, demosByKey));
         setResults(found);
         const insights = analyzeSearchResults(found);
         setResultInsights(insights);
@@ -558,8 +469,7 @@ export default function Dashboard() {
 
     setLoading(true);
     setError(null);
-    setResults([]);
-    setDemoMap({});
+    setResults([]); setMoreQuery(null);
     setHiddenIndexes([]);
     setExpandedMessageIndexes([]);
     setHistoryContext(null);
@@ -585,12 +495,12 @@ export default function Dashboard() {
       if (!res.ok) throw new Error(data?.error || `Error ${res.status}`);
 
       const found: Place[] = data.results || [];
-      setDemoMap(demoMapForPlaces(found, demosByKey));
       setResults(found);
       const insights = analyzeSearchResults(found);
       setResultInsights(insights);
       setSuggestedNiches(suggestAlternateNiches(finalNiche, VALIDATED_NICHES));
       setCurrentHistoryId(data.historyId ?? null);
+      setMoreQuery(data.hasMore ? { niche: finalNiche, city: finalCity } : null);
 
       if (!data.cached) {
         if (data.hasOpportunities) {
@@ -729,7 +639,7 @@ export default function Dashboard() {
       removeFromHistory(place);
       const cap = data.cap as { open: number; limit: number } | undefined;
       if (cap && cap.limit > 0 && cap.open >= Math.ceil(cap.limit * 0.8)) {
-        showDemoToast({
+        showAppToast({
           variant: "info",
           title: tPro("cap.count", { open: cap.open, limit: cap.limit }),
           subtitle: cap.open >= cap.limit ? tPro("cap.full") : tPro("cap.left", { count: cap.limit - cap.open }),
@@ -853,56 +763,7 @@ export default function Dashboard() {
             </div>}
 
             <div className="flex flex-wrap items-center gap-2 border-t border-neutral-800 pt-3">
-              {/* Demo button */}
-              {plan !== "free" ? (() => {
-                const demoState = demoMap[index];
-                const slug = typeof demoState === "string" && demoState !== "loading" && demoState !== "copied" ? demoState : null;
-                return (
-                  <div className="flex items-center gap-1">
-                    <CardIconAction
-                      label={
-                        demoState === "copied"
-                          ? tResults("demoCopied")
-                          : slug
-                            ? tResults("demoCopyLink")
-                            : demoState === "loading"
-                              ? tResults("demoGenerating")
-                              : tResults("demoCreate")
-                      }
-                      onClick={() => handleCreateDemo(index, place)}
-                      className={slug || demoState === "copied" ? "text-indigo-300" : ""}
-                    >
-                      {demoState === "loading" ? (
-                        <div className="w-4 h-4 border-2 border-zinc-600 border-t-indigo-400 rounded-full animate-spin" />
-                      ) : demoState === "copied" ? (
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="w-4 h-4 text-emerald-400"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                      ) : (
-                        <Sparkles className="w-4 h-4" />
-                      )}
-                    </CardIconAction>
-                    {slug && (
-                      <a
-                        href={`/demo/${slug}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={tResults("demoOpen")}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-md border border-neutral-800 px-3 text-xs font-medium text-indigo-300 hover:border-neutral-600 hover:text-white transition-colors"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg>
-                        {tResults("demoOpen")}
-                      </a>
-                    )}
-                  </div>
-                );
-              })() : (
-                <CardIconAction
-                  label="Demo (plan Go)"
-                  onClick={() => triggerPaywall("message")}
-                  className="text-zinc-500"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
-                </CardIconAction>
-              )}
+
 
               <CardIconAction
                 label="Google Maps"
@@ -950,8 +811,8 @@ export default function Dashboard() {
   return (
     <div className="h-full flex flex-col">
       <AppToast
-        toast={demoToast}
-        onDismiss={dismissDemoToast}
+        toast={appToast}
+        onDismiss={dismissAppToast}
         dismissLabel={tResults("toastDismiss")}
       />
       {leadCapBlocked && (
@@ -1295,7 +1156,7 @@ export default function Dashboard() {
               </div>
               <button
                 onClick={() => {
-                  setResults([]);
+                  setResults([]); setMoreQuery(null);
                   setHistoryContext(null);
                   mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
                 }}
@@ -1393,6 +1254,20 @@ export default function Dashboard() {
                   )}
                 </div>
               ) : null}
+            </div>
+          )}
+
+          {moreQuery && results.length > 0 && (
+            <div className="flex justify-center pb-10">
+              <button
+                type="button"
+                onClick={loadMoreResults}
+                disabled={loadingMore}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-neutral-700 px-5 text-sm font-medium text-zinc-200 transition-colors duration-150 hover:border-neutral-500 hover:text-white disabled:opacity-60"
+              >
+                {loadingMore ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                {loadingMore ? tResults("loadingMore") : tResults("loadMore")}
+              </button>
             </div>
           )}
         </main>

@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ClerkProvider } from "@clerk/nextjs";
+import { clerkModalAppearance } from "@/lib/clerk-appearance";
 import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
 import { DM_Sans, IBM_Plex_Mono, Onest } from "next/font/google";
@@ -80,7 +81,13 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <ClerkProvider afterSignInUrl="/dashboard" afterSignUpUrl="/dashboard">
+    <ClerkProvider
+      appearance={clerkModalAppearance}
+      signInUrl={`/${locale}/sign-in`}
+      signUpUrl={`/${locale}/sign-up`}
+      signInFallbackRedirectUrl="/start"
+      signUpFallbackRedirectUrl="/start"
+    >
       <html lang={locale} suppressHydrationWarning>
         <head>
           {/* Apply a saved theme before first paint (no flash). */}

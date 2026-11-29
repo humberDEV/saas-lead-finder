@@ -3,7 +3,7 @@
  *
  * Pricing versions
  * - "v2" (current, Nov 2026): no free searches · 7-day card trial on any paid plan ·
- *   Go 50/10 · Pro 150/50 · Agency 250/150.
+ *   Go 50 · Pro 150 · Agency 250 searches a month.
  * - "v1" (legacy): subscribers before the change keep their terms. Set per user in
  *   `users.pricing_version` (see docs/sql/2026-11-crm-plans.sql). A legacy user who
  *   changes plan moves to v2.
@@ -28,7 +28,6 @@ export interface PlanConfig {
   priceEnv: Record<BillingInterval, string>;
   /** Searches per billing cycle. Free: total, never renewed. */
   searches: number;
-  demos: number; // -1 = unlimited
   /** Price per month when billed monthly. */
   priceMonthly: number;
   /** Price per month when billed yearly (charged as 12 × this). */
@@ -46,7 +45,6 @@ export const PLANS: Record<PlanKey, PlanConfig> = {
     priceEnvVar: "",
     priceEnv: { monthly: "", annual: "" },
     searches: 0, // no free searches: new users start the 7-day trial
-    demos: 0,
     priceMonthly: 0,
     priceAnnual: 0,
     activeLeads: 0,
@@ -58,7 +56,6 @@ export const PLANS: Record<PlanKey, PlanConfig> = {
     priceEnvVar: "STRIPE_GO_PRICE_ID",
     priceEnv: { monthly: "STRIPE_PRICE_GO_MONTHLY", annual: "STRIPE_PRICE_GO_ANNUAL" },
     searches: 50,
-    demos: 10,
     priceMonthly: 12,
     priceAnnual: 9,
     activeLeads: 50,
@@ -70,7 +67,6 @@ export const PLANS: Record<PlanKey, PlanConfig> = {
     priceEnvVar: "STRIPE_STARTER_PRICE_ID", // legacy env var name — do not rename
     priceEnv: { monthly: "STRIPE_PRICE_PRO_MONTHLY", annual: "STRIPE_PRICE_PRO_ANNUAL" },
     searches: 150,
-    demos: 50,
     priceMonthly: 22,
     priceAnnual: 19,
     activeLeads: -1,
@@ -82,7 +78,6 @@ export const PLANS: Record<PlanKey, PlanConfig> = {
     priceEnvVar: "STRIPE_PRO_PRICE_ID", // legacy env var name — do not rename
     priceEnv: { monthly: "STRIPE_PRICE_AGENCY_MONTHLY", annual: "STRIPE_PRICE_AGENCY_ANNUAL" },
     searches: 250,
-    demos: 150,
     priceMonthly: 32,
     priceAnnual: 29,
     activeLeads: -1,
@@ -96,13 +91,13 @@ export const PAID_PLANS: PlanKey[] = ["go", "pro", "agency"];
 /** Free trial: card required, charged on day 8 unless cancelled. */
 export const TRIAL_DAYS = 7;
 /** Caps while trialing, whatever the plan (keeps Google cost and abuse bounded). */
-export const TRIAL_LIMITS = { searches: 15, demos: 3 } as const;
+export const TRIAL_LIMITS = { searches: 15 } as const;
 
 /** Terms the pre-Nov-2026 subscribers keep. Only the fields that differ. */
-const LEGACY_V1: Partial<Record<PlanKey, Partial<Pick<PlanConfig, "searches" | "demos" | "activeLeads">>>> = {
-  go: { searches: 100, demos: 10, activeLeads: -1 },
-  pro: { searches: 250, demos: -1, activeLeads: -1 },
-  agency: { searches: 250, demos: -1, activeLeads: -1 },
+const LEGACY_V1: Partial<Record<PlanKey, Partial<Pick<PlanConfig, "searches" | "activeLeads">>>> = {
+  go: { searches: 100, activeLeads: -1 },
+  pro: { searches: 250, activeLeads: -1 },
+  agency: { searches: 250, activeLeads: -1 },
 };
 
 export function isPlanKey(value: unknown): value is PlanKey {
@@ -112,7 +107,6 @@ export function isPlanKey(value: unknown): value is PlanKey {
 export type PlanLimits = {
   plan: PlanKey;
   searches: number;
-  demos: number;
   activeLeads: number;
   proCrm: boolean;
   legacy: boolean;
@@ -125,12 +119,10 @@ export function getPlanLimits(plan: string | null | undefined, version?: string 
   const base = PLANS[key];
   const legacy = version === "v1" ? LEGACY_V1[key] : undefined;
   const searches = legacy?.searches ?? base.searches;
-  const demos = legacy?.demos ?? base.demos;
   const onTrial = trialing && key !== "free";
   return {
     plan: key,
     searches: onTrial ? Math.min(searches, TRIAL_LIMITS.searches) : searches,
-    demos: onTrial ? (demos < 0 ? TRIAL_LIMITS.demos : Math.min(demos, TRIAL_LIMITS.demos)) : demos,
     activeLeads: legacy?.activeLeads ?? base.activeLeads,
     proCrm: base.proCrm,
     legacy: Boolean(legacy),
@@ -140,6 +132,11 @@ export function getPlanLimits(plan: string | null | undefined, version?: string 
 
 export function isTrialing(user: { plan?: string | null; trialEndsAt?: string | null }): boolean {
   return Boolean(user.trialEndsAt) && user.plan !== "free" && new Date(user.trialEndsAt!).getTime() > Date.now();
+}
+
+/** Inside the app only with a paid plan or a running trial (both set `plan`). */
+export function hasAppAccess(user: { plan?: string | null }): boolean {
+  return isPlanKey(user.plan) && user.plan !== "free";
 }
 
 export function limitsForUser(user: { plan?: string | null; pricingVersion?: string | null; trialEndsAt?: string | null }): PlanLimits {
@@ -155,10 +152,6 @@ export const PLAN_LIMITS: Record<string, number> = Object.fromEntries(
   Object.values(PLANS).map((p) => [p.key, p.searches])
 );
 
-/** plan key -> demo limit (-1 = unlimited, current terms) */
-export const DEMO_LIMITS: Record<string, number> = Object.fromEntries(
-  Object.values(PLANS).map((p) => [p.key, p.demos])
-);
 
 /** Price shown per month for an interval. */
 export function pricePerMonth(planKey: PlanKey, interval: BillingInterval): number {

@@ -7,12 +7,11 @@ import { useTranslations } from "next-intl";
 import { PLANS } from "@/lib/plans";
 import { AppPageShell } from "./AppPageShell";
 
-export type GatedFeature = "crm" | "history" | "demos";
+export type GatedFeature = "crm" | "history";
 
 const FEATURE_ICONS = {
   crm: Briefcase,
   history: Clock,
-  demos: Sparkles,
 } as const;
 
 function PreviewMock({ feature }: { feature: GatedFeature }) {

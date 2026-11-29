@@ -84,10 +84,22 @@ CREATE TABLE IF NOT EXISTS product_events (
 CREATE INDEX IF NOT EXISTS product_events_event_time_idx ON product_events (event, created_at DESC);
 CREATE INDEX IF NOT EXISTS product_events_user_time_idx ON product_events (user_id, created_at DESC);
 
+-- ── 5b. Caché compartida de Google Places (7 días) ────────────
+-- La misma búsqueda (nicho + ciudad + idioma) cuesta una sola llamada a Google por semana.
+CREATE TABLE IF NOT EXISTS places_cache (
+  query_key        text PRIMARY KEY,
+  page1            jsonb NOT NULL,
+  page2            jsonb,
+  next_page_token  text,
+  created_at       timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS places_cache_created_idx ON places_cache (created_at);
+
 -- ── 6. RLS: igual que el resto (la app usa service_role) ──────
 ALTER TABLE lead_activities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE message_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE product_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE places_cache ENABLE ROW LEVEL SECURITY;
 
 DO $$
 BEGIN
@@ -96,6 +108,9 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'message_templates' AND policyname = 'block_direct_access_message_templates') THEN
     CREATE POLICY "block_direct_access_message_templates" ON message_templates FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'places_cache' AND policyname = 'block_direct_access_places_cache') THEN
+    CREATE POLICY "block_direct_access_places_cache" ON places_cache FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'product_events' AND policyname = 'block_direct_access_product_events') THEN
     CREATE POLICY "block_direct_access_product_events" ON product_events FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);

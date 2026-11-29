@@ -2,15 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useSidebar } from "@/app/[locale]/(app)/SidebarContext";
 import {
-  ArrowUpRight, CalendarClock, Check, Copy, ExternalLink, Globe2, Lock, Mail, MapPin, MessageCircle,
+  ArrowUpRight, CalendarClock, Check, Copy, Globe2, Lock, Mail, MapPin, MessageCircle,
   NotebookPen, Phone, Star, Trash2, Users, X,
 } from "lucide-react";
 import NoteGauge from "@/components/NoteGauge";
 import { toNote } from "@/lib/score";
 import { SUPPORTED_CURRENCIES } from "@/lib/currency";
-import type { AppToastPayload } from "@/components/ui/AppToast";
 import { FollowUpPicker } from "./FollowUpPicker";
 import { UpgradePrompt, type UpgradeTrigger } from "./UpgradePrompt";
 import {
@@ -35,11 +33,8 @@ interface Props {
   /** Resolves to an error code ("lead_cap", "pro_required"…) or null. */
   onPatch: (id: string, patch: LeadPatch) => Promise<string | null>;
   onDelete: (id: string) => void;
-  onDemoToast: (payload: AppToastPayload) => void;
   onManageTemplates: () => void;
   onActivityLogged: (leadId: string, at: string) => void;
-  existingDemoSlug?: string | null;
-  onDemoSlugKnown: (slug: string) => void;
 }
 
 const LOG_TYPES = [
@@ -65,20 +60,16 @@ function ProTag() {
 }
 
 export function CrmLeadDetail({
-  lead, proCrm, currency, templates, onClose, onPatch, onDelete, onDemoToast, onManageTemplates,
-  onActivityLogged, existingDemoSlug = null, onDemoSlugKnown,
+  lead, proCrm, currency, templates, onClose, onPatch, onDelete, onManageTemplates,
+  onActivityLogged,
 }: Props) {
   const t = useTranslations("crm");
   const tp = useTranslations("crmPro");
-  const tQuota = useTranslations("demosQuota");
   const locale = useLocale();
-  const { demoQuota, refreshDemoQuota } = useSidebar();
   const [note, setNote] = useState(lead.notes ?? "");
   const [copied, setCopied] = useState(false);
   const [noteSaved, setNoteSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [demoState, setDemoState] = useState<"idle" | "loading" | "done" | "copied">(existingDemoSlug ? "done" : "idle");
-  const [demoSlug, setDemoSlug] = useState<string | null>(existingDemoSlug);
   const [prompt, setPrompt] = useState<UpgradeTrigger | null>(null);
   const [templateId, setTemplateId] = useState<string>("suggested");
   const [valueDraft, setValueDraft] = useState(lead.dealValue != null ? String(lead.dealValue) : "");
@@ -99,13 +90,6 @@ export function CrmLeadDetail({
     setPrompt(trigger);
     trackClient("pro_feature_attempted", { feature, surface: "lead_detail" });
   }, []);
-
-  useEffect(() => {
-    if (existingDemoSlug) {
-      setDemoSlug(existingDemoSlug);
-      setDemoState("done");
-    }
-  }, [existingDemoSlug]);
 
   useEffect(() => {
     if (!proCrm) return;
@@ -174,64 +158,6 @@ export function CrmLeadDetail({
     if (parsed !== null && (!Number.isFinite(parsed) || parsed < 0)) return;
     if (parsed === (lead.dealValue ?? null)) return;
     onPatch(lead.id, { dealValue: parsed, dealCurrency });
-  };
-
-  const resetDate = (date: string) => new Date(date).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", {
-    day: "numeric", month: "short", timeZone: "UTC",
-  });
-
-  const createDemo = async () => {
-    if (demoState === "loading") return;
-    if (demoSlug) {
-      await navigator.clipboard.writeText(`${window.location.origin}/demo/${demoSlug}`);
-      setDemoState("copied");
-      window.setTimeout(() => setDemoState("done"), 1800);
-      return;
-    }
-    if (demoQuota && demoQuota.limit > 0 && !demoQuota.canCreate) {
-      onDemoToast({
-        variant: "warning",
-        title: tQuota("limitReachedTitle"),
-        subtitle: tQuota("limitReachedSub", { limit: demoQuota.limit, date: resetDate(demoQuota.periodEnd) }),
-      });
-      return;
-    }
-    setDemoState("loading");
-    try {
-      const response = await fetch("/api/demos", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: lead.name, address: lead.address, phone: lead.phone,
-          rating: lead.rating, reviewCount: lead.reviewCount,
-          hasWhatsapp: lead.hasWhatsapp, website: lead.website, niche: lead.scoreLabel,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        if (data.error === "demo_limit_reached") {
-          onDemoToast({
-            variant: "warning",
-            title: tQuota("limitReachedTitle"),
-            subtitle: tQuota("limitReachedSub", {
-              limit: data.limit ?? demoQuota?.limit ?? 10,
-              date: data.periodEnd ? resetDate(data.periodEnd) : "",
-            }),
-          });
-        }
-        throw new Error(data.error);
-      }
-      setDemoSlug(data.slug);
-      setDemoState("done");
-      onDemoSlugKnown(data.slug);
-      refreshDemoQuota();
-      if (data.existing) {
-        await navigator.clipboard.writeText(`${window.location.origin}/demo/${data.slug}`);
-        onDemoToast({ variant: "success", title: tQuota("existingTitle"), subtitle: tQuota("existingSub") });
-      }
-    } catch {
-      setDemoState("idle");
-    }
   };
 
   const activityLabel = (activity: Activity) => {
@@ -418,17 +344,6 @@ export function CrmLeadDetail({
           <button type="button" onClick={saveNote} disabled={note.trim() === (lead.notes ?? "").trim()} className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-surface-raised px-4 text-sm text-ink transition-colors duration-150 hover:bg-line disabled:cursor-not-allowed disabled:opacity-40">
             {noteSaved && <Check className="h-3.5 w-3.5" strokeWidth={1.75} />}{noteSaved ? t("noteSaved") : t("saveNote")}
           </button>
-        </section>
-
-        {/* Demo */}
-        <section>
-          <SectionTitle>{t("demo")}</SectionTitle>
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={createDemo} disabled={demoState === "loading"} className="inline-flex h-9 items-center rounded-full bg-surface-raised px-4 text-sm text-ink transition-colors duration-150 hover:bg-line disabled:opacity-50">
-              {demoState === "loading" ? t("demoGenerating") : demoState === "copied" ? t("linkCopied") : demoSlug ? t("copyDemoLink") : t("createDemo")}
-            </button>
-            {demoSlug && <a href={`/demo/${demoSlug}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1 px-2 text-sm text-accent-ink transition-colors duration-150 hover:text-ink"><ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />{t("viewDemo")}</a>}
-          </div>
         </section>
 
         <div className="flex items-center justify-between gap-3 pt-2">

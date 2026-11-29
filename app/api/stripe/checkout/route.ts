@@ -66,8 +66,9 @@ export async function POST(request: Request) {
     billing_address_collection: "auto",
     customer_update: { name: "auto", address: "auto" },
     ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
-    success_url: `${baseUrl}/dashboard?upgraded=1&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${baseUrl}/pricing`,
+    // /start confirms the session immediately (no waiting for the webhook).
+    success_url: `${baseUrl}/start?activated=1&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: user.plan === "free" ? `${baseUrl}/start` : `${baseUrl}/pricing`,
     metadata: {
       clerkId: userId,
       planKey,

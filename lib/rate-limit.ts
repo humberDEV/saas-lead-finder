@@ -9,7 +9,7 @@ import { supabase } from "./supabase";
  *    Frena ráfagas y bucles rápidos por usuario e IP. No es global en Vercel,
  *    por eso existe la capa 2.
  * 2. `consumeGoogleQuota` — tope diario por usuario contado en Supabase
- *    (search_history / demos). Es global y sobrevive a reinicios.
+ *    (search_history). Es global y sobrevive a reinicios.
  */
 
 type Bucket = number[];
@@ -51,19 +51,16 @@ export function getClientIp(request: Request): string {
   return request.headers.get("x-real-ip") ?? "unknown";
 }
 
-export type GoogleCallKind = "search" | "place_details";
+export type GoogleCallKind = "search";
 
 /** Llamadas reales a Google permitidas por usuario y día. */
 export const DAILY_GOOGLE_LIMITS: Record<GoogleCallKind, { free: number; paid: number }> = {
   search: { free: 6, paid: 60 },
-  place_details: { free: 0, paid: 40 },
 };
 
-// Cada búsqueda en vivo deja una fila en search_history y cada demo una en demos,
-// así que contamos ahí (product_events no existe en producción).
+// Cada búsqueda en vivo deja una fila en search_history, así que contamos ahí.
 const QUOTA_TABLE: Record<GoogleCallKind, string> = {
   search: "search_history",
-  place_details: "demos",
 };
 
 /**

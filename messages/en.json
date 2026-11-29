@@ -675,6 +675,9 @@
       "remaining": "({count} remaining)"
     },
     "results": {
+      "loadMore": "See 20 more results",
+      "loadingMore": "Loading more…",
+      "moreError": "Could not load more results. Try again.",
       "businessesFound": "{count} businesses found",
       "opportunitiesFound": "{count} sales opportunities",
       "reviewResults": "Review the results below",
@@ -1162,7 +1165,7 @@
       "fineprint": "You pay the prorated difference. Cancel anytime.",
       "lead_cap": {
         "title": "You have 50 open leads, the Go maximum",
-        "body": "Close or discard the ones going nowhere, or move to Pro: unlimited leads, dated reminders and your pipeline value."
+        "body": "Close or discard the ones going nowhere, or move to Pro: no portfolio cap, dated reminders and your pipeline value."
       },
       "lead_cap_near": {
         "title": "Your portfolio is almost full",
@@ -1368,7 +1371,7 @@
         "features": [
           "50 searches a month",
           "Portfolio with board and notes",
-          "Up to 50 open leads",
+          "Portfolio of up to 50 open businesses",
           "Call mode",
           "Search history"
         ]
@@ -1377,7 +1380,7 @@
         "desc": "The CRM to call every day without missing a follow-up.",
         "features": [
           "150 searches a month",
-          "Unlimited leads",
+          "No cap on your portfolio",
           "Reminders and today list",
           "History for every lead",
           "Deal value and pipeline total",
@@ -1389,8 +1392,7 @@
         "desc": "More volume for daily prospecting.",
         "features": [
           "250 searches a month",
-          "Everything in Pro",
-          "Built for agencies juggling many clients"
+          "Everything in Pro"
         ]
       }
     }
@@ -1416,5 +1418,69 @@
     "choosePlan": "Choose plan",
     "continueWith": "Continue with {plan}",
     "todayPay": "Today: $0. On day {day} you're charged ${amount} unless you cancel."
+  },
+  "auth": {
+    "headline": "Today's client list, ready before your coffee.",
+    "points": [
+      "Find businesses without a website in your city in seconds",
+      "Call them back to back, no spreadsheets",
+      "Log what happened and Huntly tells you when to follow up"
+    ],
+    "queueTitle": "Today",
+    "queueCount": "{count} calls",
+    "queue": [
+      {
+        "name": "El Rincón Barbershop",
+        "when": "2 days ago",
+        "overdue": true
+      },
+      {
+        "name": "Arco Dental Clinic",
+        "when": "Today"
+      },
+      {
+        "name": "Ruiz Brothers Garage",
+        "when": "Today"
+      },
+      {
+        "name": "Toni Hair Salon",
+        "when": "New"
+      }
+    ],
+    "queueCta": "Start calling",
+    "trialLine": "{days} days free on any plan. Cancel anytime.",
+    "noAccount": "No account yet?",
+    "toSignUp": "Create account",
+    "haveAccount": "Already have an account?",
+    "toSignIn": "Sign in"
+  },
+  "start": {
+    "title": "Pick your plan. The first {days} days are free.",
+    "titleNoTrial": "Pick a plan to get in",
+    "subtitle": "Find businesses without a website, call them from your portfolio and take every deal to the finish.",
+    "subtitleSaved": "You have {count, plural, one {# saved business} other {# saved businesses}} waiting. Pick a plan to pick up where you left off.",
+    "noTrialNote": "You already used your free trial. No commitment: cancel anytime.",
+    "signOut": "Sign out",
+    "activatingTitle": "Activating your account…",
+    "activatingBody": "One second, we're setting up your workspace.",
+    "activatingSlow": "This is taking longer than usual. If nothing happens, reload the page.",
+    "preparing": "Preparing checkout…",
+    "checkoutError": "Could not start checkout. Try again.",
+    "seePlans": "See plans"
+  },
+  "appNav": {
+    "label": "Navigation",
+    "today": "Today",
+    "search": "Search",
+    "leads": "Leads",
+    "pipeline": "Pipeline",
+    "settings": "Settings",
+    "newSearch": "New search",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
+    "searchesLeft": "Searches this month",
+    "bonus": "+{count} extra",
+    "trialLeft": "{count, plural, =0 {Trial ends today} one {# trial day left} other {# trial days left}}",
+    "trial": "trial"
   }
 }

@@ -1,13 +1,10 @@
 import { supabase } from "./supabase";
-import { PLAN_LIMITS, DEMO_LIMITS } from "./plans";
+import { PLAN_LIMITS } from "./plans";
 
 /** Escapa comodines de ILIKE para que el texto del usuario se compare literal. */
 function escapeLike(value: string) {
   return value.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
-
-// Re-export DEMO_LIMITS for convenience
-export { DEMO_LIMITS };
 
 // Re-export so existing imports still work
 export { PLAN_LIMITS };
@@ -44,19 +41,6 @@ function toUser(row: any) {
     billingInterval: (row.billing_interval === "annual" ? "annual" : "monthly") as "monthly" | "annual",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-  };
-}
-
-function toDemo(row: any) {
-  if (!row) return null;
-  return {
-    id: row.id,
-    userId: row.user_id,
-    slug: row.slug,
-    template: row.template,
-    businessData: row.business_data,
-    viewsCount: row.views_count ?? 0,
-    createdAt: row.created_at,
   };
 }
 
@@ -473,6 +457,35 @@ export const db = {
   },
 
   searchHistory: {
+    async findById({ id, userId }: { id: string; userId: string }) {
+      const { data } = await supabase
+        .from("search_history")
+        .select("id, results")
+        .eq("id", id)
+        .eq("user_id", userId)
+        .maybeSingle();
+      return data as { id: string; results: any[] } | null;
+    },
+
+    /** Appends results to a user's history row (the "see more" page). Returns the new list. */
+    async appendResults({ id, userId, results }: { id: string; userId: string; results: any[] }) {
+      const { data: row, error } = await supabase
+        .from("search_history")
+        .select("results")
+        .eq("id", id)
+        .eq("user_id", userId)
+        .single();
+      if (error || !row) throw error ?? new Error("history not found");
+      const merged = [...((row.results as any[]) ?? []), ...results];
+      const { error: updateError } = await supabase
+        .from("search_history")
+        .update({ results: merged, result_count: merged.length })
+        .eq("id", id)
+        .eq("user_id", userId);
+      if (updateError) throw updateError;
+      return merged;
+    },
+
     /** Returns the most recent cached search for this user+niche+city within `withinDays` days, or null */
     async findRecent({
       where,
@@ -538,85 +551,6 @@ export const db = {
         .limit(limit);
       if (error) throw error;
       return data ?? [];
-    },
-  },
-
-  demo: {
-    async create({
-      data,
-    }: {
-      data: {
-        userId: string;
-        slug: string;
-        template: string;
-        businessData: Record<string, any>;
-      };
-    }) {
-      const { data: row, error } = await supabase
-        .from("demos")
-        .insert({
-          user_id: data.userId,
-          slug: data.slug,
-          template: data.template,
-          business_data: data.businessData,
-          views_count: 0,
-        })
-        .select()
-        .single();
-      if (error) throw error;
-      return toDemo(row)!;
-    },
-
-    async findBySlug(slug: string) {
-      const { data } = await supabase
-        .from("demos")
-        .select("*")
-        .eq("slug", slug)
-        .single();
-      return toDemo(data);
-    },
-
-    async findMany({ where }: { where: { userId: string } }) {
-      const { data, error } = await supabase
-        .from("demos")
-        .select("*")
-        .eq("user_id", where.userId)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return (data ?? []).map(toDemo);
-    },
-
-    async countByUser(userId: string): Promise<number> {
-      const { count, error } = await supabase
-        .from("demos")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId);
-      if (error) throw error;
-      return count ?? 0;
-    },
-
-    /** Demos creadas desde `since` (ISO) — cuota mensual Go. */
-    async countByUserSince(userId: string, since: string): Promise<number> {
-      const { count, error } = await supabase
-        .from("demos")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId)
-        .gte("created_at", since);
-      if (error) throw error;
-      return count ?? 0;
-    },
-
-    async incrementViews(slug: string) {
-      const { data: current } = await supabase
-        .from("demos")
-        .select("views_count")
-        .eq("slug", slug)
-        .single();
-      if (!current) return;
-      await supabase
-        .from("demos")
-        .update({ views_count: (current.views_count ?? 0) + 1 })
-        .eq("slug", slug);
     },
   },
 

@@ -4,7 +4,6 @@ import { cookies } from "next/headers";
 import { getOrCreateUser } from "@/lib/tokens";
 import { db } from "@/lib/db";
 import { trackEvent } from "@/lib/events";
-import { getDemoQuotaForUser } from "@/lib/demo-quota";
 import { limitsForUser } from "@/lib/plans";
 import { currencyFromHeaders } from "@/lib/currency";
 
@@ -32,13 +31,6 @@ export async function GET(request: Request) {
 
     await trackEvent(user.id, "user_logged_in").catch(() => {});
 
-    const demoQuota = await getDemoQuotaForUser(
-      user.id,
-      user.plan ?? "free",
-      user.tokensResetAt,
-      user.pricingVersion,
-      user.trialEndsAt
-    );
     const limits = limitsForUser(user);
 
     return NextResponse.json({
@@ -46,7 +38,6 @@ export async function GET(request: Request) {
       bonusTokens: user.bonusTokens,
       totalRemaining: user.tokens + user.bonusTokens,
       plan: user.plan,
-      demoQuota,
       limits,
       currency: currencyFromHeaders(request.headers),
       trial: {

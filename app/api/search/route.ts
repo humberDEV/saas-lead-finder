@@ -2,11 +2,9 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
 import { getOrCreateUser } from "@/lib/tokens";
-import { calculateOpportunityScore } from "@/lib/score";
-import { generateContactMessage } from "@/lib/message";
 import { trackEvent } from "@/lib/events";
 import { supabase } from "@/lib/supabase";
-import { parsePhoneNumber } from "libphonenumber-js/max";
+import { cacheKey, dedupeAndSort, mapPlace, placesCache, textSearch } from "@/lib/places";
 import { countLeadOpportunities } from "@/lib/count-opportunities";
 import {
   cleanQueryText,
@@ -97,113 +95,28 @@ export async function GET(request: Request) {
 
   // ── LIVE FETCH ───────────────────────────────────────────────────────────────
   try {
-    if (!(await consumeGoogleQuota(user.id, user.plan, "search"))) {
-      return tooManyRequests(
-        "Has alcanzado el máximo de búsquedas nuevas por hoy. Vuelve mañana."
-      );
-    }
-
-    const query = `${niche} en ${city}`;
-    const googleUrl = "https://places.googleapis.com/v1/places:searchText";
-
-    const headers = {
-      "Content-Type": "application/json",
-      "X-Goog-Api-Key": apiKey,
-      "X-Goog-FieldMask":
-        "places.id,places.displayName,places.formattedAddress,places.websiteUri,places.googleMapsUri,places.rating,places.userRatingCount,places.businessStatus,places.internationalPhoneNumber,places.nationalPhoneNumber,places.photos,places.regularOpeningHours,nextPageToken",
-    };
-
-    // Primera página
-    const res1 = await fetch(googleUrl, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ textQuery: query, pageSize: 20, languageCode: locale }),
-    });
-    const data1 = await res1.json();
-    if (!res1.ok || data1.error) {
-      console.error("Google Places API Error:", data1);
-      throw new Error(`Google API Error: ${data1.error?.message || res1.statusText}`);
-    }
-
-    let allPlaces: any[] = data1.places || [];
-
-    // Segunda página si hay token
-    if (data1.nextPageToken) {
-      const res2 = await fetch(googleUrl, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ pageToken: data1.nextPageToken }),
-      });
-      const data2 = await res2.json();
-      if (res2.ok && !data2.error) {
-        allPlaces = [...allPlaces, ...(data2.places || [])];
-      }
-    }
-
-    const places = allPlaces.map((place: any) => {
-      const hasWebsite = !!place.websiteUri;
-      const rating = place.rating || 0;
-      const userRatingsTotal = place.userRatingCount || 0;
-      const businessStatus = place.businessStatus || "";
-      const phone =
-        place.internationalPhoneNumber || place.nationalPhoneNumber || null;
-
-      let hasWhatsapp = false;
-      if (phone) {
-        try {
-          const phoneNumber = parsePhoneNumber(phone);
-          if (phoneNumber) {
-            const type = phoneNumber.getType();
-            // FIXED_LINE definitivo → no WhatsApp; todo lo demás sí
-            hasWhatsapp = type !== "FIXED_LINE" && type !== "UAN" && type !== "SHARED_COST";
-          }
-        } catch {
-          // Si no se puede parsear pero tiene prefijo internacional → asumir móvil
-          hasWhatsapp = phone.startsWith("+");
-        }
-      }
-
-      const { score, explanation, temperature, label } =
-        calculateOpportunityScore(
-          hasWebsite, rating, userRatingsTotal, businessStatus, phone
+    // Shared cache first: the same niche + city in the last 7 days costs no Google call.
+    const key = cacheKey(niche, city, locale);
+    const shared = await placesCache.get(key);
+    let rawPlaces: any[];
+    let hasMore: boolean;
+    if (shared) {
+      rawPlaces = shared.page1;
+      hasMore = Boolean(shared.page2?.length || shared.next_page_token);
+    } else {
+      if (!(await consumeGoogleQuota(user.id, user.plan, "search"))) {
+        return tooManyRequests(
+          "Has alcanzado el máximo de búsquedas nuevas por hoy. Vuelve mañana."
         );
+      }
+      // One page (20 results) per search; page two only on "see more".
+      const page = await textSearch(apiKey, { textQuery: `${niche} en ${city}`, languageCode: locale });
+      rawPlaces = page.places;
+      hasMore = Boolean(page.nextPageToken);
+      await placesCache.setPage1(key, page.places, page.nextPageToken);
+    }
 
-      const name = place.displayName?.text || "Sin nombre";
-
-      const placeId = place.id?.replace(/^places\//, "") ?? null;
-      const photoNames = (place.photos ?? [])
-        .slice(0, 5)
-        .map((p: { name?: string }) => p.name)
-        .filter(Boolean) as string[];
-
-      return {
-        name,
-        address: place.formattedAddress || "",
-        phone,
-        has_whatsapp: hasWhatsapp,
-        website: place.websiteUri || null,
-        has_website: hasWebsite,
-        rating,
-        user_ratings_total: userRatingsTotal,
-        business_status: businessStatus,
-        place_id: placeId,
-        google_maps_uri: place.googleMapsUri ?? null,
-        photo_names: photoNames.length ? photoNames : undefined,
-        opening_hours: place.regularOpeningHours?.weekdayDescriptions ?? null,
-        score,
-        temperature,
-        scoreLabel: label,
-        scoreExplanation: explanation,
-        suggestedMessage: generateContactMessage(
-          name, hasWebsite, userRatingsTotal, rating, locale, place.websiteUri || null
-        ),
-      };
-    });
-
-    const uniquePlaces = Array.from(
-      new Map(places.map((item: any) => [item.name + item.address, item])).values()
-    );
-    uniquePlaces.sort((a: any, b: any) => b.score - a.score);
+    const uniquePlaces = dedupeAndSort(rawPlaces.map((place) => mapPlace(place, locale)));
 
     // Descontar crédito solo si hay leads reales (sin web + contactables)
     const hasOpportunities = uniquePlaces.some((p: any) => p.score >= 40);
@@ -267,6 +180,7 @@ export async function GET(request: Request) {
       opportunityCount,
       historyId,
       hasOpportunities,
+      hasMore,
     });
   } catch (error: any) {
     console.error("[api/search]", error?.message);

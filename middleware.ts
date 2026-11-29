@@ -8,12 +8,15 @@ const isProtectedRoute = createRouteMatcher([
   "/:locale/dashboard(.*)",
   "/:locale/search(.*)",
   "/:locale/crm(.*)",
-  "/:locale/demos(.*)",
+  "/:locale/pipeline(.*)",
   "/:locale/settings(.*)",
+  "/:locale/start(.*)",
+  "/:locale/checkout(.*)",
+  "/:locale/pricing(.*)",
+  "/:locale/history(.*)",
   "/api/leads(.*)",
   "/api/credits(.*)",
   "/api/stats(.*)",
-  "/api/demos(.*)",
   // Rutas que gastan Google: también comprueban sesión dentro (defensa en profundidad)
   "/api/search(.*)",
   "/api/autocomplete(.*)",
@@ -31,7 +34,7 @@ export default clerkMiddleware((auth, req) => {
   }
 
   return intlMiddleware(req);
-});
+}, { signInUrl: "/sign-in", signUpUrl: "/sign-up" });
 
 export const config = {
   matcher: [
