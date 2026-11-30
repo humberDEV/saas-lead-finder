@@ -1,6 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type MutableRefObject } from "react";
+import type { SearchWorkspace, SearchHistoryItem } from "@/lib/search-workspace";
+import type { AppSession } from "@/lib/app-session";
+import type { BillingInterval } from "@/lib/plans";
 import { DEFAULT_PREFS, type MessagePrefs } from "@/lib/messages/library";
 
 
@@ -16,12 +19,18 @@ export type PlanLimitsState = {
 export type TrialState = { endsAt: string | null; eligible: boolean };
 
 interface SidebarContextType {
+  historyCache: MutableRefObject<{ rows: SearchHistoryItem[]; version: number } | null>;
+  searchWorkspace: MutableRefObject<SearchWorkspace | null>;
+  /** Last data each section loaded, shown at once when coming back while it refreshes. */
+  sectionCache: MutableRefObject<Record<string, unknown>>;
   credits: number | null;
   bonusTokens: number;
   plan: string;
   limits: PlanLimitsState | null;
   /** ISO currency for deal values, from the visitor's country. */
   currency: string;
+  billingInterval: BillingInterval;
+  hasSubscription: boolean;
   trial: TrialState;
   emailDigest: boolean;
   setEmailDigest: (on: boolean) => void;
@@ -38,11 +47,16 @@ interface SidebarContextType {
 }
 
 const SidebarContext = createContext<SidebarContextType>({
+  historyCache: { current: null },
+  searchWorkspace: { current: null },
+  sectionCache: { current: {} },
   credits: null,
   bonusTokens: 0,
   plan: "free",
   limits: null,
   currency: "EUR",
+  billingInterval: "monthly",
+  hasSubscription: false,
   trial: { endsAt: null, eligible: true },
   emailDigest: true,
   setEmailDigest: () => {},
@@ -58,29 +72,37 @@ const SidebarContext = createContext<SidebarContextType>({
   setPendingHistoryId: () => {},
 });
 
-export function SidebarProvider({ children }: { children: React.ReactNode }) {
-  const [credits, setCredits] = useState<number | null>(null);
-  const [bonusTokens, setBonusTokens] = useState(0);
-  const [plan, setPlan] = useState("free");
+export function SidebarProvider({ children, initial }: { children: React.ReactNode; initial: AppSession }) {
+  const historyCache = useRef<{ rows: SearchHistoryItem[]; version: number } | null>(null);
+  const searchWorkspace = useRef<SearchWorkspace | null>(null);
+  const sectionCache = useRef<Record<string, unknown>>({});
+  const [credits, setCredits] = useState<number | null>(initial.remaining);
+  const [bonusTokens, setBonusTokens] = useState(initial.bonusTokens);
+  const [plan, setPlan] = useState(initial.plan);
   const [historyVersion, setHistoryVersion] = useState(0);
   const [newSearchVersion, setNewSearchVersion] = useState(0);
   const [pendingHistoryId, setPendingHistoryId] = useState<string | null>(null);
-  const [limits, setLimits] = useState<PlanLimitsState | null>(null);
-  const [currency, setCurrency] = useState("EUR");
-  const [trial, setTrial] = useState<TrialState>({ endsAt: null, eligible: true });
-  const [emailDigest, setEmailDigest] = useState(true);
-  const [messagePrefs, setMessagePrefs] = useState<MessagePrefs>(DEFAULT_PREFS);
+  const [limits, setLimits] = useState<PlanLimitsState | null>(initial.limits);
+  const [currency, setCurrency] = useState(initial.currency);
+  const [trial, setTrial] = useState<TrialState>(initial.trial);
+  const [emailDigest, setEmailDigest] = useState(initial.emailDigest);
+  const [messagePrefs, setMessagePrefs] = useState<MessagePrefs>(initial.messagePrefs);
+  const [billingInterval, setBillingInterval] = useState(initial.billingInterval);
+  const [hasSubscription, setHasSubscription] = useState(initial.hasSubscription);
   const [creditsTick, setCreditsTick] = useState(0);
 
   const refreshCredits = useCallback(() => setCreditsTick((v) => v + 1), []);
 
   useEffect(() => {
-    fetch("/api/credits", { headers: { "x-timezone": Intl.DateTimeFormat().resolvedOptions().timeZone } })
-      .then((r) => r.json())
+    const controller = new AbortController();
+    fetch("/api/credits", { signal: controller.signal, headers: { "x-timezone": Intl.DateTimeFormat().resolvedOptions().timeZone } })
+      .then((r) => { if (!r.ok) throw new Error("credits_failed"); return r.json(); })
       .then((d) => {
         setCredits(d.remaining ?? null);
         setBonusTokens(d.bonusTokens ?? 0);
         setPlan(d.plan ?? "free");
+        if (d.billingInterval) setBillingInterval(d.billingInterval);
+        if (typeof d.hasSubscription === "boolean") setHasSubscription(d.hasSubscription);
         if (d.limits) setLimits(d.limits);
         if (typeof d.currency === "string") setCurrency(d.currency);
         if (d.trial) setTrial(d.trial);
@@ -88,16 +110,22 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
         if (d.messagePrefs) setMessagePrefs(d.messagePrefs);
       })
       .catch(() => null);
+    return () => controller.abort();
   }, [creditsTick]);
 
   return (
     <SidebarContext.Provider
       value={{
+        historyCache,
+        searchWorkspace,
+        sectionCache,
         credits,
         bonusTokens,
         plan,
         limits,
         currency,
+        billingInterval,
+        hasSubscription,
         trial,
         emailDigest,
         setEmailDigest,

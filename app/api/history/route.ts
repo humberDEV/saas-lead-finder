@@ -13,6 +13,6 @@ export async function GET() {
     const history = await db.searchHistory.findByUser({ userId: user.id, limit: 100 });
     return NextResponse.json(history);
   } catch {
-    return NextResponse.json([]);
+    return NextResponse.json({ error: "history_failed" }, { status: 503 });
   }
 }

@@ -1,7 +1,7 @@
 import type Stripe from "stripe";
 import { stripe, isBillingInterval } from "./stripe";
 import { db } from "./db";
-import { getPlanLimits, isPlanKey, isTrialing, type BillingInterval } from "./plans";
+import { getPlanLimits, isPlanKey, isTrialing, limitsForUser, tokensAfterPlanSwitch, type BillingInterval } from "./plans";
 import { trackEvent } from "./events";
 
 /**
@@ -31,13 +31,16 @@ export async function upgradeUser(
   // Switching plan mid-trial keeps the remaining trial searches (no refills by toggling plans).
   const refill = (planChanged && !(trialing && wasTrialing)) || Boolean(opts.fromCheckout) || trialing !== wasTrialing || !user?.stripeSubscriptionId;
   const limits = getPlanLimits(planConfig.plan, version, trialing);
+  // A paid plan changed in place (same subscription, no trial involved): keep what was used.
+  const inPlaceSwitch = Boolean(user) && planChanged && !opts.fromCheckout && !trialing && !wasTrialing && user!.stripeSubscriptionId === subscriptionId;
+  const tokens = inPlaceSwitch ? tokensAfterPlanSwitch(user!.tokens, limitsForUser(user!).searches, limits.searches) : limits.searches;
 
   await db.user.update({
     where: { clerkId },
     data: {
       plan: planConfig.plan,
       stripe_subscription_id: subscriptionId,
-      ...(refill ? { tokens: limits.searches, tokens_reset_at: new Date().toISOString() } : {}),
+      ...(inPlaceSwitch ? { tokens } : refill ? { tokens, tokens_reset_at: new Date().toISOString() } : {}),
     },
   });
   if (planChanged && user?.pricingVersion === "v1") {

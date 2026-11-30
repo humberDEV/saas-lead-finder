@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useUser } from "@clerk/nextjs";
 import { Bookmark, ChevronLeft, ChevronRight, FileText, Handshake, Plus, Search, Settings2, Sun } from "lucide-react";
 import { useSidebar } from "./SidebarContext";
@@ -43,8 +43,9 @@ function SearchMeter({ left, limit }: { left: number; limit: number }) {
 
 export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const t = useTranslations("appNav");
+  const locale = useLocale();
   const { user } = useUser();
-  const { credits, bonusTokens, plan, limits, trial, triggerNewSearch } = useSidebar();
+  const { credits, bonusTokens, plan, limits, trial, triggerNewSearch, searchWorkspace } = useSidebar();
   const router = useRouter();
   const pathname = usePathname();
   const displayName = user?.firstName || user?.username || "";
@@ -52,8 +53,9 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const trialDaysLeft = trial.endsAt ? Math.max(0, Math.ceil((new Date(trial.endsAt).getTime() - Date.now()) / 86_400_000)) : null;
 
   const newSearch = () => {
+    searchWorkspace.current = null;
     if (pathname.includes("/search")) triggerNewSearch();
-    else router.push("/search");
+    else router.push(`/${locale}/search`);
   };
 
   const item = (active: boolean) =>
@@ -65,7 +67,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
     <aside className={`${isOpen ? "w-60" : "w-[72px]"} flex h-dvh shrink-0 flex-col bg-canvas transition-[width] duration-200 ease-out`}>
       <div className={`flex h-16 shrink-0 items-center ${isOpen ? "justify-between pl-6 pr-3" : "justify-center"}`}>
         {isOpen && (
-          <Link href="/dashboard" className="font-display text-[20px] font-medium tracking-[-0.02em] text-ink">
+          <Link href={`/${locale}/dashboard`} className="font-display text-[20px] font-medium tracking-[-0.02em] text-ink">
             Hunt<span className="text-accent">ly</span>
           </Link>
         )}
@@ -85,7 +87,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
         {APP_NAV.map(({ href, key, icon: Icon }) => {
           const active = isNavActive(pathname, href);
           return (
-            <Link key={href} href={href} aria-current={active ? "page" : undefined} title={!isOpen ? t(key) : undefined} aria-label={!isOpen ? t(key) : undefined} className={item(active)}>
+            <Link key={href} href={`/${locale}${href}`} prefetch={true} aria-current={active ? "page" : undefined} title={!isOpen ? t(key) : undefined} aria-label={!isOpen ? t(key) : undefined} className={item(active)}>
               <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-accent" : ""}`} strokeWidth={1.75} />
               {isOpen && <span className="truncate">{t(key)}</span>}
             </Link>
@@ -97,7 +99,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
       <div className="space-y-3 px-3 pb-4">
         {isOpen && credits !== null && (
-          <Link href="/pricing" className="block rounded-[20px] bg-surface px-4 py-3.5 transition-colors duration-150 hover:bg-surface-raised">
+          <Link href={`/${locale}/pricing`} className="block rounded-[20px] bg-surface px-4 py-3.5 transition-colors duration-150 hover:bg-surface-raised">
             <div className="flex items-baseline justify-between gap-2 text-[13px]">
               <span className="text-ink-muted">{t("searchesLeft")}</span>
               <span className="tabular-nums text-ink">{credits}<span className="text-ink-faint">/{limit}</span></span>
@@ -107,7 +109,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
             {trialDaysLeft !== null && <p className="mt-2 text-xs text-ink-faint">{t("trialLeft", { count: trialDaysLeft })}</p>}
           </Link>
         )}
-        <Link href="/settings" aria-current={isNavActive(pathname, "/settings") ? "page" : undefined} title={!isOpen ? t("settings") : undefined} className={`flex h-12 items-center gap-3 rounded-full transition-colors duration-150 ${isOpen ? "pl-1.5 pr-4" : "justify-center"} ${isNavActive(pathname, "/settings") ? "bg-surface-raised" : "hover:bg-surface"}`}>
+        <Link href={`/${locale}/settings`} aria-current={isNavActive(pathname, "/settings") ? "page" : undefined} title={!isOpen ? t("settings") : undefined} className={`flex h-12 items-center gap-3 rounded-full transition-colors duration-150 ${isOpen ? "pl-1.5 pr-4" : "justify-center"} ${isNavActive(pathname, "/settings") ? "bg-surface-raised" : "hover:bg-surface"}`}>
           {user?.imageUrl ? <img src={user.imageUrl} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-raised text-sm text-ink">{(displayName || "·").charAt(0).toUpperCase()}</span>}
           {isOpen && (
             <span className="min-w-0 flex-1">

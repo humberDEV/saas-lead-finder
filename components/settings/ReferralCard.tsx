@@ -36,15 +36,15 @@ function CopyRow({
 
   return (
     <div className="space-y-1.5">
-      <p className="text-[11px] font-medium text-zinc-500">{label}</p>
+      <p className="text-[11px] font-medium text-ink-muted">{label}</p>
       <div className="flex gap-2">
-        <div className="flex min-h-10 flex-1 min-w-0 items-center truncate rounded-md border border-neutral-800 bg-[#0b0d0f] px-3 font-mono text-xs text-zinc-300">
+        <div className="flex min-h-10 flex-1 min-w-0 items-center truncate rounded-[12px] border border-line bg-canvas px-3  text-xs text-ink-muted">
           {value}
         </div>
         <button
           type="button"
           onClick={copy}
-          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-neutral-700 px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-neutral-500 hover:text-white"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[12px] border border-line px-3 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-ink"
         >
           {copied ? <CopyCheck className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
           {copied ? copiedLabel : copyLabel}
@@ -66,7 +66,7 @@ export function ReferralCard() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         setData(d);
-        refreshCredits();
+
       })
       .catch(() => null)
       .finally(() => setLoading(false));
@@ -79,8 +79,8 @@ export function ReferralCard() {
   if (loading) {
     return (
       <div className="px-5 py-6 animate-pulse space-y-3">
-        <div className="h-4 w-2/3 rounded bg-neutral-800" />
-        <div className="h-10 rounded-xl bg-neutral-800" />
+        <div className="h-4 w-2/3 rounded bg-line" />
+        <div className="h-10 rounded-[20px] bg-line" />
       </div>
     );
   }
@@ -88,26 +88,26 @@ export function ReferralCard() {
   if (!data?.referralUrl || !data.referralCode) return null;
 
   return (
-    <div className="space-y-5 px-5 py-5">
+    <div className="space-y-5 pt-5">
       {data.canClaimReferral ? (
-        <div className="space-y-3 rounded-md border border-neutral-700 bg-[#1e2225] p-4">
+        <div className="space-y-3">
           <div className="flex gap-2.5">
-            <Ticket className="mt-0.5 h-4 w-4 shrink-0 text-indigo-300" />
+            <Ticket className="mt-0.5 h-4 w-4 shrink-0 text-accent-ink" />
             <div>
-              <p className="text-sm font-medium text-white">{tClaim("title")}</p>
-              <p className="text-xs text-zinc-500 mt-1">{tClaim("desc")}</p>
+              <p className="text-sm font-medium text-ink">{tClaim("title")}</p>
+              <p className="text-xs text-ink-muted mt-1">{tClaim("desc")}</p>
             </div>
           </div>
           <ReferralClaimForm
             compact
-            onSuccess={() => load()}
+            onSuccess={() => { refreshCredits(); load(); }}
           />
         </div>
       ) : null}
 
       <div>
-        <p className="text-sm font-medium text-white">{tInvite("title")}</p>
-        <p className="mt-1 text-xs leading-relaxed text-zinc-500">{tInvite("desc")}</p>
+        <p className="text-sm font-medium text-ink">{tInvite("title")}</p>
+        <p className="mt-1 text-xs leading-relaxed text-ink-muted">{tInvite("desc")}</p>
       </div>
 
       <div className="space-y-3">
@@ -125,7 +125,7 @@ export function ReferralCard() {
         />
       </div>
 
-      <div className="grid grid-cols-3 divide-x divide-neutral-800 border-y border-neutral-800 py-3">
+      <div className="grid grid-cols-3 divide-x divide-line border-y border-line py-3">
         <StatBox icon={Users} label={tInvite("statInvited")} value={data.stats.total} />
         <StatBox icon={UserCheck} label={tInvite("statPending")} value={data.stats.pending} />
         <StatBox
@@ -137,16 +137,16 @@ export function ReferralCard() {
       </div>
 
       {data.bonusTokens > 0 ? (
-        <p className="text-xs font-medium tabular-nums text-indigo-300">
+        <p className="text-xs font-medium tabular-nums text-accent-ink">
           {tInvite("bonusBalance", { count: data.bonusTokens })}
         </p>
       ) : null}
 
       {data.hasReferrer ? (
-        <p className="text-xs font-medium text-indigo-300">{tInvite("linkedNote")}</p>
+        <p className="text-xs font-medium text-accent-ink">{tInvite("linkedNote")}</p>
       ) : null}
 
-      <p className="text-[11px] text-zinc-600 leading-relaxed">{tInvite("finePrint")}</p>
+      <p className="text-[11px] text-ink-faint leading-relaxed">{tInvite("finePrint")}</p>
     </div>
   );
 }
@@ -164,11 +164,11 @@ function StatBox({
 }) {
   return (
     <div className="px-2.5 text-center">
-      <Icon className={`mx-auto mb-1 h-3.5 w-3.5 ${highlight ? "text-indigo-300" : "text-zinc-600"}`} />
-      <p className={`text-base font-semibold tabular-nums ${highlight ? "text-indigo-300" : "text-zinc-200"}`}>
+      <Icon className={`mx-auto mb-1 h-3.5 w-3.5 ${highlight ? "text-accent-ink" : "text-ink-faint"}`} />
+      <p className={`text-base font-medium tabular-nums ${highlight ? "text-accent-ink" : "text-ink"}`}>
         {value}
       </p>
-      <p className="mt-0.5 text-[10px] leading-tight text-zinc-500">
+      <p className="mt-0.5 text-[10px] leading-tight text-ink-muted">
         {label}
       </p>
     </div>

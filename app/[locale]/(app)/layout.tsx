@@ -1,3 +1,6 @@
+import { headers } from "next/headers";
+import { appSession } from "@/lib/app-session";
+import { LeadsProvider } from "@/hooks/useLeads";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { getOrCreateUser } from "@/lib/tokens";
@@ -17,8 +20,8 @@ export default async function AppLayout({
   if (!hasAppAccess(user)) redirect("/start");
 
   return (
-    <SidebarProvider>
-      <AppShell>{children}</AppShell>
+    <SidebarProvider initial={appSession(user, headers())}>
+      <LeadsProvider><AppShell>{children}</AppShell></LeadsProvider>
     </SidebarProvider>
   );
 }

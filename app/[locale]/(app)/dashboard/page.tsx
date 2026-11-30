@@ -1,13 +1,14 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useUser } from "@clerk/nextjs";
 import { ArrowRight, MessageCircle, Phone, Search, X } from "lucide-react";
 import { useSidebar } from "../SidebarContext";
 import { useLeads } from "@/hooks/useLeads";
+import { useSearchHistory } from "@/hooks/useSearchHistory";
 import { useMessages } from "@/hooks/useMessages";
 import ScoreNote from "@/components/ScoreNote";
 import StreakCard from "@/components/today/StreakCard";
@@ -19,7 +20,6 @@ import { TemplatesDialog } from "@/components/crm/TemplatesDialog";
 import { UpgradePrompt } from "@/components/crm/UpgradePrompt";
 import { cityFromAddress, isDueToday, isOpenStatus, normalizeStatus, touchLead, type Lead } from "@/components/crm/crm-constants";
 
-type RecentSearch = { id: string; niche: string; city: string; result_count: number; created_at: string };
 
 export default function TodayPage() {
   return <Suspense fallback={null}><Today /></Suspense>;
@@ -44,15 +44,14 @@ function Today() {
   const [session, setSession] = useState<Lead[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [showTemplates, setShowTemplates] = useState(false);
-  const [recent, setRecent] = useState<RecentSearch[]>([]);
+  const { history } = useSearchHistory();
+  const recent = history.slice(0, 6);
   const [niche, setNiche] = useState("");
   const [city, setCity] = useState("");
   const [welcome, setWelcome] = useState(params.get("welcome") === "1");
   const autoCall = useRef(params.get("call") === "1");
 
-  useEffect(() => {
-    fetch("/api/history").then((r) => (r.ok ? r.json() : [])).then((rows) => Array.isArray(rows) && setRecent(rows.slice(0, 6))).catch(() => {});
-  }, []);
+
 
   const now = new Date();
   const name = user?.firstName ?? "";

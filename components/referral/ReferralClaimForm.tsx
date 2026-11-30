@@ -53,7 +53,7 @@ export function ReferralClaimForm({ onSuccess, compact }: ReferralClaimFormProps
 
   if (success) {
     return (
-      <p className="text-sm text-emerald-400 font-semibold text-center py-2">{t("success")}</p>
+      <p className="text-sm text-success text-center py-2">{t("success")}</p>
     );
   }
 
@@ -69,20 +69,20 @@ export function ReferralClaimForm({ onSuccess, compact }: ReferralClaimFormProps
         placeholder={t("placeholder")}
         autoComplete="off"
         spellCheck={false}
-        className={`w-full font-mono uppercase tracking-wider text-white bg-black/40 border rounded-xl px-3.5 text-sm placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-violet-500/40 focus:border-violet-500/50 ${
-          error ? "border-red-500/40" : "border-neutral-800"
-        } ${compact ? "py-2.5" : "py-3"}`}
+        className={`w-full min-h-12 text-ink bg-canvas border rounded-[14px] px-3.5 text-base placeholder:text-ink-faint focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+          error ? "border-danger" : "border-line"
+        }`}
       />
-      {error ? <p className="text-xs text-red-400 font-medium">{error}</p> : null}
+      {error ? <p className="text-xs text-danger">{error}</p> : null}
       <button
         type="submit"
         disabled={!code.trim() || loading}
-        className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
+        className="w-full inline-flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-on-accent text-sm font-medium transition-colors duration-150"
       >
         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
         {t("submit")}
       </button>
-      <p className="text-[11px] text-zinc-600 leading-relaxed text-center">{t("hint")}</p>
+      <p className="text-[11px] text-ink-faint leading-relaxed text-center">{t("hint")}</p>
     </form>
   );
 }

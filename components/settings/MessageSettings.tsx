@@ -45,7 +45,7 @@ export function MessageSettings() {
   );
 
   return (
-    <div className="space-y-6 px-5 py-5">
+    <div className="space-y-6 pt-5">
       <div>
         <label htmlFor="sender-name" className="text-sm font-medium text-ink">{t("name")}</label>
         <p className="mt-1 text-xs text-ink-faint">{t("nameHint")}</p>
@@ -89,7 +89,7 @@ export function MessageSettings() {
         </div>
       </div>
 
-      <div className="rounded-[22px] bg-canvas p-5">
+      <div className="rounded-[20px] bg-canvas p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-ink-muted">{t("preview")}</p>
           <div className="flex items-center gap-3">

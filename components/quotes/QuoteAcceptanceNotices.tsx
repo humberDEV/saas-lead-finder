@@ -30,6 +30,7 @@ export function QuoteAcceptanceNotices({ celebrate }: { celebrate?: () => void }
     quoteRequest<Acceptance[]>(`${path}?surface=${surface}`, { signal: controller.signal }).then(async (pending) => {
       if (controller.signal.aborted || !pending.length) return;
       setQuotes(pending);
+      if (celebrate) window.dispatchEvent(new Event("huntly:leads"));
       if (celebrate) {
         const { count } = await quoteRequest<{ count: number }>(path, {
           method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,

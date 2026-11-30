@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Settings2 } from "lucide-react";
 import { APP_NAV, isNavActive } from "./Sidebar";
 
 export default function MobileNav() {
   const pathname = usePathname();
   const t = useTranslations("appNav");
+  const locale = useLocale();
   const tabs = [...APP_NAV, { href: "/settings", key: "settings", icon: Settings2 } as const];
 
   return (
@@ -19,7 +20,7 @@ export default function MobileNav() {
           {tabs.map(({ href, key, icon: Icon }) => {
             const active = isNavActive(pathname, href);
             return (
-              <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 transition-colors duration-150 active:opacity-70 ${active ? "text-ink" : "text-ink-faint"}`}>
+              <Link key={href} href={`/${locale}${href}`} prefetch={true} aria-current={active ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 transition-colors duration-150 active:opacity-70 ${active ? "text-ink" : "text-ink-faint"}`}>
                 <span className={`inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150 ${active ? "bg-surface-raised" : ""}`}>
                   <Icon className={`h-[18px] w-[18px] ${active ? "text-accent" : ""}`} strokeWidth={1.75} />
                 </span>

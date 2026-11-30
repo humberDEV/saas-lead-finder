@@ -6,6 +6,9 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const nextConfig = {
   // Allows production checks while a local dev server uses the default .next.
   distDir: process.env.HUNTLY_NEXT_DIST_DIR ?? ".next",
+  // App sections render their data on the client, so a visited section can be shown again
+  // straight from the router cache instead of asking the server on every tab change.
+  experimental: { staleTimes: { dynamic: 180, static: 300 } },
   async redirects() {
     return [
       // Demos were retired: old links sent to businesses land on the home page.

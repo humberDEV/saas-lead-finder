@@ -146,15 +146,19 @@ export async function POST(request: Request) {
         }
         await rewardReferral(user.id).catch(() => {});
 
-        const limit = limitsForUser({ ...user, trialEndsAt: null }).searches;
-        await db.user.update({
-          where: { clerkId: user.clerkId },
-          data: {
-            tokens: limit,
-            tokens_reset_at: new Date().toISOString(),
-          },
-        });
-        await trackEvent(user.id, "tokens_reset", { plan: user.plan, tokens: limit }).catch(() => {});
+        // A plan or interval change mid-period (prorated invoice) is not a new allowance:
+        // /api/stripe/switch-plan already kept the searches used. Only renewals refill.
+        if (invoice.billing_reason !== "subscription_update") {
+          const limit = limitsForUser({ ...user, trialEndsAt: null }).searches;
+          await db.user.update({
+            where: { clerkId: user.clerkId },
+            data: {
+              tokens: limit,
+              tokens_reset_at: new Date().toISOString(),
+            },
+          });
+          await trackEvent(user.id, "tokens_reset", { plan: user.plan, tokens: limit }).catch(() => {});
+        }
         await trackEvent(user.id, "payment_recovered", {
           invoiceId: invoice.id,
           amountPaid: invoice.amount_paid,

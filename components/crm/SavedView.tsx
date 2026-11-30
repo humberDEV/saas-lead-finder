@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, CalendarClock, Download, Lock, MessageCircle, MessageSquareText, Phone, PhoneCall, Plus, Search, X } from "lucide-react";

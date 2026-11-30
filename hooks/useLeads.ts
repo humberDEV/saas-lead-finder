@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useSidebar } from "@/app/[locale]/(app)/SidebarContext";
 import { normalizeStatus, type Lead, type MessageTemplate } from "@/components/crm/crm-constants";
 import type { LeadPatch } from "@/components/crm/CrmLeadDetail";
@@ -9,7 +9,7 @@ import type { LeadPatch } from "@/components/crm/CrmLeadDetail";
  * Saved leads + Pro templates, with optimistic patches. Shared by Hoy, Leads and Pipeline.
  * `patchLead` resolves to an error code ("lead_cap", "pro_required"…) or null.
  */
-export function useLeads() {
+function useLeadState() {
   const { limits } = useSidebar();
   const proCrm = Boolean(limits?.proCrm);
   const ready = limits !== null;
@@ -17,6 +17,13 @@ export function useLeads() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
+
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const invalidate = () => setVersion((value) => value + 1);
+    window.addEventListener("huntly:leads", invalidate);
+    return () => window.removeEventListener("huntly:leads", invalidate);
+  }, []);
 
   useEffect(() => {
     if (!ready) return;
@@ -31,7 +38,7 @@ export function useLeads() {
       .catch((reason) => { if (reason.name !== "AbortError") setError(true); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [ready]);
+  }, [ready, version]);
 
   useEffect(() => {
     if (!proCrm) return;
@@ -87,4 +94,17 @@ export function useLeads() {
   }, []);
 
   return { leads, setLeads, loading: loading || !ready, error, templates, setTemplates, patchLead, markActivity, deleteLead, proCrm };
+}
+
+const LeadsContext = createContext<ReturnType<typeof useLeadState> | null>(null);
+
+/** Keeps loaded CRM data and optimistic edits alive while navigating app sections. */
+export function LeadsProvider({ children }: { children: ReactNode }) {
+  return createElement(LeadsContext.Provider, { value: useLeadState() }, children);
+}
+
+export function useLeads() {
+  const context = useContext(LeadsContext);
+  if (!context) throw new Error("useLeads requires LeadsProvider");
+  return context;
 }

@@ -54,7 +54,7 @@ export function PickerWheelOverlay({
                 return (
                   <div
                     key={`${label}-${i}`}
-                    className="flex shrink-0 items-center px-4 text-sm font-medium text-slate-100"
+                    className="flex shrink-0 items-center px-4 text-sm font-medium text-ink"
                     style={{ height: itemHeight }}
                   >
                     <span className="truncate">{label}</span>
@@ -62,7 +62,7 @@ export function PickerWheelOverlay({
                 );
               })}
             </motion.div>
-          <span className="absolute right-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-indigo-400" aria-hidden />
+          <span className="absolute right-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-accent" aria-hidden />
         </div>
       ) : (
         children

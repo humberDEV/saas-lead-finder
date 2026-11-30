@@ -135,6 +135,7 @@ export function QuoteEditor({ id }: { id: string }) {
       });
       setData((current) => current && { ...current, quote: next.quote });
       setLines(next.quote.items.map((item, index) => ({ ...item, key: lines[index]?.key ?? lineKey.current++ })));
+      if (["send", "negotiate", "lost"].includes(action)) window.dispatchEvent(new Event("huntly:leads"));
       setDirty(false);
       setConfirmRevision(false);
       setNotice(t(`feedback.${action}`));

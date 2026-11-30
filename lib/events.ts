@@ -12,6 +12,7 @@ export type ProductEvent =
   | "subscription_started"
   | "subscription_cancelled"
   | "plan_changed"
+  | "plan_change_payment_failed"
   | "tokens_reset"
   | "payment_failed"
   | "payment_failed_email_sent"

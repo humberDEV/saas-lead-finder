@@ -6,6 +6,7 @@ import { ArrowRight, FileText } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatQuoteMoney, quoteTotals, type Quote, type QuoteStatus } from "@/lib/quotes/model";
 import { quoteHeading, quoteLink, quoteRequest, quoteSecondary } from "./quote-ui";
+import { useSidebar } from "@/app/[locale]/(app)/SidebarContext";
 
 type Row = Pick<Quote, "id" | "number" | "title" | "status" | "items" | "discount" | "taxRate" | "currency" | "createdAt"> & { customerName: string };
 const filters = ["all", "draft", "sent", "accepted"] as const;
@@ -18,18 +19,22 @@ const statusColor: Record<QuoteStatus, string> = {
 export function QuoteList() {
   const t = useTranslations("quotes");
   const locale = useLocale();
-  const [all, setAll] = useState<Row[] | null>(null);
+  const { sectionCache } = useSidebar();
+  const [all, setAll] = useState<Row[] | null>((sectionCache.current.quotes as Row[] | undefined) ?? null);
   const [filter, setFilter] = useState<Filter>("all");
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    quoteRequest<Row[]>("/api/quotes", { signal: controller.signal }).then(setAll).catch((err: Error) => {
+    quoteRequest<Row[]>("/api/quotes", { signal: controller.signal }).then((rows) => {
+      sectionCache.current.quotes = rows;
+      setAll(rows);
+    }).catch((err: Error) => {
       if (!controller.signal.aborted) setError(err.message);
     });
     return () => controller.abort();
-  }, [retry]);
+  }, [retry, sectionCache]);
 
   const rows = all?.filter((row) => filter === "all" || row.status === filter ||
     (filter === "sent" && ["viewed", "rejected", "expired"].includes(row.status)));
@@ -48,7 +53,9 @@ export function QuoteList() {
         {error ? <div className="space-y-3">
           <p role="alert" className="text-ink-muted">{t(error === "unavailable" ? "errors.unavailable" : "errors.load")}</p>
           <button type="button" className={quoteSecondary} onClick={() => { setError(""); setRetry((n) => n + 1); }}>{t("retry")}</button>
-        </div> : !rows ? <p role="status" className="text-ink-muted">{t("loading")}</p> : (
+        </div> : !rows ? <div role="status" aria-label={t("loading")} className="space-y-2">
+          {[0, 1, 2].map((key) => <div key={key} className="h-20 animate-pulse rounded-[24px] bg-surface motion-reduce:animate-none" />)}
+        </div> : (
           <>
             <fieldset className="mb-5 flex flex-wrap gap-2">
               <legend className="sr-only">{t("list.filter")}</legend>

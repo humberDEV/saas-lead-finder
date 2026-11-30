@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, lazy, Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import ScoreNote from "@/components/ScoreNote";
 import {
   MapPin, Star, Phone, MessageCircle,
@@ -24,17 +24,24 @@ import {
   suggestAlternateNiches,
   type SearchResultInsights,
 } from "@/lib/search-result-insights";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useTranslations, useLocale } from "next-intl";
 import type { Place } from "@/types";
 import { useSidebar } from "../SidebarContext";
 import CITIES, { CITIES_EN } from "@/lib/cities";
+import { quoteHeading, quotePrimary, quoteSecondary, quoteInput } from "@/components/quotes/quote-ui";
 import { countLeadOpportunities } from "@/lib/count-opportunities";
 
 const MapPickerModal = lazy(() => import("@/components/MapPickerModal"));
 
-const searchFieldClass =
-  "w-full bg-black/30 border border-neutral-800/80 text-slate-100 rounded-xl px-4 py-3 text-sm font-medium placeholder:text-slate-600 focus:outline-none focus:border-indigo-500/45 focus:shadow-[0_0_14px_rgba(99,102,241,0.12)] transition-all";
+/**
+ * A search keeps running if the user leaves Buscar. When they come back while it is still
+ * running, the new page waits for it and shows its results (kept in the shared workspace).
+ * Resolves to the error message, or null.
+ */
+let inFlightSearch: Promise<string | null> | null = null;
+
+const searchFieldClass = quoteInput;
 
 function CardIconAction({
   label,
@@ -50,7 +57,7 @@ function CardIconAction({
   className?: string;
 }) {
   const base =
-    "inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-neutral-800 px-3 text-xs font-medium text-zinc-400 hover:border-neutral-600 hover:text-white transition-colors";
+    "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-ink-muted hover:border-accent hover:text-ink transition-colors";
 
   if (href) {
     return (
@@ -96,117 +103,11 @@ function useTimeAgo() {
   };
 }
 
-interface PaywallStats {
-  noWebsiteFound: number;
-  contactableLeads: number;
-  whatsappCount: number;
-  searchesThisMonth: number;
-  totalSearches: number;
-}
-
-import { PAID_PLANS, PLANS, TRIAL_DAYS, pricePerMonth, type BillingInterval, type PlanKey } from "@/lib/plans";
-import BillingToggle from "@/components/pricing/BillingToggle";
-
-function PaywallModal({ onClose, source = "default" }: { onClose: () => void; source?: "default" | "message" }) {
-  const t = useTranslations("planCards");
-  const tf = useTranslations("appPricing.plans");
-  const tErr = useTranslations("appPricing");
-  const { trial } = useSidebar();
-  const [interval, setBilling] = useState<BillingInterval>("monthly");
-  const [selected, setSelected] = useState<PlanKey>("pro");
-  const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  async function startCheckout() {
-    setLoading(true);
-    setFailed(false);
-    try {
-      const res = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planKey: selected, interval, source: source === "message" ? "paywall_message" : "paywall_search" }),
-      });
-      const data = await res.json();
-      if (data.url) window.location.href = data.url;
-      else { setLoading(false); setFailed(true); }
-    } catch {
-      setLoading(false);
-      setFailed(true);
-    }
-  }
-
-  const amount = interval === "annual" ? PLANS[selected].priceAnnual * 12 : PLANS[selected].priceMonthly;
-
-  return (
-    <div>
-      <h2 className="pr-8 font-display text-[26px] font-medium leading-tight text-ink">
-        {source === "message" ? t("paywallMessageTitle") : trial.eligible ? t("paywallTitle", { days: TRIAL_DAYS }) : t("paywallTitleNoTrial")}
-      </h2>
-      <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{t("paywallBody")}</p>
-
-      <BillingToggle value={interval} onChange={setBilling} tone="canvas" className="mt-5" />
-
-      <div role="radiogroup" aria-label={t("choosePlan")} className="mt-4 space-y-2">
-        {PAID_PLANS.map((key) => {
-          const active = selected === key;
-          const first = (tf.raw(`${key}.features`) as string[])[0];
-          return (
-            <button
-              key={key}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => setSelected(key)}
-              className={`flex w-full items-center gap-4 rounded-[20px] px-4 py-3.5 text-left transition-colors duration-150 ${active ? "bg-accent-soft" : "bg-canvas hover:bg-surface-raised"}`}
-            >
-              <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${active ? "border-accent" : "border-line"}`} aria-hidden>
-                {active && <span className="h-2.5 w-2.5 rounded-full bg-accent" />}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2 text-[15px] text-ink">
-                  {PLANS[key].displayName}
-                  {key === "pro" && <span className="text-xs text-accent-ink">{t("popular")}</span>}
-                </span>
-                <span className="mt-0.5 block truncate text-[13px] text-ink-muted">{first}</span>
-              </span>
-              <span className="shrink-0 text-right">
-                <span className="font-display text-xl font-medium tabular-nums text-ink">${pricePerMonth(key, interval)}</span>
-                <span className="text-[13px] text-ink-muted">{t("perMonth")}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <button
-        type="button"
-        onClick={startCheckout}
-        disabled={loading}
-        data-ml-goal="checkout_click"
-        data-ml-goal-plan={selected}
-        className="group mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 text-[15px] font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60"
-      >
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (
-          <>
-            {trial.eligible ? t("ctaTrial", { days: TRIAL_DAYS }) : t("continueWith", { plan: PLANS[selected].displayName })}
-            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.75} />
-          </>
-        )}
-      </button>
-      {failed && <p role="alert" className="mt-2 text-center text-sm text-danger">{tErr("error")}</p>}
-      {trial.eligible && <p className="mt-3 text-center text-[13px] leading-relaxed text-ink-faint">{t("todayPay", { day: TRIAL_DAYS + 1, amount })}</p>}
-
-      <div className="mt-4 text-center">
-        <Link href="/pricing" onClick={onClose} className="text-sm text-ink-muted transition-colors duration-150 hover:text-ink">
-          {t("viewAll")}
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 export default function Dashboard() {
   const t = useTranslations("dashboard");
+  const tw = useTranslations("searchWorkspace");
+  const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const tResults = useTranslations("dashboard.results");
   const tSearch = useTranslations("dashboard.search");
   const tUpgrade = useTranslations("dashboard.upgrade");
@@ -220,7 +121,9 @@ export default function Dashboard() {
 
   const {
     credits,
-    plan,
+    bonusTokens,
+    searchWorkspace,
+    refreshCredits,
     decrementCredits,
     refreshHistory,
     pendingHistoryId,
@@ -233,38 +136,16 @@ export default function Dashboard() {
   const prefilledNiche = searchParams.get("niche");
   const prefilledCity = searchParams.get("city");
   const [showUpgradeBanner, setShowUpgradeBanner] = useState(justUpgraded);
-  const [upgradedPlan, setUpgradedPlan] = useState<string | null>(null);
 
-  // Poll /api/credits every 2s until plan changes (max 15s) after upgrade
-  const { credits: sidebarCredits, plan: sidebarPlan } = useSidebar();
+
   useEffect(() => {
-    if (!justUpgraded) return;
-    let attempts = 0;
-    const interval = setInterval(async () => {
-      attempts++;
-      try {
-        const res = await fetch("/api/credits");
-        const data = await res.json();
-        if (data.plan && data.plan !== "free") {
-          setUpgradedPlan(data.plan);
-          clearInterval(interval);
-          if (typeof window !== "undefined" && (window as any).gtag) {
-            (window as any).gtag("event", "conversion", {
-              send_to: "AW-18141614708/yajWCMu8sqgcEPSkzMpD",
-              transaction_id: "",
-            });
-          }
-        }
-      } catch {}
-      if (attempts >= 8) clearInterval(interval);
-    }, 2000);
-    return () => clearInterval(interval);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (justUpgraded) refreshCredits();
+  }, [justUpgraded, refreshCredits]);
 
-  const [niche, setNiche] = useState(VALIDATED_NICHES[0]);
-  const [customNiche, setCustomNiche] = useState("");
-  const [city, setCity] = useState("");
+  const savedSearch = searchWorkspace.current;
+  const [niche, setNiche] = useState(savedSearch?.niche ?? VALIDATED_NICHES[0]);
+  const [customNiche, setCustomNiche] = useState(savedSearch?.customNiche ?? "");
+  const [city, setCity] = useState(savedSearch?.city ?? "");
 
   // Pre-fill from query params (e.g. from dashboard recommendations)
   useEffect(() => {
@@ -284,27 +165,27 @@ export default function Dashboard() {
   }, []);
   const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [hasSearched, setHasSearched] = useState(false);
+  const [hasSearched, setHasSearched] = useState(savedSearch?.hasSearched ?? false);
   const autocompleteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cityInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [results, setResults] = useState<Place[]>([]);
-  const [hiddenIndexes, setHiddenIndexes] = useState<number[]>([]);
+  const [results, setResults] = useState<Place[]>(savedSearch?.results ?? []);
+  const [hiddenIndexes, setHiddenIndexes] = useState<number[]>(savedSearch?.hiddenIndexes ?? []);
   const [leadCapBlocked, setLeadCapBlocked] = useState(false);
   const tPro = useTranslations("crmPro");
-  const [expandedMessageIndexes, setExpandedMessageIndexes] = useState<number[]>([]);
-  const [expandedCardIndexes, setExpandedCardIndexes] = useState<number[]>([]);
+  const [expandedMessageIndexes, setExpandedMessageIndexes] = useState<number[]>(savedSearch?.expandedMessages ?? []);
+  const [expandedCardIndexes, setExpandedCardIndexes] = useState<number[]>(savedSearch?.expandedCards ?? []);
   const [searchFeedback, setSearchFeedback] = useState<SearchFeedback | null>(null);
-  const [resultInsights, setResultInsights] = useState<SearchResultInsights | null>(null);
+  const [resultInsights, setResultInsights] = useState<SearchResultInsights | null>(() => savedSearch?.results.length ? analyzeSearchResults(savedSearch.results) : null);
   const [suggestedNiches, setSuggestedNiches] = useState<string[]>([]);
-  const [lastSearchNiche, setLastSearchNiche] = useState("");
-  const [showWithWebLeads, setShowWithWebLeads] = useState(false);
+  const [lastSearchNiche, setLastSearchNiche] = useState(savedSearch?.lastSearchNiche ?? "");
+  const [showWithWebLeads, setShowWithWebLeads] = useState(savedSearch?.showWithWebLeads ?? false);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [historyContext, setHistoryContext] = useState<{ niche: string; city: string; createdAt: string } | null>(null);
-  const [currentHistoryId, setCurrentHistoryId] = useState<string | null>(null);
+  const [historyContext, setHistoryContext] = useState<{ niche: string; city: string; createdAt: string } | null>(savedSearch?.historyContext ?? null);
+  const [currentHistoryId, setCurrentHistoryId] = useState<string | null>(savedSearch?.historyId ?? null);
   // "See 20 more": page two of the same search, no extra credit.
-  const [moreQuery, setMoreQuery] = useState<{ niche: string; city: string } | null>(null);
+  const [moreQuery, setMoreQuery] = useState<{ niche: string; city: string } | null>(savedSearch?.moreQuery ?? null);
   const [loadingMore, setLoadingMore] = useState(false);
 
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -313,10 +194,52 @@ export default function Dashboard() {
   // Map picker
   const [showMapPicker, setShowMapPicker] = useState(false);
 
-  // Paywall modal
-  const [showPaywallModal, setShowPaywallModal] = useState(false);
-  const [paywallSource, setPaywallSource] = useState<"default" | "message">("default");
-  const [fakeLoading, setFakeLoading] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const autocompleteController = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    searchWorkspace.current = {
+      niche, customNiche, city, results, hiddenIndexes, hasSearched,
+      expandedMessages: expandedMessageIndexes, expandedCards: expandedCardIndexes,
+      historyContext, historyId: currentHistoryId, moreQuery, lastSearchNiche, showWithWebLeads,
+    };
+  }, [niche, customNiche, city, results, hiddenIndexes, hasSearched, expandedMessageIndexes, expandedCardIndexes,
+    historyContext, currentHistoryId, moreQuery, lastSearchNiche, showWithWebLeads, searchWorkspace]);
+
+  useEffect(() => {
+    const running = inFlightSearch;
+    if (!running) return;
+    let active = true;
+    setLoading(true);
+    setHasSearched(true);
+    running.then((message) => {
+      if (!active) return;
+      const saved = searchWorkspace.current;
+      if (message) setError(message);
+      if (saved) {
+        setResults(saved.results);
+        setResultInsights(saved.results.length ? analyzeSearchResults(saved.results) : null);
+        setCurrentHistoryId(saved.historyId);
+        setMoreQuery(saved.moreQuery);
+        setLastSearchNiche(saved.lastSearchNiche);
+      }
+      setLoading(false);
+    });
+    return () => { active = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const close = (event: MouseEvent) => {
+      if (!(event.target as HTMLElement).closest('[role="combobox"], [role="listbox"]')) setShowSuggestions(false);
+    };
+    document.addEventListener("click", close);
+    return () => {
+      document.removeEventListener("click", close);
+      autocompleteController.current?.abort();
+      if (autocompleteTimer.current) clearTimeout(autocompleteTimer.current);
+    };
+  }, []);
 
   const loadMoreResults = async () => {
     if (!moreQuery || loadingMore) return;
@@ -362,36 +285,13 @@ export default function Dashboard() {
     };
   }, []);
 
-  const triggerPaywall = (source: "default" | "message" = "default") => {
-    setPaywallSource(source);
-    if (source === "message") {
-      // Immediate open — the user already sees the lead, no need for fake loading
-      setShowPaywallModal(true);
-      fetch("/api/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event: "paywall_viewed", properties: { source: "message_lock" } }),
-      }).catch(() => {});
-    } else {
-      setFakeLoading(true);
-      setTimeout(() => {
-        setFakeLoading(false);
-        setShowPaywallModal(true);
-        fetch("/api/events", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ event: "paywall_viewed", properties: { source: "dashboard_button" } }),
-        }).catch(() => {});
-      }, 1500);
-    }
-  };
-
-
   // Watch for new search signal from sidebar button
-  const prevNewSearchVersion = useRef(0);
+  const prevNewSearchVersion = useRef(newSearchVersion);
   useEffect(() => {
     if (newSearchVersion > prevNewSearchVersion.current) {
       prevNewSearchVersion.current = newSearchVersion;
+      setHasSearched(false);
+      setResultInsights(null);
       setResults([]); setMoreQuery(null);
       setExpandedMessageIndexes([]);
       setError(null);
@@ -414,9 +314,13 @@ export default function Dashboard() {
     setExpandedMessageIndexes([]);
 
     fetch(`/api/history/${id}`)
-      .then((r) => r.json())
+      .then((r) => { if (!r.ok) throw new Error("history_failed"); return r.json(); })
       .then((data) => {
         const found = data.results ?? [];
+        if (VALIDATED_NICHES.includes(data.niche)) { setNiche(data.niche); setCustomNiche(""); }
+        else setCustomNiche(data.niche ?? "");
+        setCity(data.city ?? "");
+        setHasSearched(true);
         setResults(found);
         const insights = analyzeSearchResults(found);
         setResultInsights(insights);
@@ -453,8 +357,13 @@ export default function Dashboard() {
   ) => {
     if (e) e.preventDefault();
 
-    const finalNiche = overrideNiche ?? (customNiche || niche);
-    const finalCity = overrideCity ?? city;
+    if (loading) return;
+    if (credits !== null && credits + bonusTokens <= 0) {
+      router.push(`/${locale}/pricing?from=search_limit`);
+      return;
+    }
+    const finalNiche = (overrideNiche ?? (customNiche || niche)).trim();
+    const finalCity = (overrideCity ?? city).trim();
     if (!finalNiche || !finalCity) return;
 
     if (overrideNiche) {
@@ -480,6 +389,8 @@ export default function Dashboard() {
     setShowWithWebLeads(false);
     setLastSearchNiche(finalNiche);
 
+    let finish: (message: string | null) => void = () => {};
+    inFlightSearch = new Promise((resolve) => { finish = resolve; });
     try {
       const res = await fetch(
         `/api/search?niche=${encodeURIComponent(finalNiche)}&city=${encodeURIComponent(finalCity)}&locale=${locale}`
@@ -495,6 +406,15 @@ export default function Dashboard() {
       if (!res.ok) throw new Error(data?.error || `Error ${res.status}`);
 
       const found: Place[] = data.results || [];
+      searchWorkspace.current = {
+        niche: VALIDATED_NICHES.includes(finalNiche) ? finalNiche : "custom",
+        customNiche: VALIDATED_NICHES.includes(finalNiche) ? "" : finalNiche,
+        city: finalCity, results: found, hiddenIndexes: [], hasSearched: true,
+        expandedMessages: [], expandedCards: [], historyContext: null,
+        historyId: data.historyId ?? null,
+        moreQuery: data.hasMore ? { niche: finalNiche, city: finalCity } : null,
+        lastSearchNiche: finalNiche, showWithWebLeads: false,
+      };
       setResults(found);
       const insights = analyzeSearchResults(found);
       setResultInsights(insights);
@@ -529,9 +449,12 @@ export default function Dashboard() {
           7000
         );
       }
+      finish(null);
     } catch (err: any) {
       setError(err.message);
+      finish(err.message);
     } finally {
+      inFlightSearch = null;
       setLoading(false);
     }
   };
@@ -573,12 +496,16 @@ export default function Dashboard() {
 
   const handleCityChange = (value: string) => {
     setCity(value);
+    setActiveSuggestion(-1);
     setShowSuggestions(true);
+    autocompleteController.current?.abort();
     if (autocompleteTimer.current) clearTimeout(autocompleteTimer.current);
     if (value.length < 2) { setCitySuggestions([]); return; }
+    const controller = new AbortController();
+    autocompleteController.current = controller;
     autocompleteTimer.current = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/autocomplete?input=${encodeURIComponent(value)}`);
+        const res = await fetch(`/api/autocomplete?input=${encodeURIComponent(value)}`, { signal: controller.signal });
         const data = await res.json();
         setCitySuggestions(data.suggestions ?? []);
       } catch {}
@@ -586,10 +513,11 @@ export default function Dashboard() {
   };
 
   const selectSuggestion = (s: string) => {
+    setActiveSuggestion(-1);
     setCity(s);
     setCitySuggestions([]);
     setShowSuggestions(false);
-    cityInputRef.current?.blur();
+    cityInputRef.current?.focus();
   };
 
   const removeFromHistory = (place: Place) => {
@@ -637,6 +565,7 @@ export default function Dashboard() {
         setHiddenIndexes((prev) => prev.filter((i) => i !== index));
         return;
       }
+      window.dispatchEvent(new Event("huntly:leads"));
       removeFromHistory(place);
       const cap = data.cap as { open: number; limit: number } | undefined;
       if (cap && cap.limit > 0 && cap.open >= Math.ceil(cap.limit * 0.8)) {
@@ -665,27 +594,15 @@ export default function Dashboard() {
   const renderOpeningMessage = (place: Place, index: number) => {
     const expanded = expandedMessageIndexes.includes(index);
 
-    if (plan === "free") {
-      return (
-        <button
-          type="button"
-          onClick={() => triggerPaywall("message")}
-          className="w-full text-left text-sm text-indigo-300 hover:text-white transition-colors"
-        >
-          {tResults("messageUnlock")}
-        </button>
-      );
-    }
-
     return (
       <div>
-        <p className={`text-sm leading-relaxed text-zinc-300 ${expanded ? "" : "line-clamp-2"}`}>
+        <p className={`text-sm leading-relaxed text-ink-muted ${expanded ? "" : "line-clamp-2"}`}>
           {place.suggestedMessage}
         </p>
         <button
           type="button"
           onClick={() => toggleMessageExpand(index)}
-          className="mt-2 text-xs font-medium text-indigo-300 hover:text-white transition-colors"
+          className="mt-2 text-xs font-medium text-accent-ink hover:text-ink transition-colors"
         >
           {expanded ? tResults("messageSeeLess") : tResults("messageSeeMore")}
         </button>
@@ -693,78 +610,71 @@ export default function Dashboard() {
     );
   };
 
-  const renderPlaceCard = (place: Place, index: number, isTop: boolean, animDelay: number) => {
+  const renderPlaceCard = (place: Place, index: number) => {
     if (hiddenIndexes.includes(index)) return null;
 
-    const primaryInsight = place.scoreExplanation.split(" • ")[0];
+    const primaryInsight = (place.scoreExplanation ?? "").split(" • ")[0];
     const showContact = (place.score >= 40 || !place.has_website) && place.phone;
     const expanded = expandedCardIndexes.includes(index);
 
     return (
       <motion.div
         key={index}
-        initial={{ opacity: 0, y: 8 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, delay: Math.min(animDelay, 0.24), ease: "easeOut" }}
-        className="group rounded-lg border border-neutral-800 bg-[#141719] px-4 py-4 transition-colors hover:border-neutral-700 sm:px-5 sm:py-5"
+        transition={{ duration: 0.22, ease: "easeOut" }}
+        className="group rounded-[28px] bg-surface px-5 py-5 transition-colors duration-150 hover:bg-surface-raised sm:px-6"
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            {isTop && index < 5 && (
-              <span className="shrink-0 font-mono text-[11px] tabular-nums text-zinc-600">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-            )}
             <h2
-              className="min-w-0 text-base font-semibold leading-snug text-zinc-100"
+              className="min-w-0 text-lg font-medium leading-snug text-ink"
               title={place.name}
             >
               {place.name}
             </h2>
             <ScoreNote score={place.score} label={place.scoreLabel} />
             </div>
-            <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-zinc-500" title={place.address}>
+            <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-ink-muted" title={place.address}>
               <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
               <span className="line-clamp-2">{place.address}</span>
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-400">
-              <span className="inline-flex items-center gap-1.5"><Star className="h-3.5 w-3.5 text-zinc-500" /><strong className="font-medium text-zinc-200">{place.rating}</strong> <span className="text-zinc-500">({place.user_ratings_total} {tResults("reviews")})</span></span>
-              <span className={place.has_website ? "text-zinc-500" : "font-medium text-indigo-300"}>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted">
+              <span className="inline-flex items-center gap-1.5"><Star className="h-3.5 w-3.5 text-ink-muted" /><strong className="font-medium text-ink">{place.rating}</strong> <span className="text-ink-muted">({place.user_ratings_total} {tResults("reviews")})</span></span>
+              <span className={place.has_website ? "text-ink-muted" : "font-medium text-accent-ink"}>
                 {place.has_website ? tResults("hasWeb") : tResults("noWeb")}
               </span>
-              {place.phone && <span><span className="text-zinc-600">Tel. </span>{place.phone}</span>}
+              {place.phone && <span><span className="text-ink-faint">Tel. </span>{place.phone}</span>}
             </div>
-            {primaryInsight && <p className="mt-3 max-w-3xl border-l-2 border-indigo-500/60 pl-3 text-xs leading-relaxed text-zinc-300"><span className="mr-1.5 font-medium text-zinc-500">{tResults("whyOpportunity")}</span>{primaryInsight}</p>}
+            {primaryInsight && <p className="mt-3 max-w-3xl text-xs leading-relaxed text-ink-muted"><span className="mr-1.5 font-medium text-ink-muted">{tResults("whyOpportunity")}</span>{primaryInsight}</p>}
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2 lg:max-w-[225px] lg:justify-end">
             {place.has_whatsapp && place.phone && <button type="button" onClick={() => {
-              if (plan === "free") window.open(`https://wa.me/${place.phone!.replace(/[^0-9+]/g, "")}`, "_blank");
-              else copyAndAction(place.suggestedMessage, place.phone, "whatsapp");
-            }} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-indigo-500 px-3 text-xs font-semibold text-white hover:bg-indigo-400 transition-colors">
+              copyAndAction(place.suggestedMessage, place.phone, "whatsapp");
+            }} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover transition-colors">
               <MessageCircle className="h-3.5 w-3.5" />{tResults("waDirect")}
             </button>}
-            {place.phone && <a href={`tel:${place.phone.replace(/[^0-9+]/g, "")}`} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-neutral-700 px-3 text-xs font-medium text-zinc-200 hover:border-neutral-500 hover:text-white transition-colors">
+            {place.phone && <a href={`tel:${place.phone.replace(/[^0-9+]/g, "")}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-ink hover:border-accent hover:text-ink transition-colors">
               <Phone className="h-3.5 w-3.5" />{tResults("callDirect")}
             </a>}
-            <button type="button" onClick={() => plan === "free" ? triggerPaywall("message") : handleSaveLead(index, place)} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-neutral-700 px-3 text-xs font-medium text-zinc-300 hover:border-neutral-500 hover:text-white transition-colors">
+            <button type="button" onClick={() => handleSaveLead(index, place)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-ink-muted hover:border-accent hover:text-ink transition-colors">
               <BookmarkPlus className="h-3.5 w-3.5" />{tResults("saveShort")}
             </button>
-            <button type="button" onClick={() => setExpandedCardIndexes((prev) => expanded ? prev.filter((i) => i !== index) : [...prev, index])} aria-expanded={expanded} aria-label={expanded ? tResults("messageSeeLess") : tResults("details")} className="inline-flex h-9 items-center gap-1 rounded-md px-2 text-xs font-medium text-zinc-400 hover:text-white transition-colors">
+            <button type="button" onClick={() => setExpandedCardIndexes((prev) => expanded ? prev.filter((i) => i !== index) : [...prev, index])} aria-expanded={expanded} aria-label={expanded ? tResults("messageSeeLess") : tResults("details")} className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium text-ink-muted hover:text-ink transition-colors">
               <span>{tResults("details")}</span><ChevronDown className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`} />
             </button>
           </div>
         </div>
 
         {expanded && (
-          <div className="mt-4 border-t border-neutral-800 pt-4 sm:pl-[30px]">
+          <div className="mt-5">
             {showContact && <div className="mb-4 max-w-2xl">
-              <p className="mb-2 text-[11px] font-medium text-zinc-500">{tResults("openingMessage")}</p>
+              <p className="mb-2 text-[11px] font-medium text-ink-muted">{tResults("openingMessage")}</p>
               {renderOpeningMessage(place, index)}
             </div>}
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-neutral-800 pt-3">
-
+            <div className="flex flex-wrap items-center gap-2">
 
               <CardIconAction
                 label="Google Maps"
@@ -775,7 +685,7 @@ export default function Dashboard() {
               <CardIconAction
                 label={tResults("dismiss")}
                 onClick={() => handleDismiss(index, place)}
-                className="hover:text-red-300"
+                className="hover:text-danger"
               >
                 <Trash2 className="w-4 h-4" />
               </CardIconAction>
@@ -807,7 +717,6 @@ export default function Dashboard() {
     handleSearch(undefined, picked, city);
   };
 
-  const showFoundGlow = searchFeedback?.kind === "found";
 
   return (
     <div className="h-full flex flex-col">
@@ -844,40 +753,6 @@ export default function Dashboard() {
         dismissLabel={tResults("toastDismiss")}
       />
 
-      {/* Paywall modal */}
-      <AnimatePresence>
-        {showPaywallModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center sm:p-4"
-            onClick={(e) => { if (e.target === e.currentTarget) setShowPaywallModal(false); }}
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              role="dialog"
-              aria-modal="true"
-              className="huntly-portal relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-[28px] bg-surface p-6 shadow-float sm:p-7"
-            >
-              <button
-                type="button"
-                onClick={() => setShowPaywallModal(false)}
-                aria-label={tResults("toastDismiss")}
-                className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-faint transition-colors duration-150 hover:bg-surface-raised hover:text-ink"
-              >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-              <PaywallModal onClose={() => setShowPaywallModal(false)} source={paywallSource} />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Map picker modal */}
       {showMapPicker && (
         <Suspense fallback={null}>
@@ -897,7 +772,7 @@ export default function Dashboard() {
         ref={mainRef}
         className="flex-1 overflow-y-auto"
       >
-        <main className="max-w-6xl mx-auto w-full px-5 sm:px-8 md:px-10 py-6 md:py-9 pb-24">
+        <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-8 sm:px-6 lg:px-10">
 
           {/* Upgrade success banner */}
           <AnimatePresence>
@@ -906,238 +781,135 @@ export default function Dashboard() {
                 initial={{ opacity: 0, y: -16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="mb-8 flex items-start justify-between gap-4 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 px-5 py-4"
+                className="mb-8 flex items-start justify-between gap-4 rounded-[28px] bg-accent-soft px-5 py-4"
               >
                 <div className="flex items-center gap-3">
-                  <PartyPopper className="w-5 h-5 text-indigo-400 shrink-0" />
+                  <PartyPopper className="w-5 h-5 text-accent-ink shrink-0" />
                   <div>
-                    {upgradedPlan ? (
-                      <>
-                        <p className="text-sm font-bold text-white">
-                          {tUpgrade("planActivated", { plan: upgradedPlan })}
-                        </p>
-                        <p className="text-xs text-indigo-300 mt-0.5">
-                          {tUpgrade("fullAccess")}
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="text-sm font-bold text-white">{tUpgrade("paymentReceived")}</p>
-                        <p className="text-xs text-indigo-300 mt-0.5">
-                          {tUpgrade("activating")}
-                        </p>
-                      </>
-                    )}
+                    <p className="text-sm font-medium text-ink">{tUpgrade("paymentReceived")}</p>
+                    <p className="mt-0.5 text-xs text-accent-ink">{tUpgrade("fullAccess")}</p>
                   </div>
                 </div>
                 <button
-                  onClick={() => setShowUpgradeBanner(false)}
-                  className="text-zinc-500 hover:text-white text-lg leading-none shrink-0"
+                  aria-label={tResults("toastDismiss")} onClick={() => setShowUpgradeBanner(false)}
+                  className="text-ink-muted hover:text-ink text-lg leading-none shrink-0"
                 >
-                  ×
+                  <X size={17} aria-hidden />
                 </button>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Search form — hidden when viewing history */}
+          <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className={quoteHeading}>{tw("title")}</h1>
+              <p className="mt-2 max-w-xl text-[15px] text-ink-muted">{tw("subtitle")}</p>
+            </div>
+            <Link href={`/${locale}/history`} className={quoteSecondary}><Clock size={16} aria-hidden />{tw("history")}</Link>
+          </header>
+
           {!historyContext && (
-            <motion.div
-              animate={
-                loading
-                  ? { boxShadow: "0 0 32px rgba(99,102,241,0.14)" }
-                  : showFoundGlow
-                  ? { boxShadow: "0 0 32px rgba(16,185,129,0.12)" }
-                  : { boxShadow: "0 0 24px rgba(99,102,241,0.06)" }
-              }
-              transition={{ duration: 0.4 }}
-              className={`relative overflow-hidden rounded-2xl border backdrop-blur-xl mb-10 z-10 ${
-                loading
-                  ? "border-indigo-500/35 bg-neutral-900/50"
-                  : showFoundGlow
-                  ? "border-emerald-500/30 bg-neutral-900/50"
-                  : "border-neutral-800/70 bg-neutral-900/35"
-              }`}
-            >
-              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
-
-              <div className="p-6 md:p-7">
-                <div className="flex items-center gap-2.5 mb-6">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/20 flex items-center justify-center">
-                    <Search className="w-4 h-4 text-indigo-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white">{tSearch("extractLeads")}</p>
-                    {credits !== null && credits > 0 && (
-                      <p className="text-xs text-slate-500">
-                        {tSearch("remaining", { count: credits })}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-5 md:gap-6">
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs font-semibold text-slate-500">
-                        {tSearch("nicheLabel")}
-                      </label>
-                      <RadarPickButton
-                        label={tSearch("randomNiche")}
-                        phase={nichePicker.phase}
-                        onClick={nichePicker.roll}
-                        disabled={nichePicker.isActive}
-                      />
+            <section className="relative mb-8 rounded-[28px] bg-surface p-5 sm:p-7" aria-label={tSearch("extractLeads")}>
+              <form onSubmit={handleSearch}>
+                <div className="grid gap-5 md:grid-cols-2 md:gap-6">
+                  <div className="min-w-0">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="search-niche" className="text-sm font-medium text-ink">{tSearch("nicheLabel")}</label>
+                      <RadarPickButton label={tSearch("randomNiche")} phase={nichePicker.phase} onClick={nichePicker.roll} disabled={loading} />
                     </div>
                     <PickerWheelOverlay
-                      phase={nichePicker.phase}
-                      wheelLabels={nichePicker.wheelLabels}
-                      wheelIndex={nichePicker.wheelIndex}
-                      stepDurationMs={nichePicker.stepDurationMs}
-                      itemHeight={nichePicker.itemHeight}
-                      windowHeight={nichePicker.windowHeight}
-                      visibleRows={nichePicker.visibleRows}
-                      fieldClassName={`${searchFieldClass} appearance-none cursor-pointer`}
+                      phase={nichePicker.phase} wheelLabels={nichePicker.wheelLabels} wheelIndex={nichePicker.wheelIndex}
+                      stepDurationMs={nichePicker.stepDurationMs} itemHeight={nichePicker.itemHeight} windowHeight={nichePicker.windowHeight}
+                      visibleRows={nichePicker.visibleRows} fieldClassName={searchFieldClass}
                     >
-                      <select
-                        className={`${searchFieldClass} appearance-none cursor-pointer`}
-                        value={customNiche ? "custom" : niche}
-                        onChange={(e) => {
-                          if (e.target.value !== "custom") {
-                            setNiche(e.target.value);
-                            setCustomNiche("");
-                          } else {
-                            setNiche("custom");
-                          }
-                        }}
-                      >
-                        {VALIDATED_NICHES.map((n) => (
-                          <option key={n} value={n}>
-                            {n}
-                          </option>
-                        ))}
+                      <select id="search-niche" name="niche" className={searchFieldClass} value={customNiche ? "custom" : niche}
+                        onChange={(event) => { setNiche(event.target.value); if (event.target.value !== "custom") setCustomNiche(""); }}>
+                        {VALIDATED_NICHES.map((item) => <option key={item} value={item}>{item}</option>)}
                         <option value="custom">{tSearch("customNiche")}</option>
                       </select>
                     </PickerWheelOverlay>
-                    {(customNiche !== "" || niche === "custom") && (
-                      <input
-                        type="text"
-                        autoFocus
-                        placeholder={tSearch("customNichePlaceholder")}
-                        className={`${searchFieldClass} mt-2.5 border-indigo-500/30`}
-                        value={customNiche}
-                        onChange={(e) => setCustomNiche(e.target.value)}
-                      />
-                    )}
+                    {(customNiche !== "" || niche === "custom") && <div className="mt-3">
+                      <label htmlFor="search-custom-niche" className="mb-1 block text-sm text-ink-muted">{tw("customNiche")}</label>
+                      <input id="search-custom-niche" name="customNiche" type="text" required maxLength={100} placeholder={tSearch("customNichePlaceholder")} className={searchFieldClass}
+                        value={customNiche} onChange={(event) => setCustomNiche(event.target.value)} />
+                    </div>}
                   </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs font-semibold text-slate-500">
-                        {tSearch("zoneLabel")}
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setShowMapPicker(true)}
-                          className="text-[11px] font-medium text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
-                        >
-                          <MapPinIcon className="w-3 h-3" />
-                          {tSearch("mapPicker")}
+                  <div className="min-w-0">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                      <label htmlFor="search-city" className="text-sm font-medium text-ink">{tSearch("zoneLabel")}</label>
+                      <div className="flex items-center gap-3">
+                        <button type="button" onClick={() => setShowMapPicker(true)} className="inline-flex min-h-10 items-center gap-1.5 text-sm text-accent-ink hover:text-ink">
+                          <MapPinIcon size={15} aria-hidden />{tSearch("mapPicker")}
                         </button>
-                        <RadarPickButton
-                          label={tSearch("randomZone")}
-                          phase={cityPicker.phase}
-                          onClick={cityPicker.roll}
-                          disabled={cityPicker.isActive}
-                        />
+                        <RadarPickButton label={tSearch("randomZone")} phase={cityPicker.phase} onClick={cityPicker.roll} disabled={loading} />
                       </div>
                     </div>
                     <PickerWheelOverlay
-                      phase={cityPicker.phase}
-                      wheelLabels={cityPicker.wheelLabels}
-                      wheelIndex={cityPicker.wheelIndex}
-                      stepDurationMs={cityPicker.stepDurationMs}
-                      itemHeight={cityPicker.itemHeight}
-                      windowHeight={cityPicker.windowHeight}
-                      visibleRows={cityPicker.visibleRows}
-                      fieldClassName={searchFieldClass}
+                      phase={cityPicker.phase} wheelLabels={cityPicker.wheelLabels} wheelIndex={cityPicker.wheelIndex}
+                      stepDurationMs={cityPicker.stepDurationMs} itemHeight={cityPicker.itemHeight} windowHeight={cityPicker.windowHeight}
+                      visibleRows={cityPicker.visibleRows} fieldClassName={searchFieldClass}
                     >
                       <div className="relative">
-                        <input
-                          ref={cityInputRef}
-                          type="text"
-                          placeholder={tSearch("cityPlaceholder")}
-                          className={searchFieldClass}
-                          value={city}
-                          onChange={(e) => handleCityChange(e.target.value)}
-                          onFocus={() => citySuggestions.length > 0 && setShowSuggestions(true)}
-                          onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-                          autoComplete="off"
-                        />
-                      {showSuggestions && citySuggestions.length > 0 && (
-                        <ul className="absolute z-50 top-full left-0 right-0 mt-1.5 rounded-xl border border-neutral-800/80 bg-neutral-900/95 backdrop-blur-xl overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
-                          {citySuggestions.map((s) => (
-                            <li key={s}>
-                              <button
-                                type="button"
-                                onMouseDown={() => selectSuggestion(s)}
-                                className="w-full text-left px-4 py-2.5 text-sm text-slate-300 hover:bg-indigo-500/10 hover:text-white flex items-center gap-2 transition-colors"
-                              >
-                                <MapPin className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                                {s}
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                        <input ref={cityInputRef} id="search-city" name="city" type="text" required maxLength={200}
+                          placeholder={tSearch("cityPlaceholder")} className={searchFieldClass} value={city}
+                          onChange={(event) => handleCityChange(event.target.value)} onFocus={() => citySuggestions.length > 0 && setShowSuggestions(true)}
+                          autoComplete="off" role="combobox" aria-autocomplete="list" aria-expanded={showSuggestions && citySuggestions.length > 0}
+                          aria-controls="search-city-suggestions" aria-activedescendant={activeSuggestion >= 0 ? `search-city-option-${activeSuggestion}` : undefined}
+                          aria-describedby="search-city-hint"
+                          onKeyDown={(event) => {
+                            if (event.nativeEvent.isComposing) return;
+                            if (event.key === "Escape") { setShowSuggestions(false); setActiveSuggestion(-1); }
+                            if (citySuggestions.length && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+                              event.preventDefault();
+                              setShowSuggestions(true);
+                              setActiveSuggestion((index) => (index + (event.key === "ArrowDown" ? 1 : -1) + citySuggestions.length) % citySuggestions.length);
+                            }
+                            if (event.key === "Enter" && showSuggestions && activeSuggestion >= 0) {
+                              event.preventDefault();
+                              selectSuggestion(citySuggestions[activeSuggestion]);
+                            }
+                          }} />
+                        {showSuggestions && citySuggestions.length > 0 && <ul id="search-city-suggestions" role="listbox" aria-label={tw("citySuggestions")}
+                          className="absolute inset-x-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-[20px] border border-line bg-surface-raised p-1 shadow-float">
+                          {citySuggestions.map((suggestion, index) => <li key={suggestion} id={`search-city-option-${index}`} role="option"
+                            aria-selected={activeSuggestion === index} onMouseDown={(event) => { event.preventDefault(); selectSuggestion(suggestion); }}
+                            className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-[14px] px-3 py-2 text-sm text-ink hover:bg-line ${activeSuggestion === index ? "bg-line" : ""}`}>
+                            <MapPin size={15} className="shrink-0 text-ink-muted" aria-hidden />{suggestion}
+                          </li>)}
+                        </ul>}
                       </div>
                     </PickerWheelOverlay>
-                    <p className="text-[11px] text-slate-600 mt-2 leading-relaxed">
-                      {tSearch("cityHint")}
-                    </p>
+                    <p id="search-city-hint" className="mt-2 text-xs leading-relaxed text-ink-muted">{tSearch("cityHint")}</p>
                   </div>
                 </div>
-
-                <div className="mt-6 pt-6 border-t border-neutral-800/50">
-                  <button
-                    type="button"
-                    onClick={() => (credits === 0 ? triggerPaywall() : handleSearch())}
-                    disabled={
-                      (loading || fakeLoading) ||
-                      (credits !== 0 && ((!niche && !customNiche) || !city))
-                    }
-                    className="w-full group flex items-center justify-center gap-2.5 px-6 py-3.5 bg-white text-black hover:bg-slate-200 disabled:opacity-45 disabled:cursor-not-allowed text-sm font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(255,255,255,0.06)]"
-                  >
-                    {loading || fakeLoading ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-black/20 border-t-black rounded-full animate-spin" />
-                        {tSearch("scanning")}
-                      </>
-                    ) : (
-                      <>
-                        <Search className="w-4 h-4 group-hover:scale-105 transition-transform" />
-                        {tSearch("extractLeads")}
-                      </>
-                    )}
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+                  <p className="max-w-md text-sm text-ink-muted">
+                    {tw("allowance", { count: (credits ?? 0) + bonusTokens })}
+                    <span className="mt-1 block text-xs">{tw("costHint")}</span>
+                  </p>
+                  <button type="submit" disabled={loading || cityPicker.isActive || nichePicker.isActive} className={`${quotePrimary} min-w-44`}>
+                    {loading ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <Search size={17} aria-hidden />}
+                    {tSearch(loading ? "scanning" : "extractLeads")}
                   </button>
                 </div>
-              </div>
-            </motion.div>
+              </form>
+              {credits !== null && credits + bonusTokens === 0 && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+                <p className="text-ink-muted">{tw("limitReached")}</p>
+                <Link href={`/${locale}/pricing?from=search_limit`} className="inline-flex min-h-11 items-center gap-1 text-accent-ink hover:text-ink">{tw("comparePlans")}<ArrowRight size={15} aria-hidden /></Link>
+              </div>}
+            </section>
           )}
 
-
           {error && (
-            <div className="bg-red-500/10 text-red-400 p-4 rounded-xl text-center mb-12 border border-red-500/20 font-bold">
+            <div role="alert" className="mb-6 rounded-[24px] bg-danger/10 p-4 text-sm text-danger">
               {error}
             </div>
           )}
 
           {!loading && !error && results.length === 0 && hasSearched && !historyContext && (
-            <div className="text-center text-slate-500 my-16 p-8 border border-neutral-800/50 rounded-2xl border-dashed">
-              <Search className="w-12 h-12 mx-auto text-neutral-700 mb-4" />
-              <p className="text-lg font-medium text-slate-400">{tResults("noResultsTitle")}</p>
-              <p className="text-sm mt-2 text-zinc-600">{tResults("noResultsTip")}</p>
+            <div className="my-10 rounded-[28px] bg-surface p-8 text-center">
+              <p className="font-display text-xl font-medium text-ink">{tResults("noResultsTitle")}</p>
+              <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{tResults("noResultsTip")}</p>
             </div>
           )}
 
@@ -1145,26 +917,30 @@ export default function Dashboard() {
 
           {/* History context banner */}
           {historyContext && results.length > 0 && (
-            <div className="flex items-center justify-between gap-3 mb-6 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-              <div className="flex items-center gap-2 min-w-0">
-                <Clock className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-                <span className="text-sm text-zinc-300 font-medium truncate">
-                  {historyContext.niche} en {historyContext.city}
-                </span>
-                <span className="text-xs text-zinc-600 shrink-0">
-                  · {timeAgo(historyContext.createdAt)}
-                </span>
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-surface px-5 py-4 sm:px-6">
+              <div className="min-w-0">
+                <p className="truncate text-base text-ink">{tw("replayContext", { niche: historyContext.niche, city: historyContext.city })}</p>
+                <p className="mt-0.5 text-sm text-ink-muted">{tw("replayHint", { when: timeAgo(historyContext.createdAt) })}</p>
               </div>
               <button
+                type="button"
                 onClick={() => {
                   setResults([]); setMoreQuery(null);
                   setHistoryContext(null);
+                  setHasSearched(false);
+                  setCurrentHistoryId(null);
                   mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold shrink-0 transition-colors"
+                className={quoteSecondary}
               >
-                {tHistory("newSearch")}
+                <Search size={16} aria-hidden />{tHistory("newSearch")}
               </button>
+            </div>
+          )}
+
+          {loading && (
+            <div className="space-y-3" role="status" aria-label={tSearch("scanning")}>
+              {[0, 1, 2].map((key) => <div key={key} className="h-32 animate-pulse rounded-[28px] bg-surface motion-reduce:animate-none" />)}
             </div>
           )}
 
@@ -1196,12 +972,12 @@ export default function Dashboard() {
           {primeOpportunities.length > 0 && (
             <motion.div
               className="mb-12"
-              initial={{ opacity: 0, y: 8 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
             >
               <div className="flex items-end justify-between gap-4 mb-6">
-                <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight">
-                  <span className="text-indigo-400 tabular-nums">
+                <h2 className="text-xl md:text-2xl font-medium text-ink tracking-tight">
+                  <span className="text-accent-ink tabular-nums">
                     {primeOpportunities.filter((p) => !hiddenIndexes.includes(results.indexOf(p))).length}
                   </span>{" "}
                   {tResults("salesOpportunities")}
@@ -1209,7 +985,7 @@ export default function Dashboard() {
               </div>
               <div className="space-y-3">
                 {primeOpportunities.map((place, index) =>
-                  renderPlaceCard(place, results.indexOf(place), true, index * 0.06)
+                  renderPlaceCard(place, results.indexOf(place))
                 )}
               </div>
             </motion.div>
@@ -1217,16 +993,12 @@ export default function Dashboard() {
 
           {exploreOpportunities.length > 0 && (
             <div className="pb-4 mb-8">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="h-px bg-neutral-800/80 flex-1" />
-                <h2 className="text-[11px] font-semibold text-amber-500/80 uppercase tracking-widest">
-                  {tResults("exploreOpportunities")}
-                </h2>
-                <div className="h-px bg-neutral-800/80 flex-1" />
-              </div>
+              <h2 className="mb-5 text-lg font-medium text-ink">
+                {tResults("exploreOpportunities")}
+              </h2>
               <div className="space-y-3">
                 {exploreOpportunities.map((place, index) =>
-                  renderPlaceCard(place, results.indexOf(place), false, (primeOpportunities.length + index) * 0.06)
+                  renderPlaceCard(place, results.indexOf(place))
                 )}
               </div>
             </div>
@@ -1237,7 +1009,8 @@ export default function Dashboard() {
               <button
                 type="button"
                 onClick={() => setShowWithWebLeads((v) => !v)}
-                className="w-full flex items-center justify-center gap-2 py-3 text-xs font-semibold text-slate-500 hover:text-slate-300 border border-dashed border-neutral-800 hover:border-neutral-700 rounded-xl transition-colors"
+                aria-expanded={showWithWebLeads}
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[24px] bg-surface text-sm text-ink-muted transition-colors duration-150 hover:bg-surface-raised hover:text-ink"
               >
                 {showWithWebLeads
                   ? tResults("hideWithWeb")
@@ -1248,9 +1021,7 @@ export default function Dashboard() {
                   {withWebLeads.map((place, index) =>
                     renderPlaceCard(
                       place,
-                      results.indexOf(place),
-                      false,
-                      (primeOpportunities.length + exploreOpportunities.length + index) * 0.06
+                      results.indexOf(place)
                     )
                   )}
                 </div>
@@ -1264,7 +1035,7 @@ export default function Dashboard() {
                 type="button"
                 onClick={loadMoreResults}
                 disabled={loadingMore}
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-neutral-700 px-5 text-sm font-medium text-zinc-200 transition-colors duration-150 hover:border-neutral-500 hover:text-white disabled:opacity-60"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-ink disabled:opacity-60"
               >
                 {loadingMore ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {loadingMore ? tResults("loadingMore") : tResults("loadMore")}

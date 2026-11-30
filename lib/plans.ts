@@ -143,6 +143,14 @@ export function limitsForUser(user: { plan?: string | null; pricingVersion?: str
   return getPlanLimits(user.plan, user.pricingVersion, isTrialing(user));
 }
 
+/**
+ * Searches left after changing plan inside the same billing period. What was already used
+ * stays used, so moving between plans never refills the allowance.
+ */
+export function tokensAfterPlanSwitch(remaining: number, oldLimit: number, newLimit: number): number {
+  return Math.max(0, Math.min(newLimit, remaining + newLimit - oldLimit));
+}
+
 export function hasProCrm(plan: string | null | undefined): boolean {
   return getPlanLimits(plan).proCrm;
 }

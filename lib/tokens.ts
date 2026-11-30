@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { clerkClient } from "@clerk/nextjs/server";
 import { cookies } from "next/headers";
 import { randomUUID } from "crypto";
@@ -13,7 +14,7 @@ function generateReferralCode(): string {
  * Returns the user (creating them if needed), syncing email/name from Clerk
  * and resetting tokens if 30 days have passed. Single source of truth.
  */
-export async function getOrCreateUser(
+export const getOrCreateUser = cache(async function getOrCreateUser(
   clerkUserId: string,
   clerkProfile?: { email?: string | null; name?: string | null; referralCode?: string | null }
 ) {
@@ -132,4 +133,4 @@ export async function getOrCreateUser(
   }
 
   return user;
-}
+});

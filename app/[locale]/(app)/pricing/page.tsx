@@ -19,13 +19,12 @@ function Pricing() {
   const searchParams = useSearchParams();
   const from = searchParams.get("from");
   const focusPlan = searchParams.get("plan");
-  const { plan: currentPlan, limits, trial } = useSidebar();
+  const { plan: currentPlan, limits, trial, billingInterval, hasSubscription, refreshCredits } = useSidebar();
   const [loading, setLoading] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [result, setResult] = useState<{ plan: string; scheduled?: boolean } | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<false | "generic" | "payment">(false);
 
-  const hasPaidPlan = currentPlan !== "free";
   const currentIndex = PLAN_ORDER.indexOf((currentPlan as PlanKey) ?? "free");
   const featured: PlanKey = focusPlan === "agency" ? "agency" : focusPlan === "go" ? "go" : "pro";
 
@@ -48,29 +47,30 @@ function Pricing() {
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
-      else { setError(true); setLoading(null); }
+      else { setError("generic"); setLoading(null); }
     } catch {
-      setError(true);
+      setError("generic");
       setLoading(null);
     }
   }
 
-  async function switchPlan(planKey: PlanKey | "free") {
+  async function switchPlan(planKey: PlanKey | "free", interval: BillingInterval = billingInterval) {
     setLoading(planKey);
     setError(false);
     try {
       const res = await fetch("/api/stripe/switch-plan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planKey }),
+        body: JSON.stringify({ planKey, interval }),
       });
-      const data = await res.json();
-      if (!data.ok) throw new Error("switch_failed");
+      const data = await res.json().catch(() => null);
+      if (data?.error === "payment_failed") { setError("payment"); setConfirm(null); return; }
+      if (!data?.ok) throw new Error("switch_failed");
       setResult({ plan: planKey, scheduled: data.scheduled });
       setConfirm(null);
-      if (!data.scheduled) setTimeout(() => window.location.reload(), 1500);
+      if (!data.scheduled) refreshCredits();
     } catch {
-      setError(true);
+      setError("generic");
     } finally {
       setLoading(null);
     }
@@ -94,16 +94,20 @@ function Pricing() {
           </p>
         )}
         {limits?.legacy && <p className="mx-auto mt-6 max-w-2xl rounded-[20px] bg-accent-soft px-5 py-4 text-center text-sm leading-relaxed text-ink">{t("legacyNote", { searches: limits.searches })}</p>}
-        {error && <p role="alert" className="mt-6 text-center text-sm text-danger">{t("error")}</p>}
+        {error && <p role="alert" className="mx-auto mt-6 max-w-2xl text-center text-sm text-danger">{t(error === "payment" ? "paymentFailed" : "error")}</p>}
 
         <PlanCards
           className="mt-10"
           featured={featured}
+          defaultInterval={billingInterval}
           currentPlan={currentPlan}
           trial={trial.eligible}
           renderAction={({ plan, interval, className }) => {
-            const isCurrent = currentPlan === plan;
+            const selection = `${plan}:${interval}`;
+            const isCurrent = currentPlan === plan && billingInterval === interval;
             const isUp = PLAN_ORDER.indexOf(plan) > currentIndex;
+            const intervalOnly = currentPlan === plan;
+            const intervalName = t(interval === "annual" ? "intervalAnnual" : "intervalMonthly");
             if (isCurrent) {
               return (
                 <p className={`${className} pointer-events-none opacity-70`}>
@@ -112,19 +116,19 @@ function Pricing() {
               );
             }
             const onClick = () => {
-              if (!hasPaidPlan) return checkout(plan, interval);
-              if (confirm === plan) return switchPlan(plan);
-              setConfirm(plan);
+              if (!hasSubscription) return checkout(plan, interval);
+              if (confirm === selection) return switchPlan(plan, interval);
+              setConfirm(selection);
             };
             return (
               <button type="button" onClick={onClick} disabled={!!loading} data-ml-goal="checkout_click" data-ml-goal-plan={plan} className={`${className} disabled:opacity-60`}>
-                {loading === plan ? <Loader2 className="h-4 w-4 animate-spin" /> : confirm === plan
-                  ? (isUp ? t("confirmUpgrade") : t("confirmDowngrade", { plan: PLANS[plan].displayName }))
+                {loading === plan ? <Loader2 className="h-4 w-4 animate-spin" /> : confirm === selection
+                  ? (limits?.trialing ? t("confirmTrial") : interval !== billingInterval ? t("confirmInterval") : isUp ? t("confirmUpgrade") : t("confirmDowngrade", { plan: PLANS[plan].displayName }))
                   : (
                     <>
-                      {!hasPaidPlan
+                      {!hasSubscription
                         ? (trial.eligible ? tc("ctaTrial", { days: TRIAL_DAYS }) : t("choose", { plan: PLANS[plan].displayName }))
-                        : isUp ? t("upgrade", { plan: PLANS[plan].displayName }) : t("downgrade", { plan: PLANS[plan].displayName })}
+                        : intervalOnly ? t("switchInterval", { interval: intervalName }) : isUp ? t("upgrade", { plan: PLANS[plan].displayName }) : t("downgrade", { plan: PLANS[plan].displayName })}
                       <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/card:translate-x-0.5" strokeWidth={1.75} />
                     </>
                   )}
@@ -133,8 +137,16 @@ function Pricing() {
           }}
         />
 
+        {confirm && confirm !== "free" && (() => {
+          const [plan, interval] = confirm.split(":") as [PlanKey, BillingInterval];
+          const note = limits?.trialing ? "noteTrial" : interval !== billingInterval ? "noteInterval" : PLAN_ORDER.indexOf(plan) > currentIndex ? "noteUpgrade" : "noteDowngrade";
+          return <p role="status" className="mx-auto mt-8 max-w-2xl rounded-[20px] bg-surface px-5 py-4 text-center text-sm leading-relaxed text-ink-muted">
+            {t(note)}{limits?.legacy ? ` ${t("noteLegacy")}` : ""}
+          </p>;
+        })()}
+
         <p className="mt-8 text-center text-sm text-ink-faint">{trial.eligible ? tc("trialNote", { days: TRIAL_DAYS }) : t("priceNote")}</p>
-        {hasPaidPlan && (
+        {hasSubscription && (
           <div className="mt-4 text-center">
             <button
               type="button"

@@ -5,7 +5,7 @@ import L from "leaflet";
 import { maplibreGL } from "@maplibre/maplibre-gl-leaflet";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations, useLocale } from "next-intl";
-import { X, Loader2, MapPin, Check, Shuffle, Sparkles } from "lucide-react";
+import { X, Loader2, MapPin, Check, Shuffle } from "lucide-react";
 import CITIES, { CITIES_EN } from "@/lib/cities";
 import { usePickerWheel } from "@/components/gacha";
 
@@ -345,49 +345,44 @@ export default function MapPickerModal({ onClose, onSelect }: MapPickerModalProp
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md"
+        transition={{ duration: 0.15 }}
+        className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-6"
         onClick={(e) => {
           if (e.target === e.currentTarget && !teleporting) onClose();
         }}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full max-w-3xl rounded-2xl overflow-hidden border border-indigo-500/20 bg-neutral-950 shadow-[0_0_80px_rgba(99,102,241,0.18),0_0_120px_rgba(0,0,0,0.9)] flex flex-col"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="map-picker-title"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: "easeOut" }}
+          className="relative flex max-h-[100dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-float sm:rounded-[28px]"
         >
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-400/80 to-transparent z-20" />
-          <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 pb-4 border-b border-white/[0.06]">
-            <div className="flex items-start gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/25 to-violet-500/10 border border-indigo-500/30 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(99,102,241,0.2)]">
-                <Sparkles className="w-4 h-4 text-indigo-300" />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                  {t("title")}
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">{t("subtitle")}</p>
-              </div>
+          <div className="flex items-start justify-between gap-4 px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
+            <div className="min-w-0">
+              <h2 id="map-picker-title" className="font-display text-xl font-medium text-ink">
+                {t("title")}
+              </h2>
+              <p className="mt-1 text-sm text-ink-muted">{t("subtitle")}</p>
             </div>
             <button
               type="button"
               onClick={onClose}
               disabled={teleporting}
-              className="p-2 rounded-xl hover:bg-white/5 text-slate-500 hover:text-white transition-colors shrink-0 disabled:opacity-40"
+              aria-label={t("cancel")}
+              className="-mr-2 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-surface-raised hover:text-ink disabled:opacity-40"
             >
-              <X className="w-4 h-4" />
+              <X className="h-[18px] w-[18px]" aria-hidden />
             </button>
           </div>
 
-          <div className="relative mx-4 sm:mx-5 mb-1 rounded-xl overflow-hidden border border-neutral-800/80 ring-1 ring-white/[0.04]">
+          <div className="relative mx-4 overflow-hidden rounded-[20px] sm:mx-6">
             <div
               ref={mapContainerRef}
-              className="w-full h-[min(50vh,400px)] min-h-[260px] bg-[#08080f] z-0 [&_.leaflet-control-attribution]:!bg-neutral-950/90 [&_.leaflet-control-attribution]:!text-[9px] [&_.leaflet-control-attribution]:!text-slate-600 [&_.leaflet-control-zoom]:!border-neutral-700/80 [&_.leaflet-control-zoom]:!rounded-lg [&_.leaflet-control-zoom]:!overflow-hidden [&_.leaflet-control-zoom_a]:!bg-neutral-900/95 [&_.leaflet-control-zoom_a]:!text-slate-400 [&_.leaflet-control-zoom_a]:!border-neutral-700/60 [&_.leaflet-control-zoom_a:hover]:!bg-indigo-500/20 [&_.leaflet-control-zoom_a:hover]:!text-white"
+              className="z-0 h-[min(50vh,400px)] min-h-[260px] w-full bg-canvas [&_.leaflet-control-attribution]:!text-[9px]"
             />
-
-            <div className="absolute inset-0 huntly-map-vignette z-[400]" />
 
             <AnimatePresence>
               {flash && (
@@ -395,7 +390,7 @@ export default function MapPickerModal({ onClose, onSelect }: MapPickerModalProp
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 z-[450] huntly-warp-flash bg-indigo-400/30 mix-blend-screen pointer-events-none"
+                  className="pointer-events-none absolute inset-0 z-[450] bg-accent/10"
                 />
               )}
             </AnimatePresence>
@@ -406,9 +401,9 @@ export default function MapPickerModal({ onClose, onSelect }: MapPickerModalProp
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 z-[450] flex items-center justify-center pointer-events-none"
+                  className="pointer-events-none absolute inset-0 z-[450] flex items-center justify-center motion-reduce:hidden"
                 >
-                  <div className="w-32 h-32 rounded-full border-2 border-violet-400/60 huntly-land-pulse" />
+                  <div className="huntly-land-pulse h-32 w-32 rounded-full border-2 border-accent/60" />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -419,72 +414,68 @@ export default function MapPickerModal({ onClose, onSelect }: MapPickerModalProp
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  className="absolute top-4 left-1/2 -translate-x-1/2 z-[500] px-4 py-2 rounded-full bg-neutral-950/90 border border-indigo-500/40 backdrop-blur-md shadow-[0_0_24px_rgba(99,102,241,0.35)] pointer-events-none"
+                  className="pointer-events-none absolute left-1/2 top-4 z-[500] -translate-x-1/2 rounded-full bg-surface px-4 py-2 shadow-float"
                 >
-                  <p className="text-xs font-semibold text-indigo-200 whitespace-nowrap flex items-center gap-2">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-400" />
+                  <p className="flex items-center gap-2 whitespace-nowrap text-sm text-ink">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden />
                     {t("teleporting", { city: warpCity })}
                   </p>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-[500] flex flex-col items-center gap-2">
+            <div className="absolute bottom-3 left-1/2 z-[500] flex -translate-x-1/2 flex-col items-center gap-2">
               <AnimatePresence>
                 {randomPicker.isScanning && randomPicker.wheelLabels.length > 0 && (
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 4 }}
-                    className="px-3 py-2 rounded-xl bg-neutral-950/95 border border-white/10 backdrop-blur-md shadow-lg min-w-[140px] text-center"
+                    className="min-w-[140px] rounded-[14px] bg-surface px-3 py-2 text-center shadow-float"
                   >
-                    <p className="text-xs font-semibold text-white truncate max-w-[160px]">
+                    <p className="max-w-[160px] truncate text-sm text-ink">
                       {randomPicker.wheelLabels[randomPicker.wheelIndex]}
                     </p>
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              <motion.button
+              <button
                 type="button"
                 onClick={() => randomPicker.roll()}
                 disabled={teleporting || loading || randomPicker.isActive}
-                whileHover={{ scale: randomPicker.isActive ? 1 : 1.03 }}
-                whileTap={{ scale: randomPicker.isActive ? 1 : 0.97 }}
-                className="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-white/10 bg-neutral-950/90 text-indigo-200 backdrop-blur-md hover:border-indigo-400/40 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-4 text-sm text-ink shadow-float transition-colors duration-150 hover:bg-surface-raised disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Shuffle className="w-3 h-3 shrink-0" />
-                <span className="max-w-[120px] truncate">{t("random")}</span>
-              </motion.button>
+                <Shuffle className="h-3.5 w-3.5 shrink-0 text-accent-ink" aria-hidden />
+                <span className="max-w-[140px] truncate">{t("random")}</span>
+              </button>
             </div>
           </div>
 
-          <div className="px-5 sm:px-6 py-3 flex items-center gap-2 min-h-[44px]">
-            <MapPin className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+          <div className="flex min-h-[48px] items-center gap-2 px-5 py-3 sm:px-7" role="status" aria-live="polite">
+            <MapPin className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
             <p
-              className={`text-sm truncate flex items-center gap-2 ${
-                teleporting
-                  ? "text-indigo-300"
-                  : pendingCity
-                  ? "text-emerald-400 font-medium"
+              className={`flex items-center gap-2 truncate text-sm ${
+                pendingCity && !teleporting
+                  ? "text-ink"
                   : status === "error"
-                  ? "text-amber-400"
-                  : "text-slate-500"
+                  ? "text-warning"
+                  : "text-ink-muted"
               }`}
             >
               {!teleporting && loading && (
-                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 text-indigo-400" />
+                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-accent" aria-hidden />
               )}
               {statusText}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 px-5 sm:px-6 pb-5 pt-0">
+          <div className="flex items-center gap-2 px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:px-7 sm:pb-6">
             <button
               type="button"
               onClick={onClose}
               disabled={teleporting}
-              className="flex-1 py-3 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-200 hover:bg-white/[0.04] border border-transparent hover:border-neutral-800 transition-colors disabled:opacity-40"
+              className="inline-flex min-h-12 flex-1 items-center justify-center rounded-[14px] bg-surface-raised text-sm text-ink transition-colors duration-150 hover:bg-line disabled:opacity-40"
             >
               {t("cancel")}
             </button>
@@ -492,9 +483,9 @@ export default function MapPickerModal({ onClose, onSelect }: MapPickerModalProp
               type="button"
               onClick={handleConfirm}
               disabled={!pendingCity || loading || teleporting}
-              className="flex-[1.2] inline-flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold bg-white text-black hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-[0_0_20px_rgba(255,255,255,0.08)]"
+              className="inline-flex min-h-12 flex-[1.2] items-center justify-center gap-2 rounded-[14px] bg-accent text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Check className="w-4 h-4" />
+              <Check className="h-4 w-4" aria-hidden />
               {t("confirm")}
             </button>
           </div>

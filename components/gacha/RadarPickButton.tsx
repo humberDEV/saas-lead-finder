@@ -20,7 +20,7 @@ export function RadarPickButton({ label, onClick, phase, disabled }: Props) {
       onClick={onClick}
       disabled={busy}
       aria-busy={rolling}
-      className="relative flex items-center gap-1.5 text-[11px] font-semibold text-indigo-300 hover:text-white transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+      className="relative flex items-center gap-1.5 min-h-10 text-sm font-medium text-accent-ink hover:text-ink transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
     >
       <span className="flex h-4 w-4 items-center justify-center">
         <Shuffle className="w-3.5 h-3.5" />
