@@ -658,8 +658,8 @@
       "randomZone": "Surprise me",
       "mapPicker": "Map",
       "customNiche": "Another type of business",
-      "customNichePlaceholder": "E.g.: Auto body shops",
-      "cityPlaceholder": "E.g.: Downtown, Miami",
+      "customNichePlaceholder": "Auto body shops",
+      "cityPlaceholder": "Downtown, Miami",
       "cityHint": "Type a specific neighborhood or zone for better results.",
       "outOfSearches": "You've used all your searches this month.",
       "viewPlans": "View plans",
@@ -672,6 +672,7 @@
       "paywallEasiest": "Easiest to start",
       "scanning": "Finding businesses…",
       "extractLeads": "Find businesses",
+      "searchShort": "Search",
       "remaining": "({count} remaining)"
     },
     "results": {
@@ -1962,6 +1963,7 @@
     "recentTitle": "Your latest searches",
     "recentHint": "Open them again without using searches.",
     "seeAll": "See all",
+    "backToList": "Pick from the list",
     "businessCount": "{count} businesses",
     "guideTitle": "How to read the results",
     "guide": {

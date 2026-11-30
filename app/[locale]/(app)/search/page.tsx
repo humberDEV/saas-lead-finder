@@ -8,9 +8,9 @@ import ScoreNote from "@/components/ScoreNote";
 import {
   MapPin, Star, Phone, MessageCircle,
   Search, Clock, PartyPopper, Map, MapPin as MapPinIcon, X,
-  BookmarkPlus, Trash2, ChevronDown,
+  BookmarkPlus, Trash2, ChevronDown, Shuffle, List as ListIcon,
 } from "lucide-react";
-import { usePickerWheel, RadarPickButton, PickerWheelOverlay } from "@/components/gacha";
+import { usePickerWheel, PickerWheelOverlay } from "@/components/gacha";
 import {
   SearchFeedbackToast,
   type SearchFeedback,
@@ -91,6 +91,18 @@ function CardIconAction({
   );
 }
 
+const searchSegment = "min-w-0 rounded-[20px] bg-canvas px-5 pb-2 pt-3 transition-shadow duration-150 focus-within:ring-2 focus-within:ring-accent/60";
+const searchBareField = "block h-[46px] w-full min-w-0 truncate bg-transparent p-0 text-[17px] text-ink placeholder:text-ink-faint focus:outline-none";
+
+function SegmentTool({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label}
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-surface-raised hover:text-accent-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40">
+      {children}
+    </button>
+  );
+}
+
 function useTimeAgo() {
   const t = useTranslations("dashboard.timeAgo");
   return (dateStr: string): string => {
@@ -149,6 +161,7 @@ export default function Dashboard() {
   const [niche, setNiche] = useState(savedSearch?.niche ?? VALIDATED_NICHES[0]);
   const [customNiche, setCustomNiche] = useState(savedSearch?.customNiche ?? "");
   const [city, setCity] = useState(savedSearch?.city ?? "");
+  const customMode = customNiche !== "" || niche === "custom";
 
   // Pre-fill from query params (e.g. from dashboard recommendations)
   useEffect(() => {
@@ -774,8 +787,6 @@ export default function Dashboard() {
       <AppPage
         scrollRef={mainRef}
         title={tw("title")}
-        subtitle={tw("subtitle")}
-        actions={<Link href={`/${locale}/history`} className={quoteSecondary}><Clock size={16} aria-hidden />{tw("history")}</Link>}
         before={<>
 
           {/* Upgrade success banner */}
@@ -806,94 +817,95 @@ export default function Dashboard() {
         </>}
       >
         {!historyContext && (
-          <section className={`${appPanel} p-6 sm:p-8`} aria-label={tSearch("extractLeads")}>
-              <form onSubmit={handleSearch}>
-                <div className="grid gap-6 md:grid-cols-2">
-                  <div className="min-w-0">
-                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                      <label htmlFor="search-niche" className="text-sm font-medium text-ink">{tSearch("nicheLabel")}</label>
-                      <RadarPickButton label={tSearch("randomNiche")} phase={nichePicker.phase} onClick={nichePicker.roll} disabled={loading} />
+          <section aria-label={tSearch("extractLeads")}>
+            <form onSubmit={handleSearch} className={`${appPanel} p-2 sm:p-2.5`}>
+              <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+                <div className={searchSegment}>
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor={customMode ? "search-custom-niche" : "search-niche"} className="text-[13px] text-ink-muted">{tSearch("nicheLabel")}</label>
+                    <div className="-mr-2 flex items-center">
+                      {customMode && <SegmentTool label={tw("backToList")} onClick={() => { setCustomNiche(""); setNiche(VALIDATED_NICHES[0]); }}><ListIcon size={16} aria-hidden /></SegmentTool>}
+                      <SegmentTool label={tSearch("randomNiche")} onClick={nichePicker.roll} disabled={loading || nichePicker.isActive}>
+                        <Shuffle size={16} className={nichePicker.isActive ? "animate-spin motion-reduce:animate-none" : ""} aria-hidden />
+                      </SegmentTool>
                     </div>
-                    <PickerWheelOverlay
-                      phase={nichePicker.phase} wheelLabels={nichePicker.wheelLabels} wheelIndex={nichePicker.wheelIndex}
-                      stepDurationMs={nichePicker.stepDurationMs} itemHeight={nichePicker.itemHeight} windowHeight={nichePicker.windowHeight}
-                      visibleRows={nichePicker.visibleRows} fieldClassName={searchFieldClass}
-                    >
-                      <select id="search-niche" name="niche" className={searchFieldClass} value={customNiche ? "custom" : niche}
+                  </div>
+                  <PickerWheelOverlay
+                    phase={nichePicker.phase} wheelLabels={nichePicker.wheelLabels} wheelIndex={nichePicker.wheelIndex}
+                    stepDurationMs={nichePicker.stepDurationMs} itemHeight={nichePicker.itemHeight} windowHeight={nichePicker.windowHeight}
+                    visibleRows={nichePicker.visibleRows} fieldClassName={searchBareField}
+                  >
+                    {customMode ? (
+                      <input id="search-custom-niche" name="customNiche" type="text" required maxLength={100} autoFocus={niche === "custom" && !customNiche}
+                        placeholder={tSearch("customNichePlaceholder")} className={searchBareField}
+                        value={customNiche} onChange={(event) => setCustomNiche(event.target.value)} />
+                    ) : (
+                      <select id="search-niche" name="niche" className={`${searchBareField} cursor-pointer`} value={niche}
                         onChange={(event) => { setNiche(event.target.value); if (event.target.value !== "custom") setCustomNiche(""); }}>
                         {VALIDATED_NICHES.map((item) => <option key={item} value={item}>{item}</option>)}
                         <option value="custom">{tSearch("customNiche")}</option>
                       </select>
-                    </PickerWheelOverlay>
-                    {(customNiche !== "" || niche === "custom") && <div className="mt-3">
-                      <label htmlFor="search-custom-niche" className="mb-1 block text-sm text-ink-muted">{tw("customNiche")}</label>
-                      <input id="search-custom-niche" name="customNiche" type="text" required maxLength={100} placeholder={tSearch("customNichePlaceholder")} className={searchFieldClass}
-                        value={customNiche} onChange={(event) => setCustomNiche(event.target.value)} />
-                    </div>}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                      <label htmlFor="search-city" className="text-sm font-medium text-ink">{tSearch("zoneLabel")}</label>
-                      <div className="flex items-center gap-3">
-                        <button type="button" onClick={() => setShowMapPicker(true)} className="inline-flex min-h-10 items-center gap-1.5 text-sm text-accent-ink hover:text-ink">
-                          <MapPinIcon size={15} aria-hidden />{tSearch("mapPicker")}
-                        </button>
-                        <RadarPickButton label={tSearch("randomZone")} phase={cityPicker.phase} onClick={cityPicker.roll} disabled={loading} />
-                      </div>
+                    )}
+                  </PickerWheelOverlay>
+                </div>
+
+                <div className={`${searchSegment} relative`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="search-city" className="text-[13px] text-ink-muted">{tSearch("zoneLabel")}</label>
+                    <div className="-mr-2 flex items-center">
+                      <SegmentTool label={tSearch("mapPicker")} onClick={() => setShowMapPicker(true)} disabled={loading}><MapPinIcon size={16} aria-hidden /></SegmentTool>
+                      <SegmentTool label={tSearch("randomZone")} onClick={cityPicker.roll} disabled={loading || cityPicker.isActive}>
+                        <Shuffle size={16} className={cityPicker.isActive ? "animate-spin motion-reduce:animate-none" : ""} aria-hidden />
+                      </SegmentTool>
                     </div>
-                    <PickerWheelOverlay
-                      phase={cityPicker.phase} wheelLabels={cityPicker.wheelLabels} wheelIndex={cityPicker.wheelIndex}
-                      stepDurationMs={cityPicker.stepDurationMs} itemHeight={cityPicker.itemHeight} windowHeight={cityPicker.windowHeight}
-                      visibleRows={cityPicker.visibleRows} fieldClassName={searchFieldClass}
-                    >
-                      <div className="relative">
-                        <input ref={cityInputRef} id="search-city" name="city" type="text" required maxLength={200}
-                          placeholder={tSearch("cityPlaceholder")} className={searchFieldClass} value={city}
-                          onChange={(event) => handleCityChange(event.target.value)} onFocus={() => citySuggestions.length > 0 && setShowSuggestions(true)}
-                          autoComplete="off" role="combobox" aria-autocomplete="list" aria-expanded={showSuggestions && citySuggestions.length > 0}
-                          aria-controls="search-city-suggestions" aria-activedescendant={activeSuggestion >= 0 ? `search-city-option-${activeSuggestion}` : undefined}
-                          aria-describedby="search-city-hint"
-                          onKeyDown={(event) => {
-                            if (event.nativeEvent.isComposing) return;
-                            if (event.key === "Escape") { setShowSuggestions(false); setActiveSuggestion(-1); }
-                            if (citySuggestions.length && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
-                              event.preventDefault();
-                              setShowSuggestions(true);
-                              setActiveSuggestion((index) => (index + (event.key === "ArrowDown" ? 1 : -1) + citySuggestions.length) % citySuggestions.length);
-                            }
-                            if (event.key === "Enter" && showSuggestions && activeSuggestion >= 0) {
-                              event.preventDefault();
-                              selectSuggestion(citySuggestions[activeSuggestion]);
-                            }
-                          }} />
-                        {showSuggestions && citySuggestions.length > 0 && <ul id="search-city-suggestions" role="listbox" aria-label={tw("citySuggestions")}
-                          className="absolute inset-x-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-[20px] border border-line bg-surface-raised p-1 shadow-float">
-                          {citySuggestions.map((suggestion, index) => <li key={suggestion} id={`search-city-option-${index}`} role="option"
-                            aria-selected={activeSuggestion === index} onMouseDown={(event) => { event.preventDefault(); selectSuggestion(suggestion); }}
-                            className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-[14px] px-3 py-2 text-sm text-ink hover:bg-line ${activeSuggestion === index ? "bg-line" : ""}`}>
-                            <MapPin size={15} className="shrink-0 text-ink-muted" aria-hidden />{suggestion}
-                          </li>)}
-                        </ul>}
-                      </div>
-                    </PickerWheelOverlay>
-                    <p id="search-city-hint" className="mt-2 text-xs leading-relaxed text-ink-muted">{tSearch("cityHint")}</p>
                   </div>
+                  <PickerWheelOverlay
+                    phase={cityPicker.phase} wheelLabels={cityPicker.wheelLabels} wheelIndex={cityPicker.wheelIndex}
+                    stepDurationMs={cityPicker.stepDurationMs} itemHeight={cityPicker.itemHeight} windowHeight={cityPicker.windowHeight}
+                    visibleRows={cityPicker.visibleRows} fieldClassName={searchBareField}
+                  >
+                    <input ref={cityInputRef} id="search-city" name="city" type="text" required maxLength={200}
+                      placeholder={tSearch("cityPlaceholder")} className={searchBareField} value={city}
+                      onChange={(event) => handleCityChange(event.target.value)} onFocus={() => citySuggestions.length > 0 && setShowSuggestions(true)}
+                      autoComplete="off" role="combobox" aria-autocomplete="list" aria-expanded={showSuggestions && citySuggestions.length > 0}
+                      aria-controls="search-city-suggestions" aria-activedescendant={activeSuggestion >= 0 ? `search-city-option-${activeSuggestion}` : undefined}
+                      onKeyDown={(event) => {
+                        if (event.nativeEvent.isComposing) return;
+                        if (event.key === "Escape") { setShowSuggestions(false); setActiveSuggestion(-1); }
+                        if (citySuggestions.length && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+                          event.preventDefault();
+                          setShowSuggestions(true);
+                          setActiveSuggestion((index) => (index + (event.key === "ArrowDown" ? 1 : -1) + citySuggestions.length) % citySuggestions.length);
+                        }
+                        if (event.key === "Enter" && showSuggestions && activeSuggestion >= 0) {
+                          event.preventDefault();
+                          selectSuggestion(citySuggestions[activeSuggestion]);
+                        }
+                      }} />
+                  </PickerWheelOverlay>
+                  {showSuggestions && citySuggestions.length > 0 && <ul id="search-city-suggestions" role="listbox" aria-label={tw("citySuggestions")}
+                    className="absolute inset-x-0 top-full z-30 mt-2 max-h-72 overflow-y-auto rounded-[20px] bg-surface-raised p-1.5 shadow-float ring-1 ring-line/70">
+                    {citySuggestions.map((suggestion, index) => <li key={suggestion} id={`search-city-option-${index}`} role="option"
+                      aria-selected={activeSuggestion === index} onMouseDown={(event) => { event.preventDefault(); selectSuggestion(suggestion); }}
+                      className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[14px] px-3 text-[15px] text-ink hover:bg-line ${activeSuggestion === index ? "bg-line" : ""}`}>
+                      <MapPin size={15} className="shrink-0 text-ink-muted" aria-hidden />{suggestion}
+                    </li>)}
+                  </ul>}
                 </div>
-                <div className="mt-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-sm text-ink-muted">
-                    <span className="text-ink">{tw("allowance", { count: (credits ?? 0) + bonusTokens })}</span>
-                    <span className="mt-0.5 block text-[13px]">{tw("costHint")}</span>
-                  </p>
-                  <button type="submit" disabled={loading || cityPicker.isActive || nichePicker.isActive} className={`${quotePrimary} w-full sm:w-auto sm:min-w-48`}>
-                    {loading ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <Search size={17} aria-hidden />}
-                    {tSearch(loading ? "scanning" : "extractLeads")}
-                  </button>
-                </div>
-              </form>
-            {credits !== null && credits + bonusTokens === 0 && <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-accent-soft px-5 py-4 text-sm">
-              <p className="text-ink">{tw("limitReached")}</p>
-              <Link href={`/${locale}/pricing?from=search_limit`} className="inline-flex min-h-11 items-center gap-1 text-accent-ink hover:text-ink">{tw("comparePlans")}<ArrowRight size={15} aria-hidden /></Link>
-            </div>}
+
+                <button type="submit" disabled={loading || cityPicker.isActive || nichePicker.isActive}
+                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-[20px] bg-accent px-7 text-[15px] font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 md:min-h-0">
+                  {loading ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Search size={18} aria-hidden />}
+                  {tSearch(loading ? "scanning" : "searchShort")}
+                </button>
+              </div>
+            </form>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-2 text-sm text-ink-muted">
+              <span className="tabular-nums" title={tw("costHint")}>{tw("allowance", { count: (credits ?? 0) + bonusTokens })}</span>
+              {credits !== null && credits + bonusTokens === 0 && (
+                <Link href={`/${locale}/pricing?from=search_limit`} className="inline-flex min-h-10 items-center gap-1 text-accent-ink hover:text-ink">{tw("comparePlans")}<ArrowRight size={15} aria-hidden /></Link>
+              )}
+            </div>
           </section>
         )}
 
@@ -901,35 +913,19 @@ export default function Dashboard() {
           <div role="alert" className="rounded-[24px] bg-danger/10 p-5 text-sm text-danger">{error}</div>
         )}
 
-        {/* Before the first search: what was searched before and how to read results. */}
-        {!hasSearched && !historyContext && !loading && (
-          <>
-            {recentSearches.length > 0 && (
-              <AppSection title={tw("recentTitle")} hint={tw("recentHint")} labelledBy="search-recent"
->
-                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {recentSearches.slice(0, 6).map((item) => <li key={item.id}>
-                    <button type="button" onClick={() => setPendingHistoryId(item.id)} className={`${appRow} flex min-h-[76px] w-full items-center justify-between gap-3 px-5 py-4 text-left`}>
-                      <span className="min-w-0">
-                        <span className="block truncate text-[15px] text-ink">{item.niche}</span>
-                        <span className="mt-0.5 block truncate text-sm text-ink-muted">{item.city}</span>
-                      </span>
-                      <span className="shrink-0 text-sm tabular-nums text-ink-muted">{tw("businessCount", { count: item.result_count })}</span>
-                    </button>
-                  </li>)}
-                </ul>
-              </AppSection>
-            )}
-            <AppSection title={tw("guideTitle")} labelledBy="search-guide">
-              <ol className="grid gap-2 md:grid-cols-3">
-                {(["note", "web", "contact"] as const).map((key, index) => <li key={key} className="rounded-[20px] bg-surface/60 px-5 py-5">
-                  <span className="text-sm tabular-nums text-accent-ink">{index + 1}</span>
-                  <p className="mt-2 text-[15px] text-ink">{tw(`guide.${key}.title`)}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-muted">{tw(`guide.${key}.body`)}</p>
-                </li>)}
-              </ol>
-            </AppSection>
-          </>
+        {!hasSearched && !historyContext && !loading && recentSearches.length > 0 && (
+          <AppSection title={tw("recentTitle")} labelledBy="search-recent"
+            action={<Link href={`/${locale}/history`} className="inline-flex min-h-10 items-center gap-1 text-sm text-accent-ink hover:text-ink">{tw("seeAll")}<ArrowRight size={15} aria-hidden /></Link>}>
+            <ul className="flex flex-wrap gap-2">
+              {recentSearches.slice(0, 8).map((item) => <li key={item.id}>
+                <button type="button" onClick={() => setPendingHistoryId(item.id)} className={`${appRow} inline-flex min-h-12 max-w-full items-center gap-2 rounded-full px-4 text-[15px]`}>
+                  <Clock size={15} className="shrink-0 text-ink-muted" aria-hidden />
+                  <span className="truncate text-ink">{item.niche}</span>
+                  <span className="truncate text-ink-muted">{item.city.split(",")[0]}</span>
+                </button>
+              </li>)}
+            </ul>
+          </AppSection>
         )}
 
         {!loading && !error && results.length === 0 && hasSearched && !historyContext && (

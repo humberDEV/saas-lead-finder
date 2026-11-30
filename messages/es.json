@@ -656,8 +656,8 @@
       "randomZone": "Sorpréndeme",
       "mapPicker": "Mapa",
       "customNiche": "Otro tipo de negocio",
-      "customNichePlaceholder": "Ej: Talleres de chapa y pintura",
-      "cityPlaceholder": "Ej: Gràcia, Barcelona",
+      "customNichePlaceholder": "Talleres de chapa y pintura",
+      "cityPlaceholder": "Gràcia, Barcelona",
       "cityHint": "Escribe un barrio o zona concreta para mejores resultados.",
       "outOfSearches": "Has usado todas tus búsquedas del mes.",
       "viewPlans": "Ver planes",
@@ -670,6 +670,7 @@
       "paywallEasiest": "Más fácil para empezar",
       "scanning": "Buscando negocios…",
       "extractLeads": "Buscar negocios",
+      "searchShort": "Buscar",
       "remaining": "({count} restantes)"
     },
     "results": {
@@ -1960,6 +1961,7 @@
     "recentTitle": "Tus últimas búsquedas",
     "recentHint": "Ábrelas otra vez sin gastar búsquedas.",
     "seeAll": "Ver todas",
+    "backToList": "Elegir de la lista",
     "businessCount": "{count} negocios",
     "guideTitle": "Cómo leer los resultados",
     "guide": {
