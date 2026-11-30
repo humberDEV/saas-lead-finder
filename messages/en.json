@@ -1541,7 +1541,8 @@
     "searchesLeft": "Searches this month",
     "bonus": "+{count} extra",
     "trialLeft": "{count, plural, =0 {Trial ends today} one {# trial day left} other {# trial days left}}",
-    "trial": "trial"
+    "trial": "trial",
+    "founder": "Founder"
   },
   "today": {
     "greeting": {
@@ -1922,7 +1923,8 @@
   "settingsPlan": {
     "title": "Your {plan} plan",
     "trial": "7-day trial with a card.",
-    "legacy": "You keep your previous terms.",
+    "legacy": "You're a founder: you keep your original price and searches.",
+    "founder": "Founder",
     "current": "Your current subscription.",
     "perYear": "/year",
     "perMonth": "/month",

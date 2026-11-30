@@ -1539,7 +1539,8 @@
     "searchesLeft": "Búsquedas este mes",
     "bonus": "+{count} extra",
     "trialLeft": "{count, plural, =0 {La prueba termina hoy} one {Queda # día de prueba} other {Quedan # días de prueba}}",
-    "trial": "prueba"
+    "trial": "prueba",
+    "founder": "Fundador"
   },
   "today": {
     "greeting": {
@@ -1920,7 +1921,8 @@
   "settingsPlan": {
     "title": "Tu plan {plan}",
     "trial": "Prueba de 7 días con tarjeta.",
-    "legacy": "Conservas tus condiciones anteriores.",
+    "legacy": "Eres fundador: conservas tu precio y tus búsquedas de siempre.",
+    "founder": "Fundador",
     "current": "Tu suscripción actual.",
     "perYear": "/año",
     "perMonth": "/mes",

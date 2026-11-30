@@ -53,7 +53,7 @@ export function PlanSettings() {
     <section id="plan" className="scroll-mt-5 rounded-[28px] bg-surface p-5 sm:p-7" aria-labelledby="settings-plan-title">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 id="settings-plan-title" className="font-display text-2xl font-medium text-ink">{t("title", { plan: current?.displayName ?? plan })}</h2>
+          <h2 id="settings-plan-title" className="flex flex-wrap items-center gap-2 font-display text-2xl font-medium text-ink">{t("title", { plan: current?.displayName ?? plan })}{limits?.legacy && !limits.trialing && <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-sans text-xs font-medium text-accent-ink">{t("founder")}</span>}</h2>
           <p className="mt-1 text-sm text-ink-muted">{t(limits?.trialing ? "trial" : limits?.legacy ? "legacy" : "current")}</p>
         </div>
         {billing?.amount != null && billing.currency ? <p className="font-display text-2xl font-medium tabular-nums text-ink">

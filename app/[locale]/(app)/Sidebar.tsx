@@ -114,7 +114,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
           {isOpen && (
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm text-ink">{displayName || t("settings")}</span>
-              <span className="block text-xs text-ink-faint">{planLabel(plan)}{trialDaysLeft !== null ? ` · ${t("trial")}` : ""}</span>
+              <span className="block text-xs text-ink-faint">{planLabel(plan)}{trialDaysLeft !== null ? ` · ${t("trial")}` : limits?.legacy ? ` · ${t("founder")}` : ""}</span>
             </span>
           )}
           {isOpen && <Settings2 className="h-4 w-4 shrink-0 text-ink-faint" strokeWidth={1.75} />}
