@@ -4,13 +4,13 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { isQuoteSchemaMissing } from "@/lib/db";
 import { hasAppAccess } from "@/lib/plans";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { DEFAULT_BUSINESS, type BusinessProfile } from "./model";
 
 export async function quoteOwner() {
   const { userId } = await auth();
   if (!userId) return null;
-  const user = await getOrCreateUser(userId);
+  const user = await getAccount(userId).then((a) => a.account);
   return hasAppAccess(user) ? user : null;
 }
 

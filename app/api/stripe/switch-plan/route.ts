@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { stripe, getPriceFor, intervalOfPrice, isBillingInterval } from "@/lib/stripe";
 import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { db } from "@/lib/db";
 import { PLAN_ORDER, getPlanLimits, isTrialing, isPlanKey, limitsForUser, tokensAfterPlanSwitch, type PlanKey } from "@/lib/plans";
 import { trackEvent } from "@/lib/events";
@@ -29,6 +30,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "planKey required" }, { status: 400 });
   }
 
+  // Teammates work on the owner's plan: billing stays with the owner.
+  if ((await getAccount(clerkId)).role === "member") return NextResponse.json({ error: "team_member" }, { status: 403 });
   const user = await getOrCreateUser(clerkId);
   if (!user.stripeSubscriptionId) {
     return NextResponse.json({ error: "No active subscription" }, { status: 400 });

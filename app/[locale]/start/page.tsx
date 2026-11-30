@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { db } from "@/lib/db";
 import { hasAppAccess } from "@/lib/plans";
 import StartClient from "./StartClient";
@@ -12,9 +12,9 @@ import StartClient from "./StartClient";
 export default async function StartPage({ searchParams }: { searchParams: { activated?: string; session_id?: string } }) {
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
-  const user = await getOrCreateUser(userId);
+  const { account, actor: user } = await getAccount(userId);
   const activating = searchParams.activated === "1" && typeof searchParams.session_id === "string";
-  if (hasAppAccess(user) && !activating) redirect("/dashboard");
+  if (hasAppAccess(account) && !activating) redirect("/dashboard");
 
   return (
     <StartClient

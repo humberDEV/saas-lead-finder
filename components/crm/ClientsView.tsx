@@ -13,6 +13,7 @@ import { CalendarClock, Columns3, List, Lock, Trophy } from "lucide-react";
 import { useSidebar } from "@/app/[locale]/(app)/SidebarContext";
 import { useLeads } from "@/hooks/useLeads";
 import ScoreNote from "@/components/ScoreNote";
+import { useTeam, personInitial, personLabel } from "@/hooks/useTeam";
 import { CreateQuoteButton } from "@/components/quotes/CreateQuoteButton";
 import { QuoteAcceptanceNotices } from "@/components/quotes/QuoteAcceptanceNotices";
 import { LeadDrawer } from "./LeadDrawer";
@@ -48,6 +49,8 @@ function Card({ lead, proCrm, currency, locale, onOpen, dragging = false }: {
   const stale = days >= STALE_DAYS;
   const next = lead.nextFollowUpAt ? formatFollowUp(lead.nextFollowUpAt, locale, tf) : null;
   const due = lead.nextFollowUpAt ? daysFromToday(lead.nextFollowUpAt) <= 0 : false;
+  const team = useTeam();
+  const owner = lead.assignedTo ? team.find((person) => person.id === lead.assignedTo) : undefined;
   return (
     <button
       type="button"
@@ -68,7 +71,10 @@ function Card({ lead, proCrm, currency, locale, onOpen, dragging = false }: {
         <span className={`inline-flex items-center gap-1 ${due ? "text-warning" : "text-ink-faint"}`}>
           {next ? <><CalendarClock className="h-3 w-3" strokeWidth={1.75} aria-hidden />{next}</> : t("card.noNext")}
         </span>
-        <span className={stale ? "text-caution" : "text-ink-faint"} title={t("card.inStageTitle")}>{t("card.inStage", { count: days })}</span>
+        <span className="flex items-center gap-2">
+          <span className={stale ? "text-caution" : "text-ink-faint"} title={t("card.inStageTitle")}>{t("card.inStage", { count: days })}</span>
+          {owner && <span title={personLabel(owner)} aria-label={personLabel(owner)} className="flex h-5 w-5 items-center justify-center rounded-full bg-surface text-[10px] text-ink-muted">{personInitial(owner)}</span>}
+        </span>
       </span>
     </button>
   );

@@ -1443,10 +1443,12 @@
         ]
       },
       "agency": {
-        "desc": "Más volumen para quien prospecta a diario.",
+        "desc": "Para equipos de hasta 3 personas que prospectan a diario.",
         "features": [
           "250 búsquedas al mes",
-          "Todo lo de Pro"
+          "Todo lo de Pro",
+          "Equipo de hasta 3 personas",
+          "Reparte los negocios: quién llama y quién cierra"
         ]
       }
     }
@@ -1909,6 +1911,7 @@
     "messages": "Mensajes",
     "notifications": "Avisos",
     "referrals": "Invitaciones",
+    "team": "Equipo",
     "help": "¿Necesitas una mano?",
     "saveError": "No se ha guardado el cambio. Vuelve a intentarlo.",
     "sessionError": "No se ha podido cerrar la sesión. Vuelve a intentarlo."
@@ -1937,6 +1940,7 @@
     "renews": "Próxima renovación el {date}.",
     "legacyHint": "Tu precio y tus límites anteriores se mantienen mientras conserves este plan. Al cambiar de plan o de modalidad se aplican las condiciones actuales.",
     "assigned": "Tienes acceso asignado a este plan.",
+    "teamMember": "Usas el plan del equipo de {name}. La facturación la lleva esa persona.",
     "billingError": "No se ha podido consultar tu importe actual. Puedes verlo en el portal de facturación.",
     "retry": "Reintentar",
     "compare": "Comparar planes",
@@ -1980,5 +1984,72 @@
     },
     "primeHint": "Sin web, con teléfono y con reseñas: empieza por aquí.",
     "exploreHint": "Menos reseñas o menos datos. Pueden salir bien, pero cuesta más."
+  },
+  "team": {
+    "assignedTo": "Se encarga",
+    "nobody": "Nadie todavía",
+    "mine": "Míos",
+    "assignedToName": "Se encarga {name}",
+    "settings": {
+      "loading": "Cargando tu equipo",
+      "error": "No se ha podido cargar el equipo.",
+      "retry": "Reintentar",
+      "unavailable": "El equipo estará disponible en cuanto terminemos de activarlo.",
+      "upsell": "Con Agency trabajáis hasta {seats} personas sobre la misma cartera, los mismos clientes y las mismas búsquedas.",
+      "seeAgency": "Ver Agency",
+      "ownerIntro": "{used} de {seats} personas. Compartís cartera, clientes, presupuestos y búsquedas.",
+      "memberIntro": "Formas parte del equipo de {name}. Trabajas sobre su cartera y sus búsquedas.",
+      "you": "tú",
+      "roleOwner": "Dueño de la cuenta",
+      "roleMember": "Compañero",
+      "remove": "Quitar",
+      "confirmRemove": "Quitar del equipo",
+      "leave": "Salir",
+      "confirmLeave": "Salir del equipo",
+      "cancel": "Cancelar",
+      "inviteTitle": "Enlace de invitación",
+      "inviteHint": "Pásalo por WhatsApp. Quien lo abra entra con su cuenta. {count, plural, one {Queda # sitio} other {Quedan # sitios}}.",
+      "full": "El equipo está completo. Quita a alguien para invitar a otra persona.",
+      "createLink": "Crear enlace de invitación",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "rotate": "Cambiar enlace",
+      "rotateHint": "El enlace anterior deja de funcionar"
+    },
+    "join": {
+      "title": "Únete al equipo de {name}",
+      "body": "Trabajaréis juntos en Huntly: la misma cartera, los mismos clientes y las mismas búsquedas.",
+      "cta": "Unirme al equipo",
+      "joining": "Uniéndote…",
+      "failed": "No se ha podido completar. Vuelve a intentarlo.",
+      "note": "Puedes salir cuando quieras desde Ajustes, Equipo.",
+      "goToApp": "Ir a Huntly",
+      "errors": {
+        "not_found": {
+          "title": "Este enlace no funciona",
+          "body": "Puede que lo hayan cambiado. Pide uno nuevo a quien te lo envió."
+        },
+        "inactive": {
+          "title": "Este equipo no está activo",
+          "body": "{name} ya no tiene el plan Agency. Pídele que lo revise."
+        },
+        "full": {
+          "title": "El equipo está completo",
+          "body": "El equipo de {name} ya tiene a todas sus personas."
+        },
+        "own_team": {
+          "title": "Ya tienes tu propio equipo",
+          "body": "No puedes unirte a otro mientras seas dueño de una cuenta Agency."
+        },
+        "already_member": {
+          "title": "Ya estás en un equipo",
+          "body": "Sal de tu equipo actual desde Ajustes antes de unirte a otro."
+        },
+        "own_plan": {
+          "title": "Tienes tu propio plan",
+          "body": "Cancela tu suscripción en Ajustes antes de unirte, para no pagar dos veces."
+        }
+      }
+    }
   }
 }

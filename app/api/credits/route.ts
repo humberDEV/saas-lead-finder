@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { db } from "@/lib/db";
 import { trackEvent } from "@/lib/events";
 import { appSession } from "@/lib/app-session";
@@ -36,7 +37,8 @@ export async function GET(request: Request) {
       await db.user.update({ where: { clerkId: userId }, data: { last_login_at: new Date().toISOString() } }).catch(() => {});
       await trackEvent(user.id, "user_logged_in").catch(() => {});
     }
-    return NextResponse.json(appSession(user, request.headers));
+    const { account, role } = await getAccount(userId);
+    return NextResponse.json(appSession(role === "member" ? account : user, request.headers, user, role));
   } catch {
     return NextResponse.json({ error: "credits_failed" }, { status: 503 });
   }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { limitsForUser } from "@/lib/plans";
 
 /**
@@ -11,7 +11,7 @@ import { limitsForUser } from "@/lib/plans";
 export async function GET() {
   const { userId } = await auth();
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
-  const user = await getOrCreateUser(userId);
+  const user = await getAccount(userId).then((a) => a.account);
   if (!limitsForUser(user).proCrm) return NextResponse.json({ locked: true });
 
   const now = Date.now();

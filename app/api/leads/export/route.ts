@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { limitsForUser } from "@/lib/plans";
 import { trackEvent } from "@/lib/events";
 
@@ -17,7 +17,7 @@ function cell(value: unknown): string {
 export async function GET() {
   const { userId } = await auth();
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
-  const user = await getOrCreateUser(userId);
+  const user = await getAccount(userId).then((a) => a.account);
   if (!limitsForUser(user).proCrm) {
     await trackEvent(user.id, "pro_feature_attempted", { feature: "export", plan: user.plan, via: "api" });
     return NextResponse.json({ error: "pro_required", feature: "export" }, { status: 403 });

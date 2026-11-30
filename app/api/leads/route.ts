@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, OPEN_LEAD_STATUSES } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { limitsForUser } from "@/lib/plans";
 import { trackEvent } from "@/lib/events";
 import { isSupportedCurrency } from "@/lib/currency";
@@ -19,7 +19,7 @@ export async function GET() {
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
   try {
-    const user = await getOrCreateUser(userId);
+    const user = await getAccount(userId).then((a) => a.account);
     if (user.plan === "free") return NextResponse.json([]);
     const leads = await db.savedLead.findMany({
       where: { userId: user.id },
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
       suggestedMessage, temperature, scoreLabel, source, niche,
     } = body;
 
-    const user = await getOrCreateUser(userId);
+    const { account: user, actor, team } = await getAccount(userId);
     if (user.plan === "free") {
       return NextResponse.json({ error: "Necesitas un plan de pago para guardar leads." }, { status: 403 });
     }
@@ -73,6 +73,8 @@ export async function POST(req: Request) {
         temperature,
         scoreLabel,
         niche: typeof niche === "string" ? niche.slice(0, 80) : null,
+        // In a team, whoever saves a lead takes care of it.
+        assignedTo: team ? actor.id : null,
       },
     });
 
@@ -90,7 +92,7 @@ export async function DELETE(req: Request) {
 
   try {
     const { leadId } = await req.json();
-    const user = await getOrCreateUser(userId);
+    const user = await getAccount(userId).then((a) => a.account);
     await db.savedLead.delete({ where: { id: leadId, userId: user.id } });
     return NextResponse.json({ ok: true });
   } catch {
@@ -108,10 +110,10 @@ export async function PATCH(req: Request) {
 
   try {
     const body = await req.json();
-    const { leadId, status, notes, nextFollowUpAt, dealValue, dealCurrency } = body;
+    const { leadId, status, notes, nextFollowUpAt, dealValue, dealCurrency, assignedTo } = body;
     if (typeof leadId !== "string") return NextResponse.json({ error: "leadId required" }, { status: 400 });
 
-    const user = await getOrCreateUser(userId);
+    const { account: user, team } = await getAccount(userId);
     if (user.plan === "free") return NextResponse.json({ error: "upgrade_required" }, { status: 403 });
     const limits = limitsForUser(user);
 
@@ -141,6 +143,16 @@ export async function PATCH(req: Request) {
       patch.stage_changed_at = new Date().toISOString();
       // Closing a lead clears its pending follow-up.
       if ((status === "CERRADO" || status === "DESCARTADO" || status === "PERDIDO") && current.nextFollowUpAt) patch.next_follow_up_at = null;
+    }
+
+    if (assignedTo !== undefined) {
+      // Only to someone in this team (the owner or a teammate), or nobody.
+      if (!team) return NextResponse.json({ error: "no_team" }, { status: 400 });
+      if (assignedTo !== null) {
+        const allowed = assignedTo === team.ownerUserId || (await db.team.members(team.id)).some((member) => member.id === assignedTo);
+        if (!allowed) return NextResponse.json({ error: "invalid_assignee" }, { status: 400 });
+      }
+      patch.assigned_to = assignedTo;
     }
 
     if (notes !== undefined) patch.notes = typeof notes === "string" ? notes.slice(0, 5000) : null;

@@ -1445,10 +1445,12 @@
         ]
       },
       "agency": {
-        "desc": "More volume for daily prospecting.",
+        "desc": "For teams of up to 3 people prospecting every day.",
         "features": [
           "250 searches a month",
-          "Everything in Pro"
+          "Everything in Pro",
+          "Team of up to 3 people",
+          "Split the work: who calls and who closes"
         ]
       }
     }
@@ -1911,6 +1913,7 @@
     "messages": "Messages",
     "notifications": "Notifications",
     "referrals": "Invitations",
+    "team": "Team",
     "help": "Need a hand?",
     "saveError": "We couldn’t save this change. Try again.",
     "sessionError": "We couldn’t sign you out. Try again."
@@ -1939,6 +1942,7 @@
     "renews": "Next renewal on {date}.",
     "legacyHint": "Your previous price and limits apply while you keep this plan. Changing plan or billing interval moves you to current terms.",
     "assigned": "You have assigned access to this plan.",
+    "teamMember": "You use {name}'s team plan. They handle billing.",
     "billingError": "We couldn’t load your current charge. You can see it in the billing portal.",
     "retry": "Try again",
     "compare": "Compare plans",
@@ -1982,5 +1986,72 @@
     },
     "primeHint": "No website, a phone number and reviews: start here.",
     "exploreHint": "Fewer reviews or less data. They can work out, but take more effort."
+  },
+  "team": {
+    "assignedTo": "Handled by",
+    "nobody": "Nobody yet",
+    "mine": "Mine",
+    "assignedToName": "Handled by {name}",
+    "settings": {
+      "loading": "Loading your team",
+      "error": "Couldn't load the team.",
+      "retry": "Retry",
+      "unavailable": "Teams will be available as soon as we finish turning them on.",
+      "upsell": "With Agency up to {seats} people work on the same portfolio, clients and searches.",
+      "seeAgency": "See Agency",
+      "ownerIntro": "{used} of {seats} people. You share portfolio, clients, quotes and searches.",
+      "memberIntro": "You're on {name}'s team. You work on their portfolio and searches.",
+      "you": "you",
+      "roleOwner": "Account owner",
+      "roleMember": "Teammate",
+      "remove": "Remove",
+      "confirmRemove": "Remove from team",
+      "leave": "Leave",
+      "confirmLeave": "Leave the team",
+      "cancel": "Cancel",
+      "inviteTitle": "Invite link",
+      "inviteHint": "Send it on WhatsApp. Whoever opens it joins with their own account. {count, plural, one {# seat left} other {# seats left}}.",
+      "full": "The team is full. Remove someone to invite another person.",
+      "createLink": "Create invite link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "rotate": "Change link",
+      "rotateHint": "The previous link stops working"
+    },
+    "join": {
+      "title": "Join {name}'s team",
+      "body": "You'll work together in Huntly: the same portfolio, clients and searches.",
+      "cta": "Join the team",
+      "joining": "Joining…",
+      "failed": "Couldn't finish. Try again.",
+      "note": "You can leave any time from Settings, Team.",
+      "goToApp": "Go to Huntly",
+      "errors": {
+        "not_found": {
+          "title": "This link doesn't work",
+          "body": "It may have been changed. Ask whoever sent it for a new one."
+        },
+        "inactive": {
+          "title": "This team isn't active",
+          "body": "{name} is no longer on Agency. Ask them to check."
+        },
+        "full": {
+          "title": "The team is full",
+          "body": "{name}'s team already has all its people."
+        },
+        "own_team": {
+          "title": "You already have your own team",
+          "body": "You can't join another while you own an Agency account."
+        },
+        "already_member": {
+          "title": "You're already on a team",
+          "body": "Leave your current team in Settings before joining another."
+        },
+        "own_plan": {
+          "title": "You have your own plan",
+          "body": "Cancel your subscription in Settings before joining, so you don't pay twice."
+        }
+      }
+    }
   }
 }

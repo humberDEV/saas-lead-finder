@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { supabase } from "@/lib/supabase";
 import { PLAN_LIMITS } from "@/lib/plans";
 
@@ -9,7 +9,7 @@ export async function GET() {
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
   try {
-    const user = await getOrCreateUser(userId);
+    const user = await getAccount(userId).then((a) => a.account);
 
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);

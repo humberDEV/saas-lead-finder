@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { stripe } from "@/lib/stripe";
 import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 
 export async function POST() {
   const { userId } = await auth();
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
+  // Teammates work on the owner's plan: billing stays with the owner.
+  if ((await getAccount(userId)).role === "member") return NextResponse.json({ error: "team_member" }, { status: 403 });
   const user = await getOrCreateUser(userId);
 
   if (!user.stripeCustomerId) {

@@ -13,6 +13,7 @@ import { CreateQuoteButton } from "@/components/quotes/CreateQuoteButton";
 import { FollowUpPicker } from "./FollowUpPicker";
 import { CallScriptView } from "./CallScriptView";
 import { useMessages } from "@/hooks/useMessages";
+import { useTeam, personLabel } from "@/hooks/useTeam";
 import { UpgradePrompt, type UpgradeTrigger } from "./UpgradePrompt";
 import {
   fillTemplate, isProspect, normalizeStatus, PROSPECT_STATUSES, SALES_STATUSES, STATUS_LABEL_KEYS, touchLead, trackClient,
@@ -25,6 +26,7 @@ export type LeadPatch = {
   nextFollowUpAt?: string | null;
   dealValue?: number | null;
   dealCurrency?: string;
+  assignedTo?: string | null;
 };
 
 interface Props {
@@ -68,6 +70,8 @@ export function CrmLeadDetail({
 }: Props) {
   const t = useTranslations("crm");
   const tp = useTranslations("crmPro");
+  const tt = useTranslations("team");
+  const team = useTeam();
   const locale = useLocale();
   const [note, setNote] = useState(lead.notes ?? "");
   const [copied, setCopied] = useState(false);
@@ -196,6 +200,21 @@ export function CrmLeadDetail({
       </div>
 
       <div className="min-h-0 flex-1 space-y-7 overflow-y-auto px-6 pb-8">
+        {team.length > 0 && (
+          <section>
+            <label htmlFor={`lead-owner-${lead.id}`} className="text-sm font-medium text-ink">{tt("assignedTo")}</label>
+            <select
+              id={`lead-owner-${lead.id}`}
+              value={lead.assignedTo ?? ""}
+              onChange={(event) => onPatch(lead.id, { assignedTo: event.target.value || null })}
+              className="mt-3 h-11 w-full rounded-full bg-canvas px-5 text-[15px] text-ink focus:outline focus:outline-2 focus:outline-accent"
+            >
+              <option value="">{tt("nobody")}</option>
+              {team.map((person) => <option key={person.id} value={person.id}>{personLabel(person)}</option>)}
+            </select>
+          </section>
+        )}
+
         {/* Stage: Guardados (to call) or Clientes (interested → won) */}
         <section>
           <SectionTitle aside={<span className="text-xs text-ink-faint">{isProspect(status) || status === "DESCARTADO" ? tp("stageGroup.saved") : tp("stageGroup.clients")}</span>}>{t("stage")}</SectionTitle>

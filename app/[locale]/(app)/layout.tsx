@@ -3,7 +3,7 @@ import { appSession } from "@/lib/app-session";
 import { LeadsProvider } from "@/hooks/useLeads";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { hasAppAccess } from "@/lib/plans";
 import { SidebarProvider } from "./SidebarContext";
 import AppShell from "./AppShell";
@@ -16,11 +16,11 @@ export default async function AppLayout({
 }) {
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
-  const user = await getOrCreateUser(userId);
-  if (!hasAppAccess(user)) redirect("/start");
+  const { account, actor, role } = await getAccount(userId);
+  if (!hasAppAccess(account)) redirect("/start");
 
   return (
-    <SidebarProvider initial={appSession(user, headers())}>
+    <SidebarProvider initial={appSession(account, headers(), actor, role)}>
       <LeadsProvider><AppShell>{children}</AppShell></LeadsProvider>
     </SidebarProvider>
   );

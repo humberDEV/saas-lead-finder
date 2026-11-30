@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { limitsForUser } from "@/lib/plans";
 import { recordActivity } from "@/lib/streak";
 import { memoryLimit } from "@/lib/rate-limit";
@@ -16,7 +16,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
   const { kind } = await request.json().catch(() => ({}));
   if (kind !== "call" && kind !== "whatsapp") return NextResponse.json({ error: "invalid_kind" }, { status: 400 });
 
-  const user = await getOrCreateUser(userId);
+  const { account: user, actor } = await getAccount(userId);
   if (user.plan === "free") return NextResponse.json({ error: "upgrade_required" }, { status: 402 });
   if (!memoryLimit(`touch:${user.id}`, 300, 60 * 60_000)) return NextResponse.json({ ok: true, throttled: true });
 
@@ -26,7 +26,8 @@ export async function POST(request: Request, { params }: { params: { id: string 
   const at = new Date().toISOString();
   await Promise.all([
     db.savedLead.update({ where: { id: lead.id, userId: user.id }, data: { last_activity_at: at } }).catch(() => {}),
-    recordActivity(user.id, user.timezone),
+    // The streak is personal: it counts for whoever made the call.
+    recordActivity(actor.id, actor.timezone),
     limitsForUser(user).proCrm
       ? db.leadActivity.create({ userId: user.id, leadId: lead.id, type: kind }).catch(() => {})
       : Promise.resolve(),

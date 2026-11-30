@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { limitsForUser } from "@/lib/plans";
 import { trackEvent } from "@/lib/events";
 import { recordActivity } from "@/lib/streak";
@@ -11,7 +11,7 @@ const ACTIVITY_TYPES = ["call", "whatsapp", "email", "meeting", "note"] as const
 async function proUser() {
   const { userId } = await auth();
   if (!userId) return { error: new NextResponse("Unauthorized", { status: 401 }) };
-  const user = await getOrCreateUser(userId);
+  const user = await getAccount(userId).then((a) => a.account);
   if (!limitsForUser(user).proCrm) {
     return { user, error: NextResponse.json({ error: "pro_required", feature: "activity" }, { status: 403 }) };
   }

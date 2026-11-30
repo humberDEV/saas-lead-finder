@@ -41,6 +41,15 @@ Este bloque prevalece sobre el estado y los pendientes históricos que aparecen 
 - Buscar: barra única con halo animado (`.huntly-halo`) y título con palabra que rota. **Excepción a "sin brillos" pedida por el dueño** para los vídeos promocionales; el dueño pidió que fuese sutil.
 - Hoy: cifras de la semana más grandes y cambio frente a la semana anterior (`/api/crm/summary` devuelve también la semana previa).
 
+## Equipo en Agency (30 nov)
+
+- Decidido con el dueño: 3 personas (dueño + 2), invitación por enlace, cartera común con filtro «Míos», 250 búsquedas compartidas.
+- **SQL pendiente del dueño:** `docs/sql/2026-12-teams.sql` (tablas `teams`, `team_members` y columna `saved_leads.assigned_to`). Es aditivo e idempotente. Sin él, la app funciona como antes y Ajustes → Equipo muestra un aviso.
+- `lib/team.ts` → `getAccount(clerkId)` devuelve `actor` (quien entra: sus preferencias, racha y firma) y `account` (cuyos datos y plan se usan: el dueño, para un compañero). Las rutas de datos (leads, búsqueda, historial, presupuestos, plantillas, resumen) usan `account`. Facturación (checkout, portal, cambio de plan, `/api/billing`) devuelve 403 `team_member` a los compañeros.
+- Pantallas: Ajustes → Equipo (`TeamSettings`), `/[locale]/join/[token]`, «Se encarga» en la ficha del negocio, filtro «Míos» en Guardados e inicial del responsable en Guardados y Clientes. Quien guarda un negocio queda como responsable.
+- Si el dueño deja Agency, los compañeros vuelven a su propia cuenta (sin plan → `/start`). Quitar a alguien deja sus negocios sin responsable.
+- **No probado de punta a punta:** necesita el SQL y una cuenta Agency de prueba más una segunda cuenta. Los compañeros no reciben el email de la mañana (se envía según su propio plan); pendiente decidir.
+
 ## Qué debe probar el dueño en localhost (con su cuenta, sin crear datos reales)
 
 1. Entrar y moverse entre Hoy, Buscar, Guardados, Clientes, Presupuestos y Ajustes varias veces: ¿sigue notándose espera?

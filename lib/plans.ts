@@ -143,6 +143,12 @@ export function limitsForUser(user: { plan?: string | null; pricingVersion?: str
   return getPlanLimits(user.plan, user.pricingVersion, isTrialing(user));
 }
 
+/** Agency teams: people per account, owner included. They share the account's searches. */
+export const TEAM_SEATS = 3;
+export function hasTeams(plan: string | null | undefined): boolean {
+  return plan === "agency";
+}
+
 /**
  * Searches left after changing plan inside the same billing period. What was already used
  * stays used, so moving between plans never refills the allowance.

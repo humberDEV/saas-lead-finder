@@ -9,9 +9,10 @@ import { ReferralCard } from "@/components/settings/ReferralCard";
 import { BusinessProfileSettings } from "@/components/quotes/BusinessProfileSettings";
 import { MessageSettings } from "@/components/settings/MessageSettings";
 import { PlanSettings } from "@/components/settings/PlanSettings";
+import { TeamSettings } from "@/components/settings/TeamSettings";
 import { quoteHeading, quoteSecondary } from "@/components/quotes/quote-ui";
 
-const sections = ["account", "business", "messages", "notifications", "referrals"] as const;
+const sections = ["account", "team", "business", "messages", "notifications", "referrals"] as const;
 type SettingsSection = typeof sections[number];
 
 export default function SettingsPage() {
@@ -94,6 +95,12 @@ export default function SettingsPage() {
                 }} disabled={signingOut} className={quoteSecondary}><LogOut size={16} aria-hidden />{t(signingOut ? "signOutLoading" : "signOutLabel")}</button>
               </div>
               {sessionError && <p role="alert" className="mt-2 text-sm text-danger">{tn("sessionError")}</p>}
+            </section>
+          </div>
+          <div hidden={section !== "team"}>
+            <section className="rounded-[28px] bg-surface p-5 sm:p-7" aria-labelledby="team-heading">
+              <h2 id="team-heading" className="font-display text-xl font-medium text-ink">{tn("team")}</h2>
+              {visited.includes("team") && <TeamSettings />}
             </section>
           </div>
           <div hidden={section !== "business"}>{visited.includes("business") && <BusinessProfileSettings />}</div>

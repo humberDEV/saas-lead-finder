@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { trackEvent } from "@/lib/events";
 import { supabase } from "@/lib/supabase";
 import { cacheKey, dedupeAndSort, mapPlace, messagePrefsFor, placesCache, textSearch } from "@/lib/places";
@@ -45,9 +45,12 @@ export async function GET(request: Request) {
   }
 
   // Get user and apply monthly reset if needed
+  // In an Agency team the searches come from the owner's shared allowance;
+  // opening messages use the person's own tone and signature.
   let user;
+  let actor;
   try {
-    user = await getOrCreateUser(userId);
+    ({ account: user, actor } = await getAccount(userId));
   } catch {
     return NextResponse.json({ error: "Error al obtener el usuario." }, { status: 500 });
   }
@@ -116,7 +119,7 @@ export async function GET(request: Request) {
       await placesCache.setPage1(key, page.places, page.nextPageToken);
     }
 
-    const uniquePlaces = dedupeAndSort(rawPlaces.map((place) => mapPlace(place, locale, { prefs: messagePrefsFor(user), niche })));
+    const uniquePlaces = dedupeAndSort(rawPlaces.map((place) => mapPlace(place, locale, { prefs: messagePrefsFor(actor), niche })));
 
     // Descontar crédito solo si hay leads reales (sin web + contactables)
     const hasOpportunities = uniquePlaces.some((p: any) => p.score >= 40);
@@ -130,7 +133,7 @@ export async function GET(request: Request) {
           : { tokens: { decrement: 1 } as const };
 
       await db.user.update({
-        where: { clerkId: userId },
+        where: { clerkId: user.clerkId },
         data: {
           ...deductField,
           searches_count_increment: true,

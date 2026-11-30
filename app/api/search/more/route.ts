@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { cleanQueryText, memoryLimit, tooManyRequests, tryLock, unlock } from "@/lib/rate-limit";
 import { cacheKey, dedupeAndSort, mapPlace, messagePrefsFor, placesCache, textSearch } from "@/lib/places";
 
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const apiKey = process.env.GOOGLE_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "Google API Key is not configured" }, { status: 500 });
 
-  const user = await getOrCreateUser(userId);
+  const { account: user, actor } = await getAccount(userId);
   if (user.plan === "free") return NextResponse.json({ error: "upgrade_required" }, { status: 402 });
   if (!memoryLimit(`search-more:user:${user.id}`, 10, 10 * 60_000)) return tooManyRequests();
 
@@ -57,7 +57,7 @@ export async function GET(request: Request) {
       const history = await db.searchHistory.findById({ id: historyId, userId: user.id }).catch(() => null);
       existing = (history?.results as any[]) ?? [];
     }
-    const fresh = dedupeAndSort(page2.map((place) => mapPlace(place, locale, { prefs: messagePrefsFor(user), niche })), existing);
+    const fresh = dedupeAndSort(page2.map((place) => mapPlace(place, locale, { prefs: messagePrefsFor(actor), niche })), existing);
 
     if (historyId && fresh.length) {
       await db.searchHistory.appendResults({ id: historyId, userId: user.id, results: fresh }).catch((err) => {

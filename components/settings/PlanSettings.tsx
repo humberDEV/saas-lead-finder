@@ -12,7 +12,8 @@ import { quotePrimary, quoteSecondary } from "@/components/quotes/quote-ui";
 export function PlanSettings() {
   const t = useTranslations("settingsPlan");
   const locale = useLocale();
-  const { plan, limits, credits, bonusTokens, trial, billingInterval, hasSubscription } = useSidebar();
+  const { plan, limits, credits, bonusTokens, trial, billingInterval, hasSubscription, teamRole, teamOwnerName } = useSidebar();
+  const member = teamRole === "member";
   const [interval, setInterval] = useState<BillingInterval>(billingInterval);
   const [billing, setBilling] = useState<BillingSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -26,12 +27,13 @@ export function PlanSettings() {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
+    if (member) { setLoading(false); return () => controller.abort(); }
     fetch("/api/billing", { signal: controller.signal }).then((response) => {
       if (!response.ok) throw new Error("billing_unavailable");
       return response.json();
     }).then(setBilling).catch(() => {}).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [retry]);
+  }, [retry, member]);
 
   async function portal() {
     setOpening(true);
@@ -71,9 +73,9 @@ export function PlanSettings() {
           {billing?.renewsAt && !trial.endsAt && <p>{t(billing.cancelAtPeriodEnd ? "ends" : "renews", { date: date(billing.renewsAt) })}</p>}
           {limits?.legacy && <p>{t("legacyHint")}</p>}
           {!loading && !billing && hasSubscription && <div><p>{t("billingError")}</p><button type="button" className="mt-1 min-h-10 text-accent-ink hover:text-ink" onClick={() => setRetry((n) => n + 1)}>{t("retry")}</button></div>}
-          {!hasSubscription && <p>{t("assigned")}</p>}
+          {member ? <p>{t("teamMember", { name: teamOwnerName ?? "" })}</p> : !hasSubscription && <p>{t("assigned")}</p>}
           <div className="flex flex-wrap gap-2">
-            <Link href={`/${locale}/pricing`} className={quotePrimary}>{t("compare")}<ArrowUpRight size={16} aria-hidden /></Link>
+            {!member && <Link href={`/${locale}/pricing`} className={quotePrimary}>{t("compare")}<ArrowUpRight size={16} aria-hidden /></Link>}
             {hasSubscription && <button type="button" onClick={portal} disabled={opening} className={quoteSecondary}><CreditCard size={16} aria-hidden />{t(opening ? "opening" : "billing")}</button>}
           </div>
           {error && <p role="alert" className="text-danger">{t("portalError")}</p>}

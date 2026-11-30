@@ -19,6 +19,8 @@ export type Lead = {
   dealCurrency?: string | null;
   lastActivityAt?: string | null;
   stageChangedAt?: string | null;
+  /** Agency teams: user id of the teammate who takes care of it. */
+  assignedTo?: string | null;
   createdAt: string;
 };
 

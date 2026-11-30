@@ -31,6 +31,10 @@ interface SidebarContextType {
   currency: string;
   billingInterval: BillingInterval;
   hasSubscription: boolean;
+  /** Agency team: the signed-in person's role, their user id and, for a teammate, the owner's name. */
+  teamRole: "owner" | "member" | null;
+  actorId: string;
+  teamOwnerName: string | null;
   trial: TrialState;
   emailDigest: boolean;
   setEmailDigest: (on: boolean) => void;
@@ -57,6 +61,9 @@ const SidebarContext = createContext<SidebarContextType>({
   currency: "EUR",
   billingInterval: "monthly",
   hasSubscription: false,
+  teamRole: null,
+  actorId: "",
+  teamOwnerName: null,
   trial: { endsAt: null, eligible: true },
   emailDigest: true,
   setEmailDigest: () => {},
@@ -89,6 +96,9 @@ export function SidebarProvider({ children, initial }: { children: React.ReactNo
   const [messagePrefs, setMessagePrefs] = useState<MessagePrefs>(initial.messagePrefs);
   const [billingInterval, setBillingInterval] = useState(initial.billingInterval);
   const [hasSubscription, setHasSubscription] = useState(initial.hasSubscription);
+  const [teamRole, setTeamRole] = useState(initial.teamRole);
+  const [teamOwnerName, setTeamOwnerName] = useState(initial.teamOwnerName);
+  const actorId = initial.actorId;
   const [creditsTick, setCreditsTick] = useState(0);
 
   const refreshCredits = useCallback(() => setCreditsTick((v) => v + 1), []);
@@ -103,6 +113,8 @@ export function SidebarProvider({ children, initial }: { children: React.ReactNo
         setPlan(d.plan ?? "free");
         if (d.billingInterval) setBillingInterval(d.billingInterval);
         if (typeof d.hasSubscription === "boolean") setHasSubscription(d.hasSubscription);
+        if (d.teamRole !== undefined) setTeamRole(d.teamRole);
+        if (d.teamOwnerName !== undefined) setTeamOwnerName(d.teamOwnerName);
         if (d.limits) setLimits(d.limits);
         if (typeof d.currency === "string") setCurrency(d.currency);
         if (d.trial) setTrial(d.trial);
@@ -126,6 +138,9 @@ export function SidebarProvider({ children, initial }: { children: React.ReactNo
         currency,
         billingInterval,
         hasSubscription,
+        teamRole,
+        actorId,
+        teamOwnerName,
         trial,
         emailDigest,
         setEmailDigest,

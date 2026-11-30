@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { stripe, intervalOfPrice } from "@/lib/stripe";
 import type { BillingSummary } from "@/lib/billing-summary";
 
@@ -11,6 +12,7 @@ export async function GET() {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   try {
+    if ((await getAccount(userId)).role === "member") return NextResponse.json({ error: "team_member" }, { status: 403 });
     const user = await getOrCreateUser(userId);
     let summary: BillingSummary = {
       amount: null, currency: null, interval: user.billingInterval, renewsAt: null,

@@ -18,6 +18,7 @@ const isProtectedRoute = createRouteMatcher([
   "/:locale/checkout(.*)",
   "/:locale/pricing(.*)",
   "/:locale/history(.*)",
+  "/:locale/join(.*)",
   "/api/leads(.*)",
   "/api/credits(.*)",
   "/api/stats(.*)",

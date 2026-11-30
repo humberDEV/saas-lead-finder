@@ -79,6 +79,8 @@ function toLead(row: any) {
     dealCurrency: row.deal_currency ?? null,
     lastActivityAt: row.last_activity_at ?? null,
     stageChangedAt: row.stage_changed_at ?? row.updated_at ?? row.created_at,
+    /** Agency teams: who takes care of this lead (a user id), or null. */
+    assignedTo: (row.assigned_to ?? null) as string | null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -134,6 +136,13 @@ export function isQuoteSchemaMissing(error: unknown) {
   return ["42P01", "42703", "42883", "PGRST202", "PGRST205"].includes((error as { code?: string } | null)?.code ?? "");
 }
 
+export function isTeamSchemaMissing(error: unknown) {
+  return ["42P01", "42703", "PGRST205", "PGRST200"].includes((error as { code?: string } | null)?.code ?? "");
+}
+
+export type TeamRow = { id: string; ownerUserId: string; inviteToken: string };
+const toTeam = (row: Record<string, any>): TeamRow => ({ id: row.id, ownerUserId: row.owner_user_id, inviteToken: row.invite_token });
+
 export const db = {
   businessProfile: {
     async get(userId: string) {
@@ -165,6 +174,53 @@ export const db = {
       }
       // Sent documents retain the original logo URL and therefore the original file.
       return toBusinessProfile(data);
+    },
+  },
+  team: {
+    async byOwner(ownerUserId: string) {
+      const { data, error } = await supabase.from("teams").select("*").eq("owner_user_id", ownerUserId).maybeSingle();
+      if (error) throw error;
+      return data ? toTeam(data) : null;
+    },
+    async byToken(token: string) {
+      const { data, error } = await supabase.from("teams").select("*").eq("invite_token", token).maybeSingle();
+      if (error) throw error;
+      return data ? toTeam(data) : null;
+    },
+    /** The team this user joined as a teammate (not as owner), or null. */
+    async membershipOf(userId: string) {
+      const { data, error } = await supabase.from("team_members").select("team_id, teams(*)").eq("user_id", userId).maybeSingle();
+      if (error) throw error;
+      const team = (data as any)?.teams;
+      return team ? toTeam(Array.isArray(team) ? team[0] : team) : null;
+    },
+    async members(teamId: string) {
+      const { data, error } = await supabase.from("team_members").select("joined_at, users(id, name, email)").eq("team_id", teamId).order("joined_at");
+      if (error) throw error;
+      return (data ?? []).map((row: any) => {
+        const user = Array.isArray(row.users) ? row.users[0] : row.users;
+        return { id: user.id as string, name: (user.name ?? null) as string | null, email: (user.email ?? null) as string | null, joinedAt: row.joined_at as string };
+      });
+    },
+    async create(ownerUserId: string, inviteToken: string) {
+      const { data, error } = await supabase.from("teams").insert({ owner_user_id: ownerUserId, invite_token: inviteToken }).select().single();
+      if (error) throw error;
+      return toTeam(data);
+    },
+    async rotateToken(teamId: string, inviteToken: string) {
+      const { data, error } = await supabase.from("teams").update({ invite_token: inviteToken }).eq("id", teamId).select().single();
+      if (error) throw error;
+      return toTeam(data);
+    },
+    async addMember(teamId: string, userId: string) {
+      const { error } = await supabase.from("team_members").insert({ team_id: teamId, user_id: userId });
+      if (error) throw error;
+    },
+    /** Removes a teammate and hands their leads back to nobody. */
+    async removeMember(team: TeamRow, userId: string) {
+      const { error } = await supabase.from("team_members").delete().eq("team_id", team.id).eq("user_id", userId);
+      if (error) throw error;
+      await supabase.from("saved_leads").update({ assigned_to: null }).eq("user_id", team.ownerUserId).eq("assigned_to", userId);
     },
   },
   quote: {
@@ -430,6 +486,7 @@ export const db = {
         temperature?: string | null;
         scoreLabel?: string | null;
         niche?: string | null;
+        assignedTo?: string | null;
       };
     }) {
       const base = {
@@ -449,7 +506,10 @@ export const db = {
           temperature: data.temperature ?? null,
           score_label: data.scoreLabel ?? null,
       };
-      let { data: row, error } = await supabase.from("saved_leads").insert({ ...base, niche: data.niche ?? null }).select().single();
+      let { data: row, error } = await supabase.from("saved_leads")
+        .insert({ ...base, niche: data.niche ?? null, ...(data.assignedTo ? { assigned_to: data.assignedTo } : {}) }).select().single();
+      // Before the teams SQL, assigned_to doesn't exist: retry without it.
+      if (error && data.assignedTo && /column|schema cache/i.test(error.message)) ({ data: row, error } = await supabase.from("saved_leads").insert({ ...base, niche: data.niche ?? null }).select().single());
       // Before the phase-4 SQL the niche column doesn't exist: save without it.
       if (error && /column|schema cache/i.test(error.message)) ({ data: row, error } = await supabase.from("saved_leads").insert(base).select().single());
       if (error) throw error;
@@ -489,6 +549,7 @@ export const db = {
         deal_currency?: string | null;
         last_activity_at?: string;
         stage_changed_at?: string;
+        assigned_to?: string | null;
       };
     }) {
       const run = (patch: Record<string, unknown>) =>
@@ -496,8 +557,8 @@ export const db = {
       let { data: row, error } = await run(data);
       // Before the CRM SQL has run, the newer columns don't exist: keep the core change.
       if (error && /column|schema cache/i.test(error.message)) {
-        const { stage_changed_at, last_activity_at, ...core } = data;
-        void stage_changed_at; void last_activity_at;
+        const { stage_changed_at, last_activity_at, assigned_to, ...core } = data;
+        void stage_changed_at; void last_activity_at; void assigned_to;
         ({ data: row, error } = await run(core));
       }
       if (error) throw error;

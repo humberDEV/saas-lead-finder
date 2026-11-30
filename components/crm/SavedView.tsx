@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, CalendarClock, Download, Lock, MessageCircle, MessageSquareText, Phone, PhoneCall, Plus, Search, X } from "lucide-react";
 import { useSidebar } from "@/app/[locale]/(app)/SidebarContext";
+import { useTeam, personInitial, personLabel } from "@/hooks/useTeam";
 import { useLeads } from "@/hooks/useLeads";
 import { useTimedToast } from "@/hooks/useTimedToast";
 import { useMessages } from "@/hooks/useMessages";
@@ -34,7 +35,10 @@ export default function SavedView() {
   const t = useTranslations("saved");
   const tf = useTranslations("crmPro.followUp");
   const locale = useLocale();
-  const { limits, currency } = useSidebar();
+  const { limits, currency, actorId } = useSidebar();
+  const team = useTeam();
+  const tt = useTranslations("team");
+  const [mine, setMine] = useState(false);
   const { leads, loading, error, templates, setTemplates, patchLead, markActivity, deleteLead, proCrm } = useLeads();
   const { toast, show: showToast, dismiss: dismissToast } = useTimedToast();
   const { whatsappFor } = useMessages();
@@ -72,12 +76,13 @@ export default function SavedView() {
     const followUp = (lead: Lead) => (lead.nextFollowUpAt ? new Date(lead.nextFollowUpAt).getTime() : Number.POSITIVE_INFINITY);
     return groups[tab]
       .filter((lead) => !needle || [lead.name, lead.address, lead.phone, lead.notes].some((v) => v?.toLocaleLowerCase(locale).includes(needle)))
+      .filter((lead) => !mine || lead.assignedTo === actorId)
       .sort((a, b) => {
         if (sort === "newest") return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
         if (sort === "next" || tab === "today") return followUp(a) - followUp(b) || b.score - a.score;
         return b.score - a.score;
       });
-  }, [groups, tab, query, sort, locale]);
+  }, [groups, tab, query, sort, locale, mine, actorId]);
 
   const openCount = leads.filter((lead) => isOpenStatus(normalizeStatus(lead.status))).length;
   const cap = limits?.activeLeads ?? -1;
@@ -200,6 +205,12 @@ export default function SavedView() {
                 <span className="sr-only">{t("search")}</span>
                 <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} className="h-11 w-full rounded-full bg-surface pl-11 pr-4 text-sm text-ink placeholder:text-ink-faint focus:outline focus:outline-2 focus:outline-accent" />
               </label>
+              {team.length > 0 && (
+                <button type="button" aria-pressed={mine} onClick={() => setMine((value) => !value)}
+                  className={`inline-flex h-11 shrink-0 items-center rounded-full px-5 text-sm transition-colors duration-150 ${mine ? "bg-accent text-on-accent" : "bg-surface text-ink-muted hover:text-ink"}`}>
+                  {tt("mine")}
+                </button>
+              )}
               <label className="sr-only" htmlFor="saved-sort">{t("sort.label")}</label>
               <select id="saved-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-11 rounded-full bg-surface px-4 text-sm text-ink focus:outline focus:outline-2 focus:outline-accent sm:ml-auto">
                 <option value="score">{t("sort.score")}</option>
@@ -247,6 +258,10 @@ export default function SavedView() {
                           <span className="flex min-w-0 items-center gap-2.5">
                             <span className="truncate text-[15px] text-ink">{lead.name}</span>
                             <ScoreNote score={lead.score} className="hidden sm:inline-flex" />
+                            {team.length > 0 && lead.assignedTo && (() => {
+                              const person = team.find((p) => p.id === lead.assignedTo);
+                              return person ? <span title={tt("assignedToName", { name: personLabel(person) })} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-raised text-[11px] text-ink-muted">{personInitial(person)}</span> : null;
+                            })()}
                           </span>
                           <span className="mt-0.5 block truncate text-[13px] text-ink-muted">{cityFromAddress(lead.address)}{lead.scoreLabel ? ` · ${lead.scoreLabel}` : ""}</span>
                         </button>

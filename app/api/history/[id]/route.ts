@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { supabase } from "@/lib/supabase";
-import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 
 export async function GET(
   _req: Request,
@@ -10,7 +10,7 @@ export async function GET(
   const { userId } = await auth();
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
-  const user = await getOrCreateUser(userId);
+  const user = await getAccount(userId).then((a) => a.account);
 
   const { data, error } = await supabase
     .from("search_history")
@@ -39,7 +39,7 @@ export async function PATCH(
   const { userId } = await auth();
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
-  const user = await getOrCreateUser(userId);
+  const user = await getAccount(userId).then((a) => a.account);
   const { name, address } = await req.json();
 
   const { data, error } = await supabase

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { stripe, getPriceFor, isBillingInterval } from "@/lib/stripe";
 import { getOrCreateUser } from "@/lib/tokens";
+import { getAccount } from "@/lib/team";
 import { db } from "@/lib/db";
 import { trackEvent } from "@/lib/events";
 import { minilyticsMetadata } from "@/lib/minilytics";
@@ -18,6 +19,8 @@ export async function POST(request: Request) {
   if (!priceId) {
     return NextResponse.json({ error: "Plan inválido" }, { status: 400 });
   }
+
+  if ((await getAccount(userId)).role === "member") return NextResponse.json({ error: "team_member" }, { status: 403 });
 
   const [user, clerkUser] = await Promise.all([
     getOrCreateUser(userId),
