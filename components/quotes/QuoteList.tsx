@@ -61,7 +61,7 @@ export function QuoteList() {
             <fieldset className="mb-5 flex flex-wrap gap-2">
               <legend className="sr-only">{t("list.filter")}</legend>
               {filters.map((key) => (
-                <label key={key} className="cursor-pointer">
+                <label key={key} className="relative cursor-pointer">
                   <input type="radio" name="quote-filter" value={key} checked={filter === key} onChange={() => setFilter(key)} className="peer sr-only" />
                   <span className="inline-flex min-h-11 items-center rounded-[12px] px-3 text-sm text-ink-muted transition-colors duration-150 hover:bg-surface peer-checked:bg-surface-raised peer-checked:text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">{t(`list.filters.${key}`)}</span>
                 </label>

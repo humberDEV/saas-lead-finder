@@ -69,7 +69,7 @@ export default function SettingsPage() {
       <div className="grid items-start gap-6 lg:grid-cols-[180px_minmax(0,1fr)]">
         <fieldset className="flex min-w-0 gap-1 overflow-x-auto pb-1 [scrollbar-width:none] lg:sticky lg:top-6 lg:flex-col">
           <legend className="sr-only">{tn("navigation")}</legend>
-          {sections.map((key) => <label key={key} className="shrink-0 cursor-pointer">
+          {sections.map((key) => <label key={key} className="relative shrink-0 cursor-pointer">
             <input className="peer sr-only" type="radio" name="settings-section" checked={section === key} onChange={() => {
               setSection(key);
               setVisited((current) => current.includes(key) ? current : [...current, key]);

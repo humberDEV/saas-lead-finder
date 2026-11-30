@@ -87,7 +87,7 @@ export function PlanSettings() {
           <h3 className="text-base font-medium text-ink">{t("prices")}</h3>
           <fieldset className="flex rounded-full bg-canvas p-1">
             <legend className="sr-only">{t("interval")}</legend>
-            {(["monthly", "annual"] as const).map((value) => <label key={value} className="cursor-pointer">
+            {(["monthly", "annual"] as const).map((value) => <label key={value} className="relative cursor-pointer">
               <input type="radio" className="peer sr-only" name="settings-billing" checked={interval === value} onChange={() => setInterval(value)} />
               <span className="inline-flex min-h-10 items-center rounded-full px-3 text-sm text-ink-muted peer-checked:bg-surface-raised peer-checked:text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">{t(value)}</span>
             </label>)}

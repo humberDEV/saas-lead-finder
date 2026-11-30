@@ -54,8 +54,10 @@ export function getClientIp(request: Request): string {
 export type GoogleCallKind = "search";
 
 /** Llamadas reales a Google permitidas por usuario y día. */
-export const DAILY_GOOGLE_LIMITS: Record<GoogleCallKind, { free: number; paid: number }> = {
-  search: { free: 6, paid: 60 },
+export const DAILY_GOOGLE_LIMITS: Record<GoogleCallKind, { free: number; trial: number; paid: number }> = {
+  // During the 7-day trial, searches with no opportunities don't use the 15 trial searches
+  // but still cost a Google call, so the trial gets a lower daily cap.
+  search: { free: 6, trial: 15, paid: 60 },
 };
 
 // Cada búsqueda en vivo deja una fila en search_history, así que contamos ahí.
@@ -70,10 +72,11 @@ const QUOTA_TABLE: Record<GoogleCallKind, string> = {
 export async function consumeGoogleQuota(
   userId: string,
   plan: string | null | undefined,
-  kind: GoogleCallKind
+  kind: GoogleCallKind,
+  trialing = false
 ): Promise<boolean> {
   const limits = DAILY_GOOGLE_LIMITS[kind];
-  const limit = !plan || plan === "free" ? limits.free : limits.paid;
+  const limit = !plan || plan === "free" ? limits.free : trialing ? limits.trial : limits.paid;
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
   const { count, error } = await supabase

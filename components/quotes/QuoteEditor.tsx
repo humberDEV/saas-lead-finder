@@ -203,7 +203,7 @@ export function QuoteEditor({ id }: { id: string }) {
           <>
             <fieldset className="mb-4 flex gap-2 xl:hidden">
               <legend className="sr-only">{t("view")}</legend>
-              {[false, true].map((show) => <label key={String(show)} className="cursor-pointer">
+              {[false, true].map((show) => <label key={String(show)} className="relative cursor-pointer">
                 <input name="quote-view" type="radio" className="peer sr-only" checked={preview === show} onChange={() => setPreview(show)} />
                 <span className="inline-flex min-h-11 items-center rounded-[12px] px-4 text-sm text-ink-muted peer-checked:bg-surface-raised peer-checked:text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">{t(show ? "preview" : "edit")}</span>
               </label>)}

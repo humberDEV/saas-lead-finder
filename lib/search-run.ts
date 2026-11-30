@@ -7,6 +7,7 @@ import { cacheKey, dedupeAndSort, mapPlace, messagePrefsFor, placesCache, textSe
 import { countLeadOpportunities } from "@/lib/count-opportunities";
 import { consumeGoogleQuota, memoryLimit, tryLock, unlock } from "@/lib/rate-limit";
 import type { Account } from "@/lib/team";
+import { isTrialing } from "@/lib/plans";
 
 const CACHE_DAYS = 7; // Re-use results for 7 days before hitting Google again
 
@@ -70,7 +71,7 @@ export async function runSearch({ account, actor, niche, city, locale, ip }: Pic
       rawPlaces = shared.page1;
       hasMore = Boolean(shared.page2?.length || shared.next_page_token);
     } else {
-      if (!(await consumeGoogleQuota(user.id, user.plan, "search"))) {
+      if (!(await consumeGoogleQuota(user.id, user.plan, "search", isTrialing(user)))) {
         return { ok: false, status: 429, error: "Has alcanzado el máximo de búsquedas nuevas por hoy. Vuelve mañana." };
       }
       // One page (20 results) per search; page two only on "see more".
