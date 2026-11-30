@@ -1426,6 +1426,7 @@
           "Portfolio of up to 50 open businesses",
           "Call mode",
           "Search history",
+          "Weekly email summary",
           "Branded quotes with online acceptance"
         ]
       },
@@ -1439,6 +1440,7 @@
           "Deal value and pipeline total",
           "Message templates",
           "CSV export",
+          "Morning email summary",
           "Branded quotes with online acceptance"
         ]
       },
@@ -1446,8 +1448,7 @@
         "desc": "More volume for daily prospecting.",
         "features": [
           "250 searches a month",
-          "Everything in Pro",
-          "Branded quotes with online acceptance"
+          "Everything in Pro"
         ]
       }
     }

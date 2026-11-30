@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { PLANS } from "@/lib/plans";
+import { PAID_PLANS, PLANS } from "@/lib/plans";
 import Hero from "./landing/Hero";
 import Compare from "./landing/Compare";
 import HowItWorks from "./landing/HowItWorks";
@@ -22,7 +22,7 @@ export default async function LandingPage() {
 
   const locale = await getLocale();
   const tMeta = await getTranslations("metadata");
-  const tPlans = await getTranslations("plans");
+  const tPlans = await getTranslations("appPricing.plans");
   const faqs = (await getTranslations("landing.v2.faq")).raw("items") as FaqItem[];
 
   const jsonLd = [
@@ -35,15 +35,13 @@ export default async function LandingPage() {
       operatingSystem: "Web",
       inLanguage: locale,
       description: tMeta("description"),
-      offers: (["free", "go", "pro"] as const).map((key) => ({
+      offers: PAID_PLANS.map((key) => ({
         "@type": "Offer",
-        name: tPlans(`${key}.name`),
+        name: `Huntly ${PLANS[key].displayName}`,
         price: String(PLANS[key].priceMonthly),
         priceCurrency: "USD",
         description: tPlans(`${key}.desc`),
-        ...(PLANS[key].priceMonthly > 0
-          ? { priceSpecification: { "@type": "UnitPriceSpecification", price: String(PLANS[key].priceMonthly), priceCurrency: "USD", unitCode: "MON" } }
-          : {}),
+        priceSpecification: { "@type": "UnitPriceSpecification", price: String(PLANS[key].priceMonthly), priceCurrency: "USD", unitCode: "MON" },
       })),
     },
     {

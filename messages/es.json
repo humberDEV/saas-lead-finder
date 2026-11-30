@@ -1424,6 +1424,7 @@
           "Cartera de hasta 50 negocios abiertos",
           "Modo llamada",
           "Historial de búsquedas",
+          "Resumen semanal por email",
           "Presupuestos con tu marca y aceptación por enlace"
         ]
       },
@@ -1437,6 +1438,7 @@
           "Valor por oportunidad y total del pipeline",
           "Plantillas de mensaje",
           "Exportar a CSV",
+          "Resumen por email cada mañana",
           "Presupuestos con tu marca y aceptación por enlace"
         ]
       },
@@ -1444,8 +1446,7 @@
         "desc": "Más volumen para quien prospecta a diario.",
         "features": [
           "250 búsquedas al mes",
-          "Todo lo de Pro",
-          "Presupuestos con tu marca y aceptación por enlace"
+          "Todo lo de Pro"
         ]
       }
     }
