@@ -43,6 +43,9 @@ const privateMiddleware = clerkMiddleware(async (auth, req) => {
 }, { signInUrl: "/sign-in", signUpUrl: "/sign-up" });
 
 export default function middleware(request: NextRequest, event: NextFetchEvent) {
+  // MCP endpoint and its OAuth metadata verify tokens themselves (@clerk/mcp-tools):
+  // no locale redirect and no sign-in redirect, so clients get the 401 challenge.
+  if (request.nextUrl.pathname === "/mcp" || request.nextUrl.pathname.startsWith("/.well-known/")) return NextResponse.next();
   if (request.nextUrl.pathname.startsWith("/api/public/quotes/")) return NextResponse.next();
   if (/^\/(?:es\/|en\/)?p\//.test(request.nextUrl.pathname)) {
     request.headers.set("x-huntly-quote-document", "1");

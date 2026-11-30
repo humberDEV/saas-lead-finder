@@ -50,6 +50,15 @@ Este bloque prevalece sobre el estado y los pendientes históricos que aparecen 
 - Si el dueño deja Agency, los compañeros vuelven a su propia cuenta (sin plan → `/start`). Quitar a alguien deja sus negocios sin responsable.
 - **No probado de punta a punta:** necesita el SQL y una cuenta Agency de prueba más una segunda cuenta. Los compañeros no reciben el email de la mañana (se envía según su propio plan); pendiente decidir.
 
+## Next.js 15 y Huntly desde Claude/ChatGPT (30 nov)
+
+- **Actualizado a Next.js 15.5, React 19 y Clerk 7** (`40262b6`): APIs asíncronas (`params`, `headers()`), `<Show when>` en lugar de `SignedIn/SignedOut`, `auth.protect()`, variables de apariencia de Clerk nuevas. `/favicon.ico` reescrito a `/icon.png`.
+- **Servidor MCP en `/mcp`** con `@clerk/mcp-tools` + `mcp-handler`: `app/mcp/route.ts`, `lib/mcp.ts`, `lib/mcp-tools.ts` y metadatos en `app/.well-known/`. Herramientas: `search_businesses`, `save_businesses`, `who_to_call_today`, `update_lead_status`, `prepare_whatsapp`. Usan `getAccount` (equipo Agency incluido) y la misma búsqueda que la app (`lib/search-run.ts`, ahora compartida con `/api/search`).
+- El middleware deja pasar `/mcp` y `/.well-known/*` sin locale ni sesión. Sin token responde 401 con `WWW-Authenticate` (comprobado en local).
+- **Configuración del dueño:** en Clerk (Agents → MCP servers) añadir `http://localhost:3000/mcp` en Development y `https://tryhuntly.com/mcp` en Production, con «Allow public clients». En Vercel, `MCP_RESOURCE_URL=https://tryhuntly.com/mcp` (si no, se usa `NEXT_PUBLIC_APP_URL` + `/mcp`).
+- ChatGPT solo permite conectores con escritura en Business/Enterprise; la portada y Ajustes → Claude y ChatGPT ya lo dicen.
+- **No probado con un asistente real todavía** (necesita el login OAuth del dueño).
+
 ## Qué debe probar el dueño en localhost (con su cuenta, sin crear datos reales)
 
 1. Entrar y moverse entre Hoy, Buscar, Guardados, Clientes, Presupuestos y Ajustes varias veces: ¿sigue notándose espera?

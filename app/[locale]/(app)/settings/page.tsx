@@ -10,9 +10,10 @@ import { BusinessProfileSettings } from "@/components/quotes/BusinessProfileSett
 import { MessageSettings } from "@/components/settings/MessageSettings";
 import { PlanSettings } from "@/components/settings/PlanSettings";
 import { TeamSettings } from "@/components/settings/TeamSettings";
+import { AssistantSettings } from "@/components/settings/AssistantSettings";
 import { quoteHeading, quoteSecondary } from "@/components/quotes/quote-ui";
 
-const sections = ["account", "team", "business", "messages", "notifications", "referrals"] as const;
+const sections = ["account", "team", "business", "messages", "assistants", "notifications", "referrals"] as const;
 type SettingsSection = typeof sections[number];
 
 export default function SettingsPage() {
@@ -66,7 +67,7 @@ export default function SettingsPage() {
         <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-muted">{tn("subtitle")}</p>
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-[180px_minmax(0,1fr)]">
-        <fieldset className="flex gap-1 overflow-x-auto pb-1 lg:sticky lg:top-6 lg:flex-col">
+        <fieldset className="flex min-w-0 gap-1 overflow-x-auto pb-1 [scrollbar-width:none] lg:sticky lg:top-6 lg:flex-col">
           <legend className="sr-only">{tn("navigation")}</legend>
           {sections.map((key) => <label key={key} className="shrink-0 cursor-pointer">
             <input className="peer sr-only" type="radio" name="settings-section" checked={section === key} onChange={() => {
@@ -108,6 +109,12 @@ export default function SettingsPage() {
             <section className="rounded-[28px] bg-surface p-5 sm:p-7" aria-labelledby="messages-heading">
               <h2 id="messages-heading" className="font-display text-xl font-medium text-ink">{t("sectionMessages")}</h2>
               {visited.includes("messages") && <MessageSettings />}
+            </section>
+          </div>
+          <div hidden={section !== "assistants"}>
+            <section className="rounded-[28px] bg-surface p-5 sm:p-7" aria-labelledby="assistants-heading">
+              <h2 id="assistants-heading" className="font-display text-xl font-medium text-ink">{tn("assistants")}</h2>
+              {visited.includes("assistants") && <AssistantSettings />}
             </section>
           </div>
           <div hidden={section !== "notifications"}>

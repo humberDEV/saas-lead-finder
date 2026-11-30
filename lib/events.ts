@@ -16,6 +16,7 @@ export type ProductEvent =
   | "team_invite_created"
   | "team_member_joined"
   | "team_member_removed"
+  | "mcp_tool_used"
   | "tokens_reset"
   | "payment_failed"
   | "payment_failed_email_sent"

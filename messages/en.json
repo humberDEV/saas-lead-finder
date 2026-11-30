@@ -9,8 +9,8 @@
   "landing": {
     "v2": {
       "chat": {
-        "title": "Use Huntly from ChatGPT or Claude.",
-        "subtitle": "Connect your account and ask it like a partner: it finds businesses, tells you who to call today and updates your portfolio. No extra tab.",
+        "title": "Use Huntly from Claude or ChatGPT.",
+        "subtitle": "Add Huntly as a connector, sign in and ask it like a partner: it finds businesses, tells you who to call today and updates your portfolio. On ChatGPT, with Business and Enterprise plans.",
         "assistants": ["ChatGPT", "Claude"],
         "connected": "Huntly connected",
         "placeholder": "Ask Huntly something…",
@@ -80,7 +80,7 @@
           ["4–6", "explore"],
           ["0–3", "skip"]
         ],
-        "chatTitle": "From ChatGPT or Claude",
+        "chatTitle": "From Claude or ChatGPT",
         "chatUser": "Find barbershops with no website in Valencia and save the best ones to my portfolio.",
         "chatTool": "Huntly · 18 businesses found",
         "chatReply": "Done. I saved the 3 with the best notes to your portfolio:",
@@ -268,8 +268,8 @@
             "a": "It is each business's opportunity. 9–10: call today. 7–8: worth a message this week. 4–6: explore. 0–3: skip. It uses the website, reviews, rating, activity and phone."
           },
           {
-            "q": "Can I use Huntly from ChatGPT or Claude?",
-            "a": "Yes. Connect your account and ask it to find businesses, tell you who to call today or move leads in your portfolio, without opening Huntly."
+            "q": "Can I use Huntly from Claude or ChatGPT?",
+            "a": "Yes. In Claude, add a custom connector with the address tryhuntly.com/mcp and sign in with your Huntly account. On ChatGPT it works with Business and Enterprise plans. Then ask it to find businesses, tell you who to call today or move leads in your portfolio, without opening Huntly."
           },
           {
             "q": "Which countries and cities does it cover?",
@@ -295,7 +295,7 @@
         "forWho": "Who it's for",
         "resources": "Resources",
         "howItWorks": "How it works",
-        "chat": "From ChatGPT or Claude",
+        "chat": "From Claude or ChatGPT",
         "pricing": "Pricing",
         "faq": "FAQ",
         "freelancers": "For freelancers",
@@ -1914,6 +1914,7 @@
     "notifications": "Notifications",
     "referrals": "Invitations",
     "team": "Team",
+    "assistants": "Claude and ChatGPT",
     "help": "Need a hand?",
     "saveError": "We couldn’t save this change. Try again.",
     "sessionError": "We couldn’t sign you out. Try again."
@@ -2053,5 +2054,17 @@
         }
       }
     }
+  },
+  "assistants": {
+    "intro": "Ask your assistant to find businesses, tell you who to call today, move your portfolio or write the WhatsApp. It uses your same account and searches.",
+    "urlLabel": "Connector address",
+    "copy": "Copy",
+    "copied": "Copied",
+    "steps": [
+      "In Claude, open Settings, Connectors and click «Add custom connector».",
+      "Paste this address and name it Huntly.",
+      "Click «Connect» and sign in with your Huntly account."
+    ],
+    "chatgpt": "In ChatGPT you add it the same way, from Settings, Apps, on Business and Enterprise plans."
   }
 }
