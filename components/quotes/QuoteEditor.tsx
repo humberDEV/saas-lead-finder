@@ -179,7 +179,7 @@ export function QuoteEditor({ id }: { id: string }) {
 
   return (
     <div className="h-full overflow-y-auto">
-      <main className="mx-auto max-w-[1480px] px-4 pb-20 pt-4 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[1480px] px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:pt-8">
         {back}
         <header className="mb-6 mt-2 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">

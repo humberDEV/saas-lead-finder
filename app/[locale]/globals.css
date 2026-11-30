@@ -417,3 +417,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .huntly-halo::before, .huntly-halo::after { animation: none; }
 }
+
+/* App depth: every card in the content area sits on the background with a hairline edge,
+   a faint top light and a short drop. Same values as the `shadow-panel` utility. */
+.huntly-app main .bg-surface:not([class*="shadow-"]) {
+  box-shadow: 0 0 0 1px rgb(var(--c-line) / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.045),
+    0 1px 2px rgb(var(--c-shadow) / 0.25), 0 14px 32px -18px rgb(var(--c-shadow) / 0.55);
+}

@@ -59,10 +59,10 @@ export default function SettingsPage() {
   const email = user?.primaryEmailAddress?.emailAddress ?? user?.emailAddresses?.[0]?.emailAddress ?? "";
 
   return <div className="h-full overflow-y-auto">
-    <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-8 sm:px-6 lg:px-10">
-      <header className="mb-7">
+    <main className="mx-auto w-full max-w-[1200px] px-4 pb-24 pt-8 sm:px-6 lg:px-10 lg:pt-10">
+      <header className="mb-8">
         <h1 className={quoteHeading}>{tn("title")}</h1>
-        <p className="mt-2 text-[15px] text-ink-muted">{tn("subtitle")}</p>
+        <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-muted">{tn("subtitle")}</p>
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-[180px_minmax(0,1fr)]">
         <fieldset className="flex gap-1 overflow-x-auto pb-1 lg:sticky lg:top-6 lg:flex-col">

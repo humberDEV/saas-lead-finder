@@ -142,11 +142,11 @@ export default function SavedView() {
   return (
     <div className="h-full overflow-y-auto">
       <AppToast toast={toast} onDismiss={dismissToast} dismissLabel={t("close")} />
-      <main className="mx-auto w-full max-w-[1280px] px-4 pb-32 pt-8 sm:px-6 lg:px-10">
-        <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <main className="mx-auto w-full max-w-[1200px] px-4 pb-32 pt-8 sm:px-6 lg:px-10 lg:pt-10">
+        <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
-            <h1 className="font-display text-[clamp(30px,3.4vw,44px)] font-medium leading-[1.05] tracking-[-0.025em] text-ink">{t("title")}</h1>
-            <p className="mt-2 max-w-xl text-[15px] text-ink-muted">{t("subtitle")}</p>
+            <h1 className="font-display text-[clamp(30px,3.4vw,42px)] font-medium leading-[1.08] tracking-[-0.025em] text-ink">{t("title")}</h1>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-muted">{t("subtitle")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <button type="button" onClick={openTemplates} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink">

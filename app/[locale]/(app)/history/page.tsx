@@ -27,11 +27,11 @@ export default function HistoryPage() {
   }
 
   return <div className="h-full overflow-y-auto">
-    <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-8 sm:px-6 lg:px-10">
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <main className="mx-auto w-full max-w-[1200px] px-4 pb-24 pt-8 sm:px-6 lg:px-10 lg:pt-10">
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
           <h1 className={quoteHeading}>{t("title")}</h1>
-          <p className="mt-2 max-w-xl text-[15px] text-ink-muted">{t("subtitle")}</p>
+          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-muted">{t("subtitle")}</p>
         </div>
         <button type="button" onClick={newSearch} className={quotePrimary}><Plus size={17} aria-hidden />{t("searchNow")}</button>
       </header>

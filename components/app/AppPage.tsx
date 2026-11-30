@@ -7,6 +7,7 @@ import type { ReactNode, Ref } from "react";
  * Spacing scale: page top 40px · title → content 32px · between sections 48px ·
  * section title → its content 16px · between rows 8px · panel padding 24–32px.
  */
+export const appTitle = "font-display text-[clamp(30px,3.4vw,42px)] font-medium leading-[1.08] tracking-[-0.025em] text-ink";
 export const appPanel = "rounded-[28px] bg-surface shadow-panel ring-1 ring-line/60";
 export const appRow = "rounded-[20px] bg-surface shadow-panel ring-1 ring-line/50 transition-colors duration-150 hover:bg-surface-raised";
 
@@ -30,7 +31,7 @@ export function AppPage({ title, subtitle, actions, width = "default", scrollRef
         {before}
         <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="min-w-0">
-            <h1 className="font-display text-[clamp(30px,3.4vw,42px)] font-medium leading-[1.08] tracking-[-0.025em] text-ink">{title}</h1>
+            <h1 className={appTitle}>{title}</h1>
             {subtitle && <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-muted">{subtitle}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

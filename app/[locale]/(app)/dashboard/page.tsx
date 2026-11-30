@@ -103,11 +103,11 @@ function Today() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <main className="mx-auto w-full max-w-[1280px] px-4 pb-24 pt-8 sm:px-6 lg:px-10">
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <main className="mx-auto w-full max-w-[1200px] px-4 pb-24 pt-8 sm:px-6 lg:px-10 lg:pt-10">
+        <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
             <p className="text-sm capitalize text-ink-faint">{dateLabel}</p>
-            <h1 className="mt-1 font-display text-[clamp(30px,3.6vw,46px)] font-medium leading-[1.05] tracking-[-0.025em] text-ink">
+            <h1 className="mt-1 font-display text-[clamp(30px,3.4vw,42px)] font-medium leading-[1.08] tracking-[-0.025em] text-ink">
               {t(`greeting.${greetingKey(now.getHours())}`, { name })}
             </h1>
           </div>
