@@ -847,14 +847,14 @@ export default function Dashboard() {
                         placeholder={tSearch("customNichePlaceholder")} className={searchBareField}
                         value={customNiche} onChange={(event) => setCustomNiche(event.target.value)} />
                     ) : (
-                      <select id="search-niche" name="niche" className={`${searchBareField} cursor-pointer appearance-none`} value={niche}
+                      <select id="search-niche" name="niche" className={`${searchBareField} -ml-12 -mr-4 !h-14 !w-[calc(100%+4rem)] max-w-none cursor-pointer appearance-none !pl-12 !pr-11`} value={niche}
                         onChange={(event) => { setNiche(event.target.value); if (event.target.value !== "custom") setCustomNiche(""); }}>
                         {VALIDATED_NICHES.map((item) => <option key={item} value={item}>{item}</option>)}
                         <option value="custom">{tSearch("customNiche")}</option>
                       </select>
                     )}
                   </PickerWheelOverlay>
-                  {!customMode && <ChevronDown className="pointer-events-none ml-2 h-5 w-5 shrink-0 text-ink-muted" aria-hidden />}
+                  {!customMode && <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" aria-hidden />}
                   </div>
                 </div>
 
