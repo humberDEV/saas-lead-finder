@@ -8,7 +8,7 @@ import {
   daysFromToday, formatMoney, isDueToday, isOpenStatus, normalizeStatus, sumByCurrency, trackClient, type Lead,
 } from "./crm-constants";
 
-type Summary = { locked: boolean; touches?: number; won?: number } | null;
+type Summary = { locked: boolean; touches?: number; won?: number; previousTouches?: number | null; previousWon?: number | null } | null;
 
 const WEEK_MS = 7 * 86_400_000;
 
@@ -16,6 +16,20 @@ function Money({ totals, locale, empty }: { totals: Record<string, number>; loca
   const entries = Object.entries(totals);
   if (entries.length === 0) return <>{empty}</>;
   return <>{entries.map(([currency, value]) => formatMoney(value, currency, locale)).join(" · ")}</>;
+}
+
+/** Change against the previous 7 days, under a weekly number. */
+function Trend({ current, previous }: { current: number | null | undefined; previous: number | null | undefined }) {
+  const t = useTranslations("crmPro.week");
+  if (current == null || previous == null) return null;
+  const diff = current - previous;
+  if (diff === 0) return null;
+  const tone = diff > 0 ? "text-success" : "text-ink-faint";
+  return (
+    <p className={`mt-2 whitespace-nowrap text-xs tabular-nums ${tone}`} title={t("trendTitle")}>
+      {t(diff > 0 ? "trendUp" : "trendDown", { count: Math.abs(diff) })}
+    </p>
+  );
 }
 
 /** Segmented meter for the Go open-lead cap: discrete steps, never a gradient. */
@@ -72,6 +86,7 @@ export function PipelineOverview({
       open,
       openCount: open.length,
       newThisWeek: leads.filter((lead) => now - new Date(lead.createdAt).getTime() < WEEK_MS).length,
+      newLastWeek: leads.filter((lead) => { const age = now - new Date(lead.createdAt).getTime(); return age >= WEEK_MS && age < 2 * WEEK_MS; }).length,
       toContact: leads.filter((lead) => normalizeStatus(lead.status) === "PENDIENTE").length,
       wonCount: won.length,
       pipeline: sumByCurrency(open, currency),
@@ -96,20 +111,23 @@ export function PipelineOverview({
           <h2 className="text-lg font-medium text-ink">{t("week.title")}</h2>
           <p className="text-xs text-ink-faint">{t("week.range")}</p>
         </div>
-        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
+        <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-4">
           <div>
             <dt className="text-sm text-ink-muted">{t("week.new")}</dt>
-            <dd className="mt-1 font-display text-[34px] font-medium leading-none tabular-nums text-ink">{stats.newThisWeek}</dd>
+            <dd className="mt-2 font-display text-[clamp(36px,4vw,48px)] font-medium leading-none tracking-[-0.03em] tabular-nums text-ink">{stats.newThisWeek}</dd>
+            <Trend current={stats.newThisWeek} previous={stats.newLastWeek} />
           </div>
           <div>
             <dt className="text-sm text-ink-muted">{proCrm ? t("week.touches") : t("week.toContact")}</dt>
-            <dd className="mt-1 font-display text-[34px] font-medium leading-none tabular-nums text-ink">
+            <dd className="mt-2 font-display text-[clamp(36px,4vw,48px)] font-medium leading-none tracking-[-0.03em] tabular-nums text-ink">
               {proCrm ? summary?.touches ?? "–" : stats.toContact}
             </dd>
+            {proCrm && <Trend current={summary?.touches} previous={summary?.previousTouches} />}
           </div>
           <div>
             <dt className="text-sm text-ink-muted">{t("week.won")}</dt>
-            <dd className="mt-1 font-display text-[34px] font-medium leading-none tabular-nums text-ink">{proCrm ? summary?.won ?? "–" : stats.wonCount}</dd>
+            <dd className="mt-2 font-display text-[clamp(36px,4vw,48px)] font-medium leading-none tracking-[-0.03em] tabular-nums text-ink">{proCrm ? summary?.won ?? "–" : stats.wonCount}</dd>
+            {proCrm && <Trend current={summary?.won} previous={summary?.previousWon} />}
             {proCrm && <p className="mt-1.5 truncate text-xs text-ink-faint"><Money totals={stats.wonValue} locale={locale} empty={t("week.noValue")} /></p>}
           </div>
           <div className="min-w-0">

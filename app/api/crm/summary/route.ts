@@ -14,13 +14,25 @@ export async function GET() {
   const user = await getOrCreateUser(userId);
   if (!limitsForUser(user).proCrm) return NextResponse.json({ locked: true });
 
-  const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const now = Date.now();
+  const since = new Date(now - 7 * 86_400_000).toISOString();
+  const previousSince = new Date(now - 14 * 86_400_000).toISOString();
   try {
-    const rows = await db.leadActivity.findSince({ userId: user.id, since });
-    const touches = rows.filter((row) => row.type !== "status").length;
-    const won = rows.filter((row) => row.type === "status" && row.body?.endsWith("→CERRADO")).length;
-    return NextResponse.json({ locked: false, since, touches, won });
+    // Last 14 days: this week and the week before, to show the trend.
+    const rows = await db.leadActivity.findSince({ userId: user.id, since: previousSince });
+    const count = (from: string, to: string | null) => {
+      const start = Date.parse(from);
+      const end = to === null ? Infinity : Date.parse(to);
+      const inRange = rows.filter((row) => { const at = Date.parse(row.created_at); return at >= start && at < end; });
+      return {
+        touches: inRange.filter((row) => row.type !== "status").length,
+        won: inRange.filter((row) => row.type === "status" && row.body?.endsWith("→CERRADO")).length,
+      };
+    };
+    const current = count(since, null);
+    const previous = count(previousSince, since);
+    return NextResponse.json({ locked: false, since, ...current, previousTouches: previous.touches, previousWon: previous.won });
   } catch {
-    return NextResponse.json({ locked: false, since, touches: 0, won: 0 });
+    return NextResponse.json({ locked: false, since, touches: 0, won: 0, previousTouches: null, previousWon: null });
   }
 }

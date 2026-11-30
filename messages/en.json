@@ -1242,7 +1242,10 @@
       "won": "Won",
       "noValue": "No value",
       "pipeline": "On the table",
-      "pipelineLocked": "See your pipeline value"
+      "pipelineLocked": "See your pipeline value",
+      "trendUp": "+{count} vs. last week",
+      "trendDown": "−{count} vs. last week",
+      "trendTitle": "Compared with the 7 days before"
     },
     "today": {
       "title": "Today",
