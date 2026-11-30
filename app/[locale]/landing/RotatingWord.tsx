@@ -8,7 +8,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
  * server-rendered (crawlers and no-JS read the plain headline).
  * Honors prefers-reduced-motion by never cycling.
  */
-export default function RotatingWord({ words, interval = 2000 }: { words: string[]; interval?: number }) {
+export default function RotatingWord({ words, interval = 2000, className = "text-field-muted" }: { words: string[]; interval?: number; className?: string }) {
   const [i, setI] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
   const [widths, setWidths] = useState<number[]>([]);
@@ -51,12 +51,12 @@ export default function RotatingWord({ words, interval = 2000 }: { words: string
       style={widths[i] ? { width: widths[i] } : undefined}
     >
       {prev !== null && (
-        <span key={`out-${prev}`} aria-hidden className="absolute left-0 top-0 animate-word-out text-field-muted">
+        <span key={`out-${prev}`} aria-hidden className={`absolute left-0 top-0 animate-word-out ${className}`}>
           {words[prev]}
         </span>
       )}
       {/* Letters blur in one after another (no animation on the first, server-rendered word) */}
-      <span key={i} className="inline-block text-field-muted">
+      <span key={i} className={`inline-block ${className}`}>
         <Letters word={words[i]} animate={!(prev === null && i === 0)} />
       </span>
       {/* Hidden measuring copies */}

@@ -8,7 +8,7 @@ import ScoreNote from "@/components/ScoreNote";
 import {
   MapPin, Star, Phone, MessageCircle,
   Search, Clock, PartyPopper, Map, MapPin as MapPinIcon, X,
-  BookmarkPlus, Trash2, ChevronDown, Shuffle, List as ListIcon,
+  BookmarkPlus, Trash2, ChevronDown, Shuffle, List as ListIcon, Store,
 } from "lucide-react";
 import { usePickerWheel, PickerWheelOverlay } from "@/components/gacha";
 import {
@@ -32,6 +32,7 @@ import CITIES, { CITIES_EN } from "@/lib/cities";
 import { quoteHeading, quotePrimary, quoteSecondary, quoteInput } from "@/components/quotes/quote-ui";
 import { countLeadOpportunities } from "@/lib/count-opportunities";
 import { AppPage, AppSection, appPanel, appRow } from "@/components/app/AppPage";
+import RotatingWord from "@/app/[locale]/landing/RotatingWord";
 import { useSearchHistory } from "@/hooks/useSearchHistory";
 
 const MapPickerModal = lazy(() => import("@/components/MapPickerModal"));
@@ -91,13 +92,15 @@ function CardIconAction({
   );
 }
 
-const searchSegment = "min-w-0 rounded-[20px] bg-canvas px-5 pb-2 pt-3 transition-shadow duration-150 focus-within:ring-2 focus-within:ring-accent/60";
-const searchBareField = "block h-[46px] w-full min-w-0 truncate bg-transparent p-0 text-[17px] text-ink placeholder:text-ink-faint focus:outline-none";
+const searchSegment = "min-w-0";
+const searchBox = "relative flex h-14 items-center rounded-[16px] border border-line bg-canvas pl-12 pr-4 transition-[border-color,box-shadow] duration-150 hover:border-ink-faint/60 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/20";
+const searchBoxIcon = "pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted";
+const searchBareField = "block h-[46px] w-full min-w-0 truncate bg-transparent p-0 text-base text-ink placeholder:text-ink-faint focus:outline-none";
 
 function SegmentTool({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-surface-raised hover:text-accent-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40">
+      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-surface-raised hover:text-accent-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40">
       {children}
     </button>
   );
@@ -786,7 +789,7 @@ export default function Dashboard() {
 
       <AppPage
         scrollRef={mainRef}
-        title={tw("title")}
+        title={<>{tw("heroLead")} <RotatingWord words={tw.raw("heroWords") as string[]} interval={2200} className="text-accent-ink" /><span className="block sm:inline"> {tw("heroTail")}</span></>}
         before={<>
 
           {/* Upgrade success banner */}
@@ -818,18 +821,21 @@ export default function Dashboard() {
       >
         {!historyContext && (
           <section aria-label={tSearch("extractLeads")}>
-            <form onSubmit={handleSearch} className={`${appPanel} p-2 sm:p-2.5`}>
-              <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <div className="huntly-halo rounded-[30px]">
+            <form onSubmit={handleSearch} className="rounded-[28px] bg-surface p-4 sm:p-5">
+              <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end md:gap-3">
                 <div className={searchSegment}>
-                  <div className="flex items-center justify-between gap-2">
-                    <label htmlFor={customMode ? "search-custom-niche" : "search-niche"} className="text-[13px] text-ink-muted">{tSearch("nicheLabel")}</label>
-                    <div className="-mr-2 flex items-center">
+                  <div className="mb-1.5 flex h-8 items-center justify-between gap-2 px-1">
+                    <label htmlFor={customMode ? "search-custom-niche" : "search-niche"} className="text-sm text-ink">{tSearch("nicheLabel")}</label>
+                    <div className="-mr-1 flex items-center">
                       {customMode && <SegmentTool label={tw("backToList")} onClick={() => { setCustomNiche(""); setNiche(VALIDATED_NICHES[0]); }}><ListIcon size={16} aria-hidden /></SegmentTool>}
                       <SegmentTool label={tSearch("randomNiche")} onClick={nichePicker.roll} disabled={loading || nichePicker.isActive}>
                         <Shuffle size={16} className={nichePicker.isActive ? "animate-spin motion-reduce:animate-none" : ""} aria-hidden />
                       </SegmentTool>
                     </div>
                   </div>
+                  <div className={searchBox}>
+                  <Store className={searchBoxIcon} strokeWidth={1.75} aria-hidden />
                   <PickerWheelOverlay
                     phase={nichePicker.phase} wheelLabels={nichePicker.wheelLabels} wheelIndex={nichePicker.wheelIndex}
                     stepDurationMs={nichePicker.stepDurationMs} itemHeight={nichePicker.itemHeight} windowHeight={nichePicker.windowHeight}
@@ -840,25 +846,29 @@ export default function Dashboard() {
                         placeholder={tSearch("customNichePlaceholder")} className={searchBareField}
                         value={customNiche} onChange={(event) => setCustomNiche(event.target.value)} />
                     ) : (
-                      <select id="search-niche" name="niche" className={`${searchBareField} cursor-pointer`} value={niche}
+                      <select id="search-niche" name="niche" className={`${searchBareField} cursor-pointer appearance-none`} value={niche}
                         onChange={(event) => { setNiche(event.target.value); if (event.target.value !== "custom") setCustomNiche(""); }}>
                         {VALIDATED_NICHES.map((item) => <option key={item} value={item}>{item}</option>)}
                         <option value="custom">{tSearch("customNiche")}</option>
                       </select>
                     )}
                   </PickerWheelOverlay>
+                  {!customMode && <ChevronDown className="pointer-events-none ml-2 h-5 w-5 shrink-0 text-ink-muted" aria-hidden />}
+                  </div>
                 </div>
 
                 <div className={`${searchSegment} relative`}>
-                  <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="search-city" className="text-[13px] text-ink-muted">{tSearch("zoneLabel")}</label>
-                    <div className="-mr-2 flex items-center">
+                  <div className="mb-1.5 flex h-8 items-center justify-between gap-2 px-1">
+                    <label htmlFor="search-city" className="text-sm text-ink">{tSearch("zoneLabel")}</label>
+                    <div className="-mr-1 flex items-center">
                       <SegmentTool label={tSearch("mapPicker")} onClick={() => setShowMapPicker(true)} disabled={loading}><MapPinIcon size={16} aria-hidden /></SegmentTool>
                       <SegmentTool label={tSearch("randomZone")} onClick={cityPicker.roll} disabled={loading || cityPicker.isActive}>
                         <Shuffle size={16} className={cityPicker.isActive ? "animate-spin motion-reduce:animate-none" : ""} aria-hidden />
                       </SegmentTool>
                     </div>
                   </div>
+                  <div className={searchBox}>
+                  <MapPin className={searchBoxIcon} strokeWidth={1.75} aria-hidden />
                   <PickerWheelOverlay
                     phase={cityPicker.phase} wheelLabels={cityPicker.wheelLabels} wheelIndex={cityPicker.wheelIndex}
                     stepDurationMs={cityPicker.stepDurationMs} itemHeight={cityPicker.itemHeight} windowHeight={cityPicker.windowHeight}
@@ -883,6 +893,7 @@ export default function Dashboard() {
                         }
                       }} />
                   </PickerWheelOverlay>
+                  </div>
                   {showSuggestions && citySuggestions.length > 0 && <ul id="search-city-suggestions" role="listbox" aria-label={tw("citySuggestions")}
                     className="absolute inset-x-0 top-full z-30 mt-2 max-h-72 overflow-y-auto rounded-[20px] bg-surface-raised p-1.5 shadow-float ring-1 ring-line/70">
                     {citySuggestions.map((suggestion, index) => <li key={suggestion} id={`search-city-option-${index}`} role="option"
@@ -894,13 +905,16 @@ export default function Dashboard() {
                 </div>
 
                 <button type="submit" disabled={loading || cityPicker.isActive || nichePicker.isActive}
-                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-[20px] bg-accent px-7 text-[15px] font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 md:min-h-0">
-                  {loading ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Search size={18} aria-hidden />}
-                  {tSearch(loading ? "scanning" : "searchShort")}
+                  className="huntly-sheen group relative inline-flex min-h-14 items-center justify-center overflow-hidden rounded-[16px] bg-accent px-8 text-base font-medium text-on-accent transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60">
+                  <span className="relative z-[1] inline-flex items-center gap-2">
+                    {loading ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Search size={18} className="transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" aria-hidden />}
+                    {tSearch(loading ? "scanning" : "searchShort")}
+                  </span>
                 </button>
               </div>
             </form>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-2 text-sm text-ink-muted">
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-2 text-sm text-ink-muted">
               <span className="tabular-nums" title={tw("costHint")}>{tw("allowance", { count: (credits ?? 0) + bonusTokens })}</span>
               {credits !== null && credits + bonusTokens === 0 && (
                 <Link href={`/${locale}/pricing?from=search_limit`} className="inline-flex min-h-10 items-center gap-1 text-accent-ink hover:text-ink">{tw("comparePlans")}<ArrowRight size={15} aria-hidden /></Link>

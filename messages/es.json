@@ -650,9 +650,9 @@
       "weeks": "hace {count}sem"
     },
     "search": {
-      "nicheLabel": "Tipo de negocio",
+      "nicheLabel": "Qué negocio buscas",
       "randomNiche": "Sorpréndeme",
-      "zoneLabel": "Barrio o ciudad",
+      "zoneLabel": "Dónde",
       "randomZone": "Sorpréndeme",
       "mapPicker": "Mapa",
       "customNiche": "Otro tipo de negocio",
@@ -1961,6 +1961,9 @@
     "recentTitle": "Tus últimas búsquedas",
     "recentHint": "Ábrelas otra vez sin gastar búsquedas.",
     "seeAll": "Ver todas",
+    "heroLead": "Encuentra",
+    "heroTail": "que te necesitan",
+    "heroWords": ["barberías", "dentistas", "talleres", "restaurantes", "gimnasios", "clínicas", "peluquerías"],
     "backToList": "Elegir de la lista",
     "businessCount": "{count} negocios",
     "guideTitle": "Cómo leer los resultados",

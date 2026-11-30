@@ -391,3 +391,28 @@ body {
 /* CRM: the lead file slides in from the right. */
 @keyframes huntly-sheet-in { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { [class*="huntly-sheet-in"] { animation: none !important; } }
+
+/* Buscar: the search bar's halo. A slow colour ring plus a soft glow that brightens while typing.
+   Exception to the no-glow rule, requested by the owner for the main screen. */
+@property --huntly-halo-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.huntly-halo { position: relative; isolation: isolate; }
+.huntly-halo::before,
+.huntly-halo::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--huntly-halo-angle),
+    rgb(var(--c-accent)), rgb(var(--c-field-accent)), rgb(var(--c-accent) / 0.15),
+    rgb(var(--c-success) / 0.8), rgb(var(--c-accent) / 0.15), rgb(var(--c-accent)));
+  animation: huntly-halo-spin 7s linear infinite;
+}
+.huntly-halo::before { inset: -2px; }
+.huntly-halo::after { inset: -18px; filter: blur(40px); opacity: 0.6; transition: opacity 250ms ease-out; }
+.huntly-halo:focus-within::after,
+.huntly-halo:hover::after { opacity: 0.9; }
+@keyframes huntly-halo-spin { to { --huntly-halo-angle: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .huntly-halo::before, .huntly-halo::after { animation: none; }
+}
