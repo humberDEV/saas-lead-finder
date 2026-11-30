@@ -221,7 +221,7 @@ function Today() {
                     ))}
                   </ul>
                 )}
-                <Link href="/search" className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-surface-raised px-4 text-sm text-ink transition-colors duration-150 hover:bg-line">
+                <Link href="/search" className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-surface-raised px-5 text-sm text-ink transition-colors duration-150 hover:bg-line">
                   <Search className="h-4 w-4" strokeWidth={1.75} />{t("recent.new")}
                 </Link>
               </section>

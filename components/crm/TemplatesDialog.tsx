@@ -98,7 +98,7 @@ export function TemplatesDialog({
           <div className="mt-6 rounded-[20px] bg-canvas p-5">
             <p className="text-[15px] text-ink">{t("emptyTitle")}</p>
             <p className="mt-1 text-sm text-ink-muted">{t("emptyBody")}</p>
-            <button type="button" onClick={addStarters} disabled={saving} className="mt-4 inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60">{t("addStarters")}</button>
+            <button type="button" onClick={addStarters} disabled={saving} className="mt-4 inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60">{t("addStarters")}</button>
           </div>
         ) : (
           <ul className="mt-6 space-y-2">
@@ -124,7 +124,7 @@ export function TemplatesDialog({
           <p className="text-xs text-ink-faint">{t("variables")}</p>
           {error && <p className="text-sm text-danger">{t("error")}</p>}
           <div className="flex items-center gap-3">
-            <button type="submit" disabled={saving || !name.trim() || !body.trim()} className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50">{t("save")}</button>
+            <button type="submit" disabled={saving || !name.trim() || !body.trim()} className="inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50">{t("save")}</button>
             {editing && <button type="button" onClick={() => startEdit(null)} className="text-sm text-ink-muted transition-colors duration-150 hover:text-ink">{t("cancel")}</button>}
           </div>
         </form>

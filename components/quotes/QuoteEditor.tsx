@@ -8,7 +8,9 @@ import { SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { formatQuoteMoney, quoteDate, quoteLineAmount, quoteTotals, type BusinessProfile, type Quote, type QuoteItem } from "@/lib/quotes/model";
 import { buildQuoteWhatsApp, type Offer, type Tone } from "@/lib/messages/library";
 import { QuoteDocument } from "./QuoteDocument";
-import { quoteButton, quoteHeading, quoteInput, quoteLink, quotePrimary, quoteRequest, quoteSecondary } from "./quote-ui";
+import { quoteHeading, quoteInput, quoteLink, quotePrimary, quoteRequest, quoteSecondary } from "./quote-ui";
+
+const iconButton = "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-surface-raised hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40";
 
 type Data = { quote: Quote; offer: Offer; tone: Tone };
 type Action = "save" | "send" | "revise" | "negotiate" | "lost" | "keep";
@@ -245,9 +247,9 @@ export function QuoteEditor({ id }: { id: string }) {
                           <div className="mt-2 flex items-center justify-between gap-2">
                             <span className="text-sm tabular-nums text-ink-muted">{formatQuoteMoney(quoteLineAmount(line), quote.currency, locale)}</span>
                             <div className="flex gap-1">
-                              <button type="button" className={`${quoteButton} px-3 hover:bg-line`} disabled={index === 0} aria-label={t("moveUp", { position: index + 1 })} onClick={() => moveLine(index, -1)}><ArrowUp size={16} aria-hidden /></button>
-                              <button type="button" className={`${quoteButton} px-3 hover:bg-line`} disabled={index === lines.length - 1} aria-label={t("moveDown", { position: index + 1 })} onClick={() => moveLine(index, 1)}><ArrowDown size={16} aria-hidden /></button>
-                              <button type="button" className={`${quoteButton} px-3 text-danger hover:bg-line`} aria-label={t("remove", { position: index + 1 })} onClick={() => updateLines(lines.filter((item) => item.key !== line.key))}><Trash2 size={16} aria-hidden /></button>
+                              <button type="button" className={iconButton} disabled={index === 0} aria-label={t("moveUp", { position: index + 1 })} onClick={() => moveLine(index, -1)}><ArrowUp size={16} aria-hidden /></button>
+                              <button type="button" className={iconButton} disabled={index === lines.length - 1} aria-label={t("moveDown", { position: index + 1 })} onClick={() => moveLine(index, 1)}><ArrowDown size={16} aria-hidden /></button>
+                              <button type="button" className={`${iconButton} hover:text-danger`} aria-label={t("remove", { position: index + 1 })} onClick={() => updateLines(lines.filter((item) => item.key !== line.key))}><Trash2 size={16} aria-hidden /></button>
                             </div>
                           </div>
                         </fieldset>

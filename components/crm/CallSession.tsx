@@ -146,7 +146,7 @@ export function CallSession({
           <p className="text-sm font-medium text-ink">{t("title")}</p>
           {!done && <p className="text-sm tabular-nums text-ink-faint">{t("progress", { current: index + 1, total: order.length })}</p>}
         </div>
-        <button type="button" onClick={finish} className="inline-flex h-10 items-center gap-2 rounded-full bg-surface-raised px-4 text-sm text-ink transition-colors duration-150 hover:bg-line">
+        <button type="button" onClick={finish} className="inline-flex h-11 items-center gap-2 rounded-full bg-surface-raised px-5 text-sm text-ink transition-colors duration-150 hover:bg-line">
           <X className="h-4 w-4" strokeWidth={1.75} />{t("exit")}
         </button>
       </header>
