@@ -218,7 +218,7 @@ export function CallSession({
                     type="button"
                     disabled={busy}
                     onClick={() => record(outcome.key)}
-                    className="group flex min-h-[64px] flex-col items-start justify-between rounded-[20px] bg-surface p-3.5 text-left shadow-soft transition-[background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-surface-raised disabled:opacity-60"
+                    className="group flex min-h-[64px] flex-col items-start justify-between rounded-[20px] bg-surface p-3.5 text-left shadow-panel ring-1 ring-line/55 transition-[background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-surface-raised disabled:opacity-60"
                   >
                     <span className="text-sm text-ink">{t(`outcomes.${outcome.key}`)}</span>
                     <span className="mt-2 flex w-full items-center justify-between text-xs text-ink-faint">

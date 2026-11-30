@@ -1566,7 +1566,8 @@
     "fresh": {
       "title": "Para llamar ahora",
       "all": "Ver todos",
-      "empty": "No tienes negocios nuevos por llamar. Busca más para llenar la semana."
+      "empty": "No tienes negocios nuevos por llamar.",
+      "cta": "Buscar negocios"
     },
     "recent": {
       "title": "Tus búsquedas",

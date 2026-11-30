@@ -49,7 +49,7 @@ export default function StreakCard() {
   const weekday = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString(locale === "en" ? "en-US" : "es-ES", { weekday: "narrow", timeZone: "UTC" });
 
   return (
-    <section aria-label={t("label")} className="rounded-[28px] bg-surface p-6 shadow-soft">
+    <section aria-label={t("label")} className="rounded-[28px] bg-surface p-6 shadow-panel ring-1 ring-line/55">
       <div className="flex items-center gap-4">
         <span key={bump} className={`inline-flex ${bump ? "animate-note-pop" : ""}`}>
           <Flame className={`h-9 w-9 transition-colors duration-200 ${streak?.activeToday ? "fill-warning text-warning" : "text-ink-faint"}`} strokeWidth={1.5} aria-hidden />

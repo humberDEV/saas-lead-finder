@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { EmptyState } from "@/components/app/EmptyState";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, CalendarClock, Download, Lock, MessageCircle, MessageSquareText, Phone, PhoneCall, Plus, Search, X } from "lucide-react";
@@ -208,14 +209,16 @@ export default function SavedView() {
             </div>
 
             {visible.length === 0 ? (
-              <div className="mt-6 rounded-[28px] bg-surface p-10 text-center">
-                <p className="text-[17px] text-ink">{t(`empty.${tab}.title`)}</p>
-                <p className="mx-auto mt-2 max-w-md text-[15px] text-ink-muted">{t(`empty.${tab}.body`)}</p>
-                {(tab === "new" || leads.length === 0) && (
-                  <Link href="/search" className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover">
-                    <Search className="h-4 w-4" strokeWidth={1.75} />{t("findMore")}
-                  </Link>
-                )}
+              <div className="mt-6">
+                <EmptyState
+                  title={t(`empty.${tab}.title`)}
+                  body={t(`empty.${tab}.body`)}
+                  action={(tab === "new" || leads.length === 0) ? (
+                    <Link href="/search" className="inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-[15px] font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover">
+                      <Search className="h-4 w-4" strokeWidth={1.75} />{t("findMore")}
+                    </Link>
+                  ) : undefined}
+                />
               </div>
             ) : (
               <ul className="mt-5 space-y-1.5">

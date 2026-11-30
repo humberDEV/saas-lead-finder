@@ -1568,7 +1568,8 @@
     "fresh": {
       "title": "Call now",
       "all": "See all",
-      "empty": "No new businesses to call. Search for more to fill your week."
+      "empty": "No new businesses to call.",
+      "cta": "Find businesses"
     },
     "recent": {
       "title": "Your searches",

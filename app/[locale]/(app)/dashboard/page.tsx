@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
+import { EmptyState } from "@/components/app/EmptyState";
 import { useLocale, useTranslations } from "next-intl";
 import { useUser } from "@clerk/nextjs";
 import { ArrowRight, MessageCircle, Phone, Search, X } from "lucide-react";
@@ -143,7 +144,7 @@ function Today() {
           <p className="rounded-[28px] bg-surface p-8 text-center text-[15px] text-ink-muted">{t("loadError")}</p>
         ) : leads.length === 0 ? (
           <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-            <section className="rounded-[28px] bg-surface p-7 shadow-soft sm:p-9">
+            <section className="rounded-[28px] bg-surface p-7 shadow-panel ring-1 ring-line/55 sm:p-9">
               <h2 className="font-display text-[28px] font-medium leading-tight text-ink">{t("empty.title")}</h2>
               <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-muted">{t("empty.body")}</p>
               <div className="mt-6">{quickSearch}</div>
@@ -165,13 +166,17 @@ function Today() {
             </div>
 
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-              <section className="rounded-[28px] bg-surface p-6 shadow-soft sm:p-7" aria-labelledby="fresh-title">
+              <section className="rounded-[28px] bg-surface p-6 shadow-panel ring-1 ring-line/55 sm:p-7" aria-labelledby="fresh-title">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 id="fresh-title" className="text-lg font-medium text-ink">{t("fresh.title")}</h2>
                   <Link href="/crm" className="text-sm text-accent-ink transition-colors duration-150 hover:text-ink">{t("fresh.all")}</Link>
                 </div>
                 {queues.fresh.length === 0 ? (
-                  <p className="mt-4 text-[15px] text-ink-muted">{t("fresh.empty")}</p>
+                  <EmptyState bare title={t("fresh.empty")} action={
+                    <Link href="/search" className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover">
+                      <Search className="h-4 w-4" strokeWidth={1.75} />{t("fresh.cta")}
+                    </Link>
+                  } />
                 ) : (
                   <ul className="mt-4 space-y-1">
                     {queues.fresh.slice(0, 6).map((lead) => {
@@ -200,7 +205,7 @@ function Today() {
                 )}
               </section>
 
-              <section className="rounded-[28px] bg-surface p-6 shadow-soft" aria-labelledby="recent-title">
+              <section className="rounded-[28px] bg-surface p-6 shadow-panel ring-1 ring-line/55" aria-labelledby="recent-title">
                 <h2 id="recent-title" className="text-lg font-medium text-ink">{t("recent.title")}</h2>
                 {recent.length === 0 ? (
                   <p className="mt-3 text-sm text-ink-muted">{t("recent.empty")}</p>

@@ -159,7 +159,7 @@ function Pricing() {
           </div>
         )}
 
-        <section className="mx-auto mt-16 max-w-2xl rounded-[28px] bg-surface p-7 text-center shadow-soft">
+        <section className="mx-auto mt-16 max-w-2xl rounded-[28px] bg-surface p-7 text-center shadow-panel ring-1 ring-line/55">
           <h2 className="font-display text-xl font-medium text-ink">{t("valueTitle")}</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{t("valueBody")}</p>
         </section>

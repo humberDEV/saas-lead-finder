@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, FileText } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatQuoteMoney, quoteTotals, type Quote, type QuoteStatus } from "@/lib/quotes/model";
-import { quoteHeading, quoteLink, quoteRequest, quoteSecondary } from "./quote-ui";
+import { quoteHeading, quoteRequest, quoteSecondary } from "./quote-ui";
 import { useSidebar } from "@/app/[locale]/(app)/SidebarContext";
+import { EmptyState } from "@/components/app/EmptyState";
 
 type Row = Pick<Quote, "id" | "number" | "title" | "status" | "items" | "discount" | "taxRate" | "currency" | "createdAt"> & { customerName: string };
 const filters = ["all", "draft", "sent", "accepted"] as const;
@@ -83,14 +84,16 @@ export function QuoteList() {
                 ))}
               </ul>
             ) : (
-              <section className="rounded-[28px] bg-surface p-6 sm:p-9">
-                <FileText size={23} className="mb-3 text-accent-ink" aria-hidden />
-                <h2 className="font-display text-xl font-medium text-ink">{t(all?.length ? "list.emptyFilter" : "list.empty")}</h2>
-                {!all?.length && <>
-                  <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-muted">{t("list.emptyHelp")}</p>
-                  <Link href={`/${locale}/crm`} className={`${quoteLink} mt-4 inline-flex min-h-11 items-center gap-2 text-sm`}>{t("list.leads")} <ArrowRight size={16} aria-hidden /></Link>
-                </>}
-              </section>
+              <EmptyState
+                preview="quotes"
+                title={t(all?.length ? "list.emptyFilter" : "list.empty")}
+                body={all?.length ? undefined : t("list.emptyHelp")}
+                action={all?.length ? undefined : (
+                  <Link href={`/${locale}/crm`} className="inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-[15px] font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover">
+                    {t("list.leads")}<ArrowRight size={16} aria-hidden />
+                  </Link>
+                )}
+              />
             )}
           </>
         )}

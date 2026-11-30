@@ -91,7 +91,7 @@ export function PipelineOverview({
   return (
     <section className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]" aria-label={t("week.title")}>
       {/* Week at a glance */}
-      <div className="rounded-[28px] bg-surface p-6 shadow-soft sm:p-7">
+      <div className="rounded-[28px] bg-surface p-6 shadow-panel ring-1 ring-line/55 sm:p-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-medium text-ink">{t("week.title")}</h2>
           <p className="text-xs text-ink-faint">{t("week.range")}</p>

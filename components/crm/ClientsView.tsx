@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { EmptyState } from "@/components/app/EmptyState";
 import confetti from "canvas-confetti";
 import {
   DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors,
@@ -240,7 +241,7 @@ export default function ClientsView() {
 
         {/* Money at stake */}
         <dl className="mb-7 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-[24px] bg-surface p-5 shadow-soft">
+          <div className="rounded-[24px] bg-surface p-5 shadow-panel ring-1 ring-line/55">
             <dt className="text-sm text-ink-muted">{proCrm ? t("stats.atStake") : t("stats.open")}</dt>
             <dd className="mt-1.5 truncate font-display text-[30px] font-medium leading-none tabular-nums text-ink">
               {proCrm ? <Money totals={stats.atStake} locale={locale} /> : stats.openCount}
@@ -251,14 +252,14 @@ export default function ClientsView() {
               </button>
             )}
           </div>
-          <div className="rounded-[24px] bg-surface p-5 shadow-soft">
+          <div className="rounded-[24px] bg-surface p-5 shadow-panel ring-1 ring-line/55">
             <dt className="text-sm text-ink-muted">{t("stats.wonMonth")}</dt>
             <dd className="mt-1.5 truncate font-display text-[30px] font-medium leading-none tabular-nums text-ink">
               {proCrm ? <Money totals={stats.wonMonth} locale={locale} empty="0" /> : stats.wonMonthCount}
             </dd>
             {proCrm && <p className="mt-2 text-xs text-ink-faint">{t("stats.wonCount", { count: stats.wonMonthCount })}</p>}
           </div>
-          <div className="rounded-[24px] bg-surface p-5 shadow-soft">
+          <div className="rounded-[24px] bg-surface p-5 shadow-panel ring-1 ring-line/55">
             <dt className="text-sm text-ink-muted">{t("stats.closeRate")}</dt>
             <dd className="mt-1.5 font-display text-[30px] font-medium leading-none tabular-nums text-ink">{stats.closeRate === null ? "–" : `${stats.closeRate} %`}</dd>
             <p className="mt-2 text-xs text-ink-faint">{t("stats.closeRateHint")}</p>
@@ -272,11 +273,11 @@ export default function ClientsView() {
         ) : error ? (
           <p className="rounded-[28px] bg-surface p-8 text-center text-[15px] text-ink-muted">{t("loadError")}</p>
         ) : !hasAny ? (
-          <section className="rounded-[28px] bg-surface p-10 text-center shadow-soft">
-            <p className="font-display text-2xl font-medium text-ink">{t("empty.title")}</p>
-            <p className="mx-auto mt-2 max-w-lg text-[15px] leading-relaxed text-ink-muted">{t("empty.body")}</p>
-            <Link href="/crm" className="mt-6 inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover">{t("empty.cta")}</Link>
-          </section>
+          <EmptyState
+            title={t("empty.title")}
+            body={t("empty.body")}
+            action={<Link href="/crm" className="inline-flex h-12 items-center rounded-full bg-accent px-6 text-[15px] font-medium text-on-accent transition-colors duration-150 hover:bg-accent-hover">{t("empty.cta")}</Link>}
+          />
         ) : view === "board" ? (
           <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragId(null)}>
             <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 2xl:grid-cols-4">
