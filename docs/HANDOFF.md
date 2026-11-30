@@ -32,6 +32,15 @@ Este bloque prevalece sobre el estado y los pendientes históricos que aparecen 
 
 **Fase 5 (Presupuestos), revisión.** El servidor está bien: todas las rutas comprueban dueño y acceso, las transiciones van en funciones SQL con revisión (sin carreras), la página pública solo expone campos del documento y no indexa. No se encontraron fallos; falta el recorrido real con la cuenta del dueño.
 
+## Diseño de la app (30 nov, con el dueño)
+
+- Base común en `components/app/AppPage.tsx` (ancho 1200 px, o 1480 en tableros; título, márgenes y espaciado) y botones en `components/app/buttons.ts` (pastilla; `btn("primary"|"secondary"|"ghost", "lg"|"md"|"sm")`). Usarlos en pantallas nuevas.
+- Profundidad: tokens oscuros con más contraste en `.huntly-portal` y una sombra con borde fino para toda tarjeta `bg-surface` dentro de `main` (regla en `globals.css`, utilidad `shadow-panel`).
+- Estados vacíos con boceto de la sección: `components/app/EmptyState.tsx`.
+- Transición de entrada por sección: `app/[locale]/(app)/template.tsx`.
+- Buscar: barra única con halo animado (`.huntly-halo`) y título con palabra que rota. **Excepción a "sin brillos" pedida por el dueño** para los vídeos promocionales; el dueño pidió que fuese sutil.
+- Hoy: cifras de la semana más grandes y cambio frente a la semana anterior (`/api/crm/summary` devuelve también la semana previa).
+
 ## Qué debe probar el dueño en localhost (con su cuenta, sin crear datos reales)
 
 1. Entrar y moverse entre Hoy, Buscar, Guardados, Clientes, Presupuestos y Ajustes varias veces: ¿sigue notándose espera?
