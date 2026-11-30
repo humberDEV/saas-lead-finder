@@ -1956,6 +1956,18 @@
     "limitReached": "Has agotado las búsquedas de este ciclo.",
     "comparePlans": "Ver planes y límites",
     "replayContext": "{niche} en {city}",
-    "replayHint": "Búsqueda guardada {when}. Volver a verla no gasta búsquedas."
+    "replayHint": "Búsqueda guardada {when}. Volver a verla no gasta búsquedas.",
+    "recentTitle": "Tus últimas búsquedas",
+    "recentHint": "Ábrelas otra vez sin gastar búsquedas.",
+    "seeAll": "Ver todas",
+    "businessCount": "{count} negocios",
+    "guideTitle": "Cómo leer los resultados",
+    "guide": {
+      "note": { "title": "Una nota del 0 al 10", "body": "Cuanto más alta, más fácil venderle. Verde, 9–10: llama primero." },
+      "web": { "title": "Primero, los que no tienen web", "body": "Los que ya tienen página quedan aparte, por si también te interesan." },
+      "contact": { "title": "Contacta o guarda", "body": "Llama o escribe por WhatsApp con un mensaje listo, o guárdalo para más tarde." }
+    },
+    "primeHint": "Sin web, con teléfono y con reseñas: empieza por aquí.",
+    "exploreHint": "Menos reseñas o menos datos. Pueden salir bien, pero cuesta más."
   }
 }

@@ -1958,6 +1958,18 @@
     "limitReached": "You’ve used this cycle’s searches.",
     "comparePlans": "View plans and limits",
     "replayContext": "{niche} in {city}",
-    "replayHint": "Search saved {when}. Viewing it again uses no searches."
+    "replayHint": "Search saved {when}. Viewing it again uses no searches.",
+    "recentTitle": "Your latest searches",
+    "recentHint": "Open them again without using searches.",
+    "seeAll": "See all",
+    "businessCount": "{count} businesses",
+    "guideTitle": "How to read the results",
+    "guide": {
+      "note": { "title": "A score from 0 to 10", "body": "The higher, the easier the sale. Green, 9–10: call these first." },
+      "web": { "title": "Businesses without a website first", "body": "Those that already have one are kept apart, in case you want them too." },
+      "contact": { "title": "Contact or save", "body": "Call or send a ready-made WhatsApp message, or save it for later." }
+    },
+    "primeHint": "No website, a phone number and reviews: start here.",
+    "exploreHint": "Fewer reviews or less data. They can work out, but take more effort."
   }
 }

@@ -20,7 +20,7 @@ interface Props {
 export function SearchResultsGuidance({ insights, city, suggestions, onTryNiche, onEditSearch, title, body,
   exploreNote, suggestionsTitle, sameCityLabel, changeZoneLabel }: Props) {
   if (insights.prime > 0 || insights.total === 0) return null;
-  return <section className="mb-7 rounded-[28px] bg-surface p-5 sm:p-7">
+  return <section className="rounded-[28px] bg-surface p-6 ring-1 ring-line/70 sm:p-8">
     <h2 className="font-display text-xl font-medium text-ink">{title}</h2>
     <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">{body}</p>
     {insights.explore > 0 && <p className="mt-2 text-sm text-ink-muted">{exploreNote}</p>}

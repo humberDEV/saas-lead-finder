@@ -31,6 +31,8 @@ import { useSidebar } from "../SidebarContext";
 import CITIES, { CITIES_EN } from "@/lib/cities";
 import { quoteHeading, quotePrimary, quoteSecondary, quoteInput } from "@/components/quotes/quote-ui";
 import { countLeadOpportunities } from "@/lib/count-opportunities";
+import { AppPage, AppSection, appPanel, appRow } from "@/components/app/AppPage";
+import { useSearchHistory } from "@/hooks/useSearchHistory";
 
 const MapPickerModal = lazy(() => import("@/components/MapPickerModal"));
 
@@ -131,6 +133,7 @@ export default function Dashboard() {
     newSearchVersion,
   } = useSidebar();
 
+  const { history: recentSearches } = useSearchHistory();
   const searchParams = useSearchParams();
   const justUpgraded = searchParams.get("upgraded") === "1";
   const prefilledNiche = searchParams.get("niche");
@@ -623,7 +626,7 @@ export default function Dashboard() {
         initial={reduceMotion ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: "easeOut" }}
-        className="group rounded-[28px] bg-surface px-5 py-5 transition-colors duration-150 hover:bg-surface-raised sm:px-6"
+        className="group rounded-[24px] bg-surface px-5 py-5 ring-1 ring-line/50 transition-colors duration-150 hover:bg-surface-raised sm:px-6"
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
           <div className="min-w-0 flex-1">
@@ -719,7 +722,7 @@ export default function Dashboard() {
 
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full">
       <AppToast
         toast={appToast}
         onDismiss={dismissAppToast}
@@ -768,11 +771,12 @@ export default function Dashboard() {
       )}
 
 
-      <div
-        ref={mainRef}
-        className="flex-1 overflow-y-auto"
-      >
-        <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-8 sm:px-6 lg:px-10">
+      <AppPage
+        scrollRef={mainRef}
+        title={tw("title")}
+        subtitle={tw("subtitle")}
+        actions={<Link href={`/${locale}/history`} className={quoteSecondary}><Clock size={16} aria-hidden />{tw("history")}</Link>}
+        before={<>
 
           {/* Upgrade success banner */}
           <AnimatePresence>
@@ -781,7 +785,7 @@ export default function Dashboard() {
                 initial={{ opacity: 0, y: -16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                className="mb-8 flex items-start justify-between gap-4 rounded-[28px] bg-accent-soft px-5 py-4"
+                className="mb-8 flex items-start justify-between gap-4 rounded-[24px] bg-accent-soft px-5 py-4"
               >
                 <div className="flex items-center gap-3">
                   <PartyPopper className="w-5 h-5 text-accent-ink shrink-0" />
@@ -799,19 +803,12 @@ export default function Dashboard() {
               </motion.div>
             )}
           </AnimatePresence>
-
-          <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className={quoteHeading}>{tw("title")}</h1>
-              <p className="mt-2 max-w-xl text-[15px] text-ink-muted">{tw("subtitle")}</p>
-            </div>
-            <Link href={`/${locale}/history`} className={quoteSecondary}><Clock size={16} aria-hidden />{tw("history")}</Link>
-          </header>
-
-          {!historyContext && (
-            <section className="relative mb-8 rounded-[28px] bg-surface p-5 sm:p-7" aria-label={tSearch("extractLeads")}>
+        </>}
+      >
+        {!historyContext && (
+          <section className={`${appPanel} p-6 sm:p-8`} aria-label={tSearch("extractLeads")}>
               <form onSubmit={handleSearch}>
-                <div className="grid gap-5 md:grid-cols-2 md:gap-6">
+                <div className="grid gap-6 md:grid-cols-2">
                   <div className="min-w-0">
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <label htmlFor="search-niche" className="text-sm font-medium text-ink">{tSearch("nicheLabel")}</label>
@@ -882,168 +879,165 @@ export default function Dashboard() {
                     <p id="search-city-hint" className="mt-2 text-xs leading-relaxed text-ink-muted">{tSearch("cityHint")}</p>
                   </div>
                 </div>
-                <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-                  <p className="max-w-md text-sm text-ink-muted">
-                    {tw("allowance", { count: (credits ?? 0) + bonusTokens })}
-                    <span className="mt-1 block text-xs">{tw("costHint")}</span>
+                <div className="mt-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-ink-muted">
+                    <span className="text-ink">{tw("allowance", { count: (credits ?? 0) + bonusTokens })}</span>
+                    <span className="mt-0.5 block text-[13px]">{tw("costHint")}</span>
                   </p>
-                  <button type="submit" disabled={loading || cityPicker.isActive || nichePicker.isActive} className={`${quotePrimary} min-w-44`}>
+                  <button type="submit" disabled={loading || cityPicker.isActive || nichePicker.isActive} className={`${quotePrimary} w-full sm:w-auto sm:min-w-48`}>
                     {loading ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <Search size={17} aria-hidden />}
                     {tSearch(loading ? "scanning" : "extractLeads")}
                   </button>
                 </div>
               </form>
-              {credits !== null && credits + bonusTokens === 0 && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-                <p className="text-ink-muted">{tw("limitReached")}</p>
-                <Link href={`/${locale}/pricing?from=search_limit`} className="inline-flex min-h-11 items-center gap-1 text-accent-ink hover:text-ink">{tw("comparePlans")}<ArrowRight size={15} aria-hidden /></Link>
-              </div>}
-            </section>
-          )}
+            {credits !== null && credits + bonusTokens === 0 && <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-accent-soft px-5 py-4 text-sm">
+              <p className="text-ink">{tw("limitReached")}</p>
+              <Link href={`/${locale}/pricing?from=search_limit`} className="inline-flex min-h-11 items-center gap-1 text-accent-ink hover:text-ink">{tw("comparePlans")}<ArrowRight size={15} aria-hidden /></Link>
+            </div>}
+          </section>
+        )}
 
-          {error && (
-            <div role="alert" className="mb-6 rounded-[24px] bg-danger/10 p-4 text-sm text-danger">
-              {error}
+        {error && (
+          <div role="alert" className="rounded-[24px] bg-danger/10 p-5 text-sm text-danger">{error}</div>
+        )}
+
+        {/* Before the first search: what was searched before and how to read results. */}
+        {!hasSearched && !historyContext && !loading && (
+          <>
+            {recentSearches.length > 0 && (
+              <AppSection title={tw("recentTitle")} hint={tw("recentHint")} labelledBy="search-recent"
+>
+                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {recentSearches.slice(0, 6).map((item) => <li key={item.id}>
+                    <button type="button" onClick={() => setPendingHistoryId(item.id)} className={`${appRow} flex min-h-[76px] w-full items-center justify-between gap-3 px-5 py-4 text-left`}>
+                      <span className="min-w-0">
+                        <span className="block truncate text-[15px] text-ink">{item.niche}</span>
+                        <span className="mt-0.5 block truncate text-sm text-ink-muted">{item.city}</span>
+                      </span>
+                      <span className="shrink-0 text-sm tabular-nums text-ink-muted">{tw("businessCount", { count: item.result_count })}</span>
+                    </button>
+                  </li>)}
+                </ul>
+              </AppSection>
+            )}
+            <AppSection title={tw("guideTitle")} labelledBy="search-guide">
+              <ol className="grid gap-2 md:grid-cols-3">
+                {(["note", "web", "contact"] as const).map((key, index) => <li key={key} className="rounded-[20px] bg-surface/60 px-5 py-5">
+                  <span className="text-sm tabular-nums text-accent-ink">{index + 1}</span>
+                  <p className="mt-2 text-[15px] text-ink">{tw(`guide.${key}.title`)}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-muted">{tw(`guide.${key}.body`)}</p>
+                </li>)}
+              </ol>
+            </AppSection>
+          </>
+        )}
+
+        {!loading && !error && results.length === 0 && hasSearched && !historyContext && (
+          <div className={`${appPanel} p-8 text-center`}>
+            <p className="font-display text-xl font-medium text-ink">{tResults("noResultsTitle")}</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{tResults("noResultsTip")}</p>
+          </div>
+        )}
+
+        {historyContext && results.length > 0 && (
+          <div className={`${appPanel} flex flex-wrap items-center justify-between gap-4 px-6 py-5`}>
+            <div className="min-w-0">
+              <p className="truncate text-[17px] text-ink">{tw("replayContext", { niche: historyContext.niche, city: historyContext.city })}</p>
+              <p className="mt-0.5 text-sm text-ink-muted">{tw("replayHint", { when: timeAgo(historyContext.createdAt) })}</p>
             </div>
-          )}
-
-          {!loading && !error && results.length === 0 && hasSearched && !historyContext && (
-            <div className="my-10 rounded-[28px] bg-surface p-8 text-center">
-              <p className="font-display text-xl font-medium text-ink">{tResults("noResultsTitle")}</p>
-              <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{tResults("noResultsTip")}</p>
-            </div>
-          )}
-
-          <div ref={resultsRef} />
-
-          {/* History context banner */}
-          {historyContext && results.length > 0 && (
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-surface px-5 py-4 sm:px-6">
-              <div className="min-w-0">
-                <p className="truncate text-base text-ink">{tw("replayContext", { niche: historyContext.niche, city: historyContext.city })}</p>
-                <p className="mt-0.5 text-sm text-ink-muted">{tw("replayHint", { when: timeAgo(historyContext.createdAt) })}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setResults([]); setMoreQuery(null);
-                  setHistoryContext(null);
-                  setHasSearched(false);
-                  setCurrentHistoryId(null);
-                  mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className={quoteSecondary}
-              >
-                <Search size={16} aria-hidden />{tHistory("newSearch")}
-              </button>
-            </div>
-          )}
-
-          {loading && (
-            <div className="space-y-3" role="status" aria-label={tSearch("scanning")}>
-              {[0, 1, 2].map((key) => <div key={key} className="h-32 animate-pulse rounded-[28px] bg-surface motion-reduce:animate-none" />)}
-            </div>
-          )}
-
-          {resultInsights && resultInsights.prime === 0 && results.length > 0 && (
-            <SearchResultsGuidance
-              insights={resultInsights}
-              city={city}
-              suggestions={suggestedNiches}
-              onTryNiche={trySuggestedNiche}
-              onEditSearch={scrollToSearchForm}
-              title={tResults("weakResultsTitle")}
-              body={tResults("weakResultsBody", {
-                total: resultInsights.total,
-                withWeb: resultInsights.withWeb,
-                noPhone: resultInsights.noPhone,
-                inactive: resultInsights.inactive,
-              })}
-              exploreNote={
-                resultInsights.explore > 0
-                  ? tResults("weakResultsExplore", { count: resultInsights.explore })
-                  : ""
-              }
-              suggestionsTitle={tResults("suggestNichesTitle")}
-              sameCityLabel={tResults("suggestSameCity")}
-              changeZoneLabel={tResults("changeZone")}
-            />
-          )}
-
-          {primeOpportunities.length > 0 && (
-            <motion.div
-              className="mb-12"
-              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
+            <button
+              type="button"
+              onClick={() => {
+                setResults([]); setMoreQuery(null);
+                setHistoryContext(null);
+                setHasSearched(false);
+                setCurrentHistoryId(null);
+                mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className={quoteSecondary}
             >
-              <div className="flex items-end justify-between gap-4 mb-6">
-                <h2 className="text-xl md:text-2xl font-medium text-ink tracking-tight">
-                  <span className="text-accent-ink tabular-nums">
-                    {primeOpportunities.filter((p) => !hiddenIndexes.includes(results.indexOf(p))).length}
-                  </span>{" "}
-                  {tResults("salesOpportunities")}
-                </h2>
-              </div>
-              <div className="space-y-3">
-                {primeOpportunities.map((place, index) =>
-                  renderPlaceCard(place, results.indexOf(place))
-                )}
-              </div>
-            </motion.div>
-          )}
+              {tHistory("newSearch").replace(/^←\s*/, "")}
+            </button>
+          </div>
+        )}
 
-          {exploreOpportunities.length > 0 && (
-            <div className="pb-4 mb-8">
-              <h2 className="mb-5 text-lg font-medium text-ink">
-                {tResults("exploreOpportunities")}
-              </h2>
-              <div className="space-y-3">
-                {exploreOpportunities.map((place, index) =>
-                  renderPlaceCard(place, results.indexOf(place))
-                )}
+        {loading && (
+          <div className="space-y-2" role="status" aria-label={tSearch("scanning")}>
+            {[0, 1, 2].map((key) => <div key={key} className="h-32 animate-pulse rounded-[24px] bg-surface motion-reduce:animate-none" />)}
+          </div>
+        )}
+
+        {resultInsights && resultInsights.prime === 0 && results.length > 0 && (
+          <SearchResultsGuidance
+            insights={resultInsights}
+            city={city}
+            suggestions={suggestedNiches}
+            onTryNiche={trySuggestedNiche}
+            onEditSearch={scrollToSearchForm}
+            title={tResults("weakResultsTitle")}
+            body={tResults("weakResultsBody", {
+              total: resultInsights.total,
+              withWeb: resultInsights.withWeb,
+              noPhone: resultInsights.noPhone,
+              inactive: resultInsights.inactive,
+            })}
+            exploreNote={resultInsights.explore > 0 ? tResults("weakResultsExplore", { count: resultInsights.explore }) : ""}
+            suggestionsTitle={tResults("suggestNichesTitle")}
+            sameCityLabel={tResults("suggestSameCity")}
+            changeZoneLabel={tResults("changeZone")}
+          />
+        )}
+
+        {primeOpportunities.length > 0 && (
+          <div ref={resultsRef} className="scroll-mt-6">
+            <AppSection
+              labelledBy="search-prime"
+              title={<><span className="tabular-nums text-accent-ink">{primeOpportunities.filter((p) => !hiddenIndexes.includes(results.indexOf(p))).length}</span> {tResults("salesOpportunities")}</>}
+              hint={tw("primeHint")}
+            >
+              <div className="space-y-2">
+                {primeOpportunities.map((place) => renderPlaceCard(place, results.indexOf(place)))}
               </div>
-            </div>
-          )}
+            </AppSection>
+          </div>
+        )}
 
-          {withWebLeads.length > 0 && (
-            <div className="pb-8">
-              <button
-                type="button"
-                onClick={() => setShowWithWebLeads((v) => !v)}
-                aria-expanded={showWithWebLeads}
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[24px] bg-surface text-sm text-ink-muted transition-colors duration-150 hover:bg-surface-raised hover:text-ink"
-              >
-                {showWithWebLeads
-                  ? tResults("hideWithWeb")
-                  : tResults("withWebSection", { count: withWebLeads.length })}
-              </button>
-              {showWithWebLeads ? (
-                <div className="mt-4 space-y-3 opacity-70">
-                  {withWebLeads.map((place, index) =>
-                    renderPlaceCard(
-                      place,
-                      results.indexOf(place)
-                    )
-                  )}
-                </div>
-              ) : null}
+        {exploreOpportunities.length > 0 && (
+          <AppSection labelledBy="search-explore" title={tResults("exploreOpportunities")} hint={tw("exploreHint")}>
+            <div className="space-y-2">
+              {exploreOpportunities.map((place) => renderPlaceCard(place, results.indexOf(place)))}
             </div>
-          )}
+          </AppSection>
+        )}
 
-          {moreQuery && results.length > 0 && (
-            <div className="flex justify-center pb-10">
-              <button
-                type="button"
-                onClick={loadMoreResults}
-                disabled={loadingMore}
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-ink disabled:opacity-60"
-              >
-                {loadingMore ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                {loadingMore ? tResults("loadingMore") : tResults("loadMore")}
-              </button>
-            </div>
-          )}
-        </main>
-      </div>
+        {withWebLeads.length > 0 && (
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowWithWebLeads((v) => !v)}
+              aria-expanded={showWithWebLeads}
+              className={`${appRow} flex min-h-12 w-full items-center justify-center gap-2 text-sm text-ink-muted hover:text-ink`}
+            >
+              {showWithWebLeads ? tResults("hideWithWeb") : tResults("withWebSection", { count: withWebLeads.length })}
+              <ChevronDown className={`h-4 w-4 transition-transform duration-150 ${showWithWebLeads ? "rotate-180" : ""}`} aria-hidden />
+            </button>
+            {showWithWebLeads && (
+              <div className="mt-2 space-y-2 opacity-80">
+                {withWebLeads.map((place) => renderPlaceCard(place, results.indexOf(place)))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {moreQuery && results.length > 0 && (
+          <div className="flex justify-center">
+            <button type="button" onClick={loadMoreResults} disabled={loadingMore} className={quoteSecondary}>
+              {loadingMore ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+              {loadingMore ? tResults("loadingMore") : tResults("loadMore")}
+            </button>
+          </div>
+        )}
+      </AppPage>
     </div>
   );
 }
