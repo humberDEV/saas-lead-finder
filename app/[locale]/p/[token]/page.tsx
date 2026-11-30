@@ -15,7 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: null },
 };
 
-export default async function PublicQuotePage({ params }: { params: { token: string } }) {
+export default async function PublicQuotePage(props: { params: Promise<{ token: string }> }) {
+  const params = await props.params;
   if (!TOKEN_RE.test(params.token)) notFound();
   const quote = await db.quote.publicGet(params.token).catch((error) => {
     if (isQuoteSchemaMissing(error)) return null;

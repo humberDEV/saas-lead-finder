@@ -27,8 +27,8 @@ const isProtectedRoute = createRouteMatcher([
   "/api/autocomplete(.*)",
 ]);
 
-const privateMiddleware = clerkMiddleware((auth, req) => {
-  if (isProtectedRoute(req)) auth().protect();
+const privateMiddleware = clerkMiddleware(async (auth, req) => {
+  if (isProtectedRoute(req)) await auth.protect();
   if (/^\/(?:es\/|en\/)?quote-print\//.test(req.nextUrl.pathname)) req.headers.set("x-huntly-quote-document", "1");
 
   // Don't apply intl middleware to API routes or admin

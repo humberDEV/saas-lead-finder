@@ -3,10 +3,8 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { routing } from "@/i18n/routing";
 
-export async function GET(
-  request: Request,
-  { params }: { params: { code: string } }
-) {
+export async function GET(request: Request, props: { params: Promise<{ code: string }> }) {
+  const params = await props.params;
   const code = params.code.trim().toUpperCase();
   const origin = new URL(request.url).origin;
   const home = new URL(`/${routing.defaultLocale}`, origin);

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
+import { Show, SignInButton } from "@clerk/nextjs";
 import { ArrowUpRight } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
@@ -68,7 +68,7 @@ export default function SiteNav({ labels, locale }: { labels: Labels; locale: st
             labels={{ toDark: labels.themeToDark, toLight: labels.themeToLight }}
             className={floating ? "text-ink-muted hover:bg-surface-raised hover:text-ink" : "text-field-muted hover:bg-field-ink/10 hover:text-field-ink"}
           />
-          <SignedOut>
+          <Show when="signed-out">
             <SignInButton mode="redirect">
               <button
                 type="button"
@@ -86,12 +86,12 @@ export default function SiteNav({ labels, locale }: { labels: Labels; locale: st
                 {labels.start} <ArrowUpRight className="h-4 w-4" aria-hidden />
               </button>
             </SignInButton>
-          </SignedOut>
-          <SignedIn>
+          </Show>
+          <Show when="signed-in">
             <Link href="/dashboard" className={primary}>
               {labels.dashboard} <ArrowUpRight className="h-4 w-4" aria-hidden />
             </Link>
-          </SignedIn>
+          </Show>
         </header>
       </div>
     </>

@@ -17,7 +17,8 @@ import SiteFooter from "./landing/SiteFooter";
 const BASE = "https://tryhuntly.com";
 
 export default async function LandingPage() {
-  const { userId } = await auth();
+  // Requests outside the middleware (e.g. /favicon.ico falling into [locale]) have no Clerk context.
+  const { userId } = await auth().catch(() => ({ userId: null }));
   if (userId) redirect("/dashboard");
 
   const locale = await getLocale();

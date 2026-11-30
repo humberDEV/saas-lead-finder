@@ -7,7 +7,7 @@ import NicheBuilder from "./NicheBuilder";
 /** Popular niches × cities on the purple field: an index people (and search engines) can scan. */
 export default async function Niches() {
   const t = await getTranslations("landing.v2.niches");
-  const cities = localCities(await getLocale());
+  const cities = await localCities(await getLocale());
 
   return (
     <section id="nichos" aria-labelledby="niches-title" className="huntly-grain relative overflow-hidden bg-field font-display text-field-ink">

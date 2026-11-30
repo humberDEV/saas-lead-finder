@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { absolute: "Huntly" }, robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 /** Invite link for an Agency team: shows whose team it is and lets the person join. */
-export default async function JoinPage({ params }: { params: { token: string; locale: string } }) {
+export default async function JoinPage(props: { params: Promise<{ token: string; locale: string }> }) {
+  const params = await props.params;
   const { userId } = await auth();
   if (!userId) redirect(`/${params.locale}/sign-in?redirect_url=${encodeURIComponent(`/${params.locale}/join/${params.token}`)}`);
   const t = await getTranslations("team.join");

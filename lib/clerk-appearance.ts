@@ -24,12 +24,12 @@ const T = {
 export const clerkAppearance: Appearance = {
   variables: {
     colorPrimary: T.accent,
-    colorTextOnPrimaryBackground: T.onAccent,
+    colorPrimaryForeground: T.onAccent,
     colorBackground: T.surface,
-    colorInputBackground: T.canvas,
-    colorInputText: T.ink,
-    colorText: T.ink,
-    colorTextSecondary: T.muted,
+    colorInput: T.canvas,
+    colorInputForeground: T.ink,
+    colorForeground: T.ink,
+    colorMutedForeground: T.muted,
     colorNeutral: T.ink,
     colorDanger: T.danger,
     colorSuccess: T.success,

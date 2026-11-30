@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, Check, MousePointer2, Search } from "lucide-react";
-import { SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
+import { Show, SignInButton } from "@clerk/nextjs";
 import Link from "next/link";
 import InView from "./InView";
 
@@ -110,18 +110,18 @@ export default async function HowItWorks() {
             ))}
           </InView>
           <div className="mt-10">
-            <SignedOut>
+            <Show when="signed-out">
               <SignInButton mode="redirect" forceRedirectUrl="/search">
                 <button type="button" className={cta}>
                   {t("cta")} <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover/cta:translate-x-1" aria-hidden />
                 </button>
               </SignInButton>
-            </SignedOut>
-            <SignedIn>
+            </Show>
+            <Show when="signed-in">
               <Link href="/search" className={cta}>
                 {t("cta")} <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover/cta:translate-x-1" aria-hidden />
               </Link>
-            </SignedIn>
+            </Show>
           </div>
         </div>
       </div>

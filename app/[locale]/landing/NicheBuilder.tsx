@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
+import { Show, SignInButton } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { ArrowRight, MapPin, Search } from "lucide-react";
 
@@ -64,14 +64,14 @@ export default function NicheBuilder({ copy }: { copy: Copy }) {
       {group(copy.nicheLabel, Search, copy.niches, niche, setNiche, 0)}
       {group(copy.cityLabel, MapPin, copy.cities, city, setCity, 200)}
       <div className="pt-2">
-        <SignedOut>
+        <Show when="signed-out">
           <SignInButton mode="redirect" forceRedirectUrl={target}>
             <button type="button" className={button}>{inner}</button>
           </SignInButton>
-        </SignedOut>
-        <SignedIn>
+        </Show>
+        <Show when="signed-in">
           <button type="button" onClick={() => router.push(target)} className={button}>{inner}</button>
-        </SignedIn>
+        </Show>
       </div>
     </div>
   );

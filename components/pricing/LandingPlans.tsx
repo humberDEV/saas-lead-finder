@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
+import { Show, SignInButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import { TRIAL_DAYS } from "@/lib/plans";
 import PlanCards from "./PlanCards";
@@ -23,14 +23,14 @@ export default function LandingPlans() {
         );
         return (
           <>
-            <SignedOut>
+            <Show when="signed-out">
               <SignInButton mode="redirect" forceRedirectUrl={href} signUpForceRedirectUrl={href}>
                 <button type="button" className={className}>{label}</button>
               </SignInButton>
-            </SignedOut>
-            <SignedIn>
+            </Show>
+            <Show when="signed-in">
               <Link href={href} className={className}>{label}</Link>
-            </SignedIn>
+            </Show>
           </>
         );
       }}

@@ -19,7 +19,8 @@ async function proUser() {
 }
 
 /** GET: activity timeline for one lead (Pro). */
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { user, error } = await proUser();
   if (error) return error;
   try {
@@ -31,7 +32,8 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
 }
 
 /** POST { type, body?, outcome? }: log a touch on a lead (Pro). */
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { user, error } = await proUser();
   if (error) {
     if (user) await trackEvent(user.id, "pro_feature_attempted", { feature: "activity", plan: user.plan, via: "api" });

@@ -5,7 +5,8 @@ import { sendQuoteAcceptedEmail } from "@/lib/email";
 import { TOKEN_RE } from "@/lib/quotes/model";
 import { quoteError } from "@/lib/quotes/server";
 
-export async function POST(request: Request, { params }: { params: { token: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ token: string }> }) {
+  const params = await props.params;
   try {
     if (!TOKEN_RE.test(params.token)) throw new Error("not_found");
     const body = await request.json().catch(() => null);

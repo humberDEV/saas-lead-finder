@@ -7,21 +7,23 @@ import { quoteAccessDenied, quoteError, quoteOwner } from "@/lib/quotes/server";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const user = await quoteOwner();
     if (!user) return quoteAccessDenied();
     if (!UUID_RE.test(params.id)) throw new Error("not_found");
     const quote = await db.quote.get(user.id, params.id);
     if (!quote) throw new Error("not_found");
-    const business = quote.status === "draft" ? await db.businessProfile.get(user.id) ?? quote.business : quote.business;
+    const business = quote.status === "draft" ? (await db.businessProfile.get(user.id)) ?? quote.business : quote.business;
     return NextResponse.json({ quote: { ...quote, business }, offer: user.messagePrefs.offer, tone: user.messagePrefs.tone });
   } catch (error) {
     return quoteError(error);
   }
 }
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const user = await quoteOwner();
     if (!user) return quoteAccessDenied();
@@ -34,7 +36,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
 
     let patch;
     if (body.action === "save" || body.action === "send") {
-      const business = await db.businessProfile.get(user.id) ?? current.business;
+      const business = (await db.businessProfile.get(user.id)) ?? current.business;
       const content = parseContent(body.content);
       if (body.action === "send" && (!business.businessName || !content.items.length || content.validUntil < quoteDate(new Date(), current.validTimezone))) {
         throw new Error("invalid");

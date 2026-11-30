@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
+import { Show, SignInButton } from "@clerk/nextjs";
 import { ArrowRight, CheckCircle } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -77,7 +77,7 @@ export default function ParaAgenciasPage() {
             </span>
           </Link>
           <div className="flex items-center gap-2">
-            <SignedOut>
+            <Show when="signed-out">
               <SignInButton mode="redirect">
                 <button className="flex items-center gap-1.5 text-sm font-semibold px-4 py-1.5 rounded-lg border border-violet-500/30 text-violet-200 hover:bg-violet-500/10 transition-all">
                   Entrar
@@ -91,12 +91,12 @@ export default function ParaAgenciasPage() {
                   Empezar gratis <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </SignInButton>
-            </SignedOut>
-            <SignedIn>
+            </Show>
+            <Show when="signed-in">
               <Link href="/dashboard" className="flex items-center gap-1.5 text-sm font-semibold px-4 py-1.5 bg-violet-600 hover:bg-violet-500 rounded-lg transition-colors text-white">
                 Dashboard <ArrowRight className="w-3.5 h-3.5" />
               </Link>
-            </SignedIn>
+            </Show>
           </div>
         </div>
       </nav>
@@ -124,7 +124,7 @@ export default function ParaAgenciasPage() {
             <p className="text-base md:text-lg text-violet-200 mb-10 max-w-lg mx-auto leading-relaxed">
               Huntly busca en Google Maps por nicho y ciudad, filtra los negocios sin página web y te entrega leads listos para contactar. Tu equipo cierra. Huntly prospecta.
             </p>
-            <SignedOut>
+            <Show when="signed-out">
               <SignInButton mode="redirect">
                 <button
                   className="inline-flex items-center gap-2.5 px-8 py-4 bg-white text-[#0e0b1e] font-bold text-[15px] rounded-2xl hover:bg-violet-50 transition-all"
@@ -133,12 +133,12 @@ export default function ParaAgenciasPage() {
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </SignInButton>
-            </SignedOut>
-            <SignedIn>
+            </Show>
+            <Show when="signed-in">
               <Link href="/dashboard" className="inline-flex items-center gap-2.5 px-8 py-4 bg-white text-[#0e0b1e] font-bold text-[15px] rounded-2xl hover:bg-violet-50 transition-all">
                 Ir al dashboard <ArrowRight className="w-4 h-4" />
               </Link>
-            </SignedIn>
+            </Show>
           </div>
         </section>
 
@@ -251,7 +251,7 @@ export default function ParaAgenciasPage() {
                 </li>
               ))}
             </ul>
-            <SignedOut>
+            <Show when="signed-out">
               <SignInButton mode="redirect" forceRedirectUrl="/checkout/pro">
                 <button
                   className="inline-flex items-center gap-2.5 px-8 py-4 bg-violet-600 hover:bg-violet-500 text-white font-bold text-[15px] rounded-2xl transition-all shadow-[0_0_32px_rgba(139,92,246,0.3)]"
@@ -259,7 +259,7 @@ export default function ParaAgenciasPage() {
                   Empezar con Pro — $19/mes <ArrowRight className="w-4 h-4" />
                 </button>
               </SignInButton>
-            </SignedOut>
+            </Show>
           </div>
         </section>
 

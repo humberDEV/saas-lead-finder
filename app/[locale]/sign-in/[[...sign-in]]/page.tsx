@@ -2,7 +2,8 @@ import { SignIn } from "@clerk/nextjs";
 import AuthShell from "@/components/auth/AuthShell";
 import { clerkAppearance } from "@/lib/clerk-appearance";
 
-export default function SignInPage({ params }: { params: { locale: string } }) {
+export default async function SignInPage(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   return (
     <AuthShell>
       <SignIn

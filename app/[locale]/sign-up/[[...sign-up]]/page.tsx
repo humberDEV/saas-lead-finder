@@ -2,7 +2,8 @@ import { SignUp } from "@clerk/nextjs";
 import AuthShell from "@/components/auth/AuthShell";
 import { clerkAppearance } from "@/lib/clerk-appearance";
 
-export default function SignUpPage({ params }: { params: { locale: string } }) {
+export default async function SignUpPage(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   return (
     <AuthShell>
       <SignUp

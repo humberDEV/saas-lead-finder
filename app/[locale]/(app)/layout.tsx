@@ -20,7 +20,7 @@ export default async function AppLayout({
   if (!hasAppAccess(account)) redirect("/start");
 
   return (
-    <SidebarProvider initial={appSession(account, headers(), actor, role)}>
+    <SidebarProvider initial={appSession(account, await headers(), actor, role)}>
       <LeadsProvider><AppShell>{children}</AppShell></LeadsProvider>
     </SidebarProvider>
   );

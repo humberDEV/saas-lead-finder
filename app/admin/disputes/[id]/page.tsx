@@ -38,7 +38,8 @@ function detail(event: string, raw: unknown) {
 const labelStyle = { display: "block", marginBottom: 4, color: "#9eabb9", fontSize: 11, textTransform: "uppercase" as const, letterSpacing: ".07em" };
 const boxStyle = { border: "1px solid #3b4147", borderRadius: 8, background: "#19212b", padding: 18 };
 
-export default async function DisputeDetailPage({ params }: { params: { id: string } }) {
+export default async function DisputeDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireAdmin();
   if (!/^du_[A-Za-z0-9]+$/.test(params.id)) notFound();
 

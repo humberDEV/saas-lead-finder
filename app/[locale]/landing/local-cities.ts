@@ -29,8 +29,8 @@ const FALLBACK: Record<string, string[]> = {
  * Cities for the landing's niche × city index, picked from the visitor's IP
  * country (Vercel geo headers). Their own city goes first when we know it.
  */
-export function localCities(locale: string): string[] {
-  const h = headers();
+export async function localCities(locale: string): Promise<string[]> {
+  const h = await headers();
   const country = h.get("x-vercel-ip-country")?.toUpperCase() ?? "";
   let city = "";
   try {

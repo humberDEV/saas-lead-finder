@@ -10,7 +10,8 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false, noarchive: true } };
 
-export default async function PrivatePrintPage({ params }: { params: { id: string } }) {
+export default async function PrivatePrintPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (!UUID_RE.test(params.id)) notFound();
   const user = await quoteOwner();
   if (!user) notFound();
@@ -19,7 +20,7 @@ export default async function PrivatePrintPage({ params }: { params: { id: strin
     throw error;
   });
   if (!quote) notFound();
-  if (quote.status === "draft") quote.business = await db.businessProfile.get(user.id) ?? quote.business;
+  if (quote.status === "draft") quote.business = (await db.businessProfile.get(user.id)) ?? quote.business;
   return (
     <main className={`${styles.publicShell} mx-auto max-w-4xl px-3 pb-10 pt-5 sm:px-6 sm:pt-9`} data-quote-print>
       <div className="mb-3 flex justify-end" data-no-print><QuotePrint /></div>

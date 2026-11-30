@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
+import { Show, SignInButton } from "@clerk/nextjs";
 import { ArrowRight, MapPin, Search } from "lucide-react";
 
 type Labels = {
@@ -64,20 +64,20 @@ export default function HeroSearch({ labels }: { labels: Labels }) {
           autoComplete="address-level2"
         />
       </label>
-      <SignedOut>
+      <Show when="signed-out">
         <SignInButton mode="redirect" forceRedirectUrl={target}>
           <button type="button" className={button}>
             {labels.submit}
             <ArrowRight className={arrow} aria-hidden />
           </button>
         </SignInButton>
-      </SignedOut>
-      <SignedIn>
+      </Show>
+      <Show when="signed-in">
         <button type="submit" className={button}>
           {labels.submit}
           <ArrowRight className={arrow} aria-hidden />
         </button>
-      </SignedIn>
+      </Show>
     </form>
   );
 }

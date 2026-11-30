@@ -10,7 +10,8 @@ import { memoryLimit } from "@/lib/rate-limit";
  * POST { kind: "call" | "whatsapp" } — a call or WhatsApp opened from the app.
  * Every plan: streak + the lead's "last attempt". Pro also keeps it in the history.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { userId } = await auth();
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
   const { kind } = await request.json().catch(() => ({}));

@@ -22,7 +22,7 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], var
 const onest = Onest({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-onest" });
 
 type Props = {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -72,7 +72,7 @@ export default async function LocaleLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
 
@@ -82,7 +82,7 @@ export default async function LocaleLayout({
 
   const messages = await getMessages();
 
-  const quoteDocument = headers().get("x-huntly-quote-document") === "1";
+  const quoteDocument = (await headers()).get("x-huntly-quote-document") === "1";
   const document = (
       <html lang={locale} suppressHydrationWarning>
         <head>

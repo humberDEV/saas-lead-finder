@@ -9,7 +9,10 @@ import StartClient from "./StartClient";
  * The only door into the app: pick a plan, add a card, 7 days free.
  * People with an active plan or trial go straight to Hoy.
  */
-export default async function StartPage({ searchParams }: { searchParams: { activated?: string; session_id?: string } }) {
+export default async function StartPage(
+  props: { searchParams: Promise<{ activated?: string; session_id?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
   const { account, actor: user } = await getAccount(userId);
