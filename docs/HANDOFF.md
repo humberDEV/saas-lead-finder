@@ -1,3 +1,67 @@
+# Estado actualizado · 30 de noviembre de 2026
+
+Este bloque prevalece sobre el estado y los pendientes históricos que aparecen más abajo. El resto de este archivo conserva las especificaciones y el contexto que dejó Claude.
+
+## Rama y estado del trabajo
+
+- Worktree: `.claude/worktrees/xenodochial-ardinghelli-288e8b`. Rama: `claude/xenodochial-ardinghelli-288e8b`. No se ha integrado en `main`.
+- Fases 1–4: Claude (`55553de`, handoff `9114a6e`). Fase 5 (Presupuestos): Codex (`2a0a2f1`, arreglo de layouts `13ecc10`).
+- **`df6a689` (Claude, 30 nov):** termina y corrige el trabajo que Codex dejó sin commit (navegación, Buscar, Ajustes, Historial y cambio de plan). Ya no queda nada a medias sin commit.
+- El usuario pide **no usar Impeccable**. Seguir el estilo de Hoy, Guardados, Clientes y Presupuestos y `~/.claude/DESIGN_RULES.md`.
+- Comprobado: `npx tsc --noEmit` limpio y `HUNTLY_NEXT_DIST_DIR=.next-check next build` pasando. En el navegador, sin sesión, solo se pudo ver la redirección a entrar y la página pública de presupuesto no disponible. **Falta probar la app con la cuenta del dueño** (ver lista abajo).
+
+**Planes actuales del código:** Go 50 búsquedas ($12 mensual o $9/mes anual), Pro 150 ($22 o $19), Agency 250 ($32 o $29). La prueba tiene 15 búsquedas. Los clientes `v1` conservan sus condiciones hasta cambiar de plan. No renombrar las variables Stripe heredadas.
+
+## Qué se revisó y cambió el 30 de noviembre
+
+**Navegación (latencia).** Se mantiene lo bueno de Codex: datos del shell desde el layout del servidor, `React.cache` en `getOrCreateUser`, leads (`LeadsProvider`) e historial (`useSearchHistory`) en memoria mientras se navega, `loading.tsx` y enlaces con idioma. Se añadió:
+- `i18n/navigation.ts` (`Link`/`useRouter` de next-intl). Hoy, Guardados, Clientes y el aviso de mejora tenían enlaces sin idioma (`/crm`, `/search`…) que pasaban por una redirección del middleware en cada clic. Usar estos `Link`/`useRouter` en código nuevo de la app.
+- `experimental.staleTimes` en `next.config.mjs` (dinámico 180 s): volver a una sección ya visitada sale de la caché del router.
+- `sectionCache` en `SidebarContext`: la lista de Presupuestos se muestra al instante al volver y se refresca detrás.
+- Una búsqueda en curso sigue si sales de Buscar; al volver, la página espera a esa búsqueda y muestra los resultados (`inFlightSearch` en `search/page.tsx`).
+- La mejora no se ha medido con sesión real. En `npm run dev` la primera visita a cada sección compila y tarda; medir en producción o con `next start`.
+
+**Buscar, Ajustes, Historial.** Revisado el rediseño de Codex y terminado: sin divisores internos, cajas discontinuas, etiquetas en mayúsculas ("ALEATORIO", "1. Nicho") ni clases antiguas. Esqueleto de carga al buscar. Repetir una búsqueda del historial rellena el formulario y el texto está traducido. Selector de mapa y modal de invitación rehechos con tokens (el mapa conserva su estilo oscuro). Ajustes: secciones Cuenta y plan, Tu negocio, Mensajes, Avisos e Invitaciones; Cuenta y plan muestra el importe real de Stripe (`/api/billing`), renovación, límites y precios actuales mensual/anual.
+
+**Cambio de plan (`/api/stripe/switch-plan`), revisado sin tocar Stripe:**
+- Fallo grave corregido: cambiar de plan recargaba todas las búsquedas (bajar y volver a subir daba búsquedas casi gratis). Ahora las usadas siguen usadas (`tokensAfterPlanSwitch` en `lib/plans.ts`), en la ruta, en el webhook (`upgradeUser`) y en `invoice.paid` (las facturas `subscription_update` no recargan).
+- Subir de plan o cambiar mensual↔anual se cobra hoy (`always_invoice`) con `payment_behavior: pending_if_incomplete`: si el pago falla, la suscripción no cambia y la app avisa. Bajar de plan deja crédito para la próxima factura. En la prueba no se cobra nada.
+- El intervalo actual se lee del precio de Stripe, no de la base (las filas `v1` pueden decir "monthly" por defecto). Un `v1` que no cambia ni plan ni intervalo conserva sus condiciones; cualquier cambio lo pasa a `v2` y la página lo avisa.
+- `/pricing` explica cada caso antes de confirmar y el mismo plan con otra modalidad dice "Pasar a anual/mensual" (antes decía "Cambiar a Pro").
+- **No probado contra Stripe.** Hay que probarlo en modo test (ver pendientes).
+
+**Fase 5 (Presupuestos), revisión.** El servidor está bien: todas las rutas comprueban dueño y acceso, las transiciones van en funciones SQL con revisión (sin carreras), la página pública solo expone campos del documento y no indexa. No se encontraron fallos; falta el recorrido real con la cuenta del dueño.
+
+## Qué debe probar el dueño en localhost (con su cuenta, sin crear datos reales)
+
+1. Entrar y moverse entre Hoy, Buscar, Guardados, Clientes, Presupuestos y Ajustes varias veces: ¿sigue notándose espera?
+2. Buscar: volver a una búsqueda sin perder resultados; salir mientras busca y volver. **Cada búsqueda gasta cuota real y llama a Google.** Mejor repetir una del historial (no gasta).
+3. Ajustes en escritorio y móvil: importe y renovación correctos, precios, cambio de sección.
+4. `/pricing`: ver los textos al pulsar un cambio. **No confirmar el cambio** con la cuenta real.
+
+## Pendientes
+
+- Probar el cambio de plan en **modo test de Stripe** con una suscripción de prueba: subir, bajar, mensual→anual, anual→mensual, tarjeta que falla (`4000 0000 0000 0341`) y un cliente `v1`.
+- El aviso de React por decimales en `NoteGauge` de la landing (hidratación) sigue; es de la landing, no de la app.
+- Fase 6, MRR del admin, digest solo en español, restos de oferta flash y `FeatureUnlockScreen`: igual que abajo.
+
+## Producción y localhost
+
+- El `.env.local` apunta al proyecto Supabase `leadfinder`, rama `main · Production`, URL `vzatfojmychgxsqdchya.supabase.co`. **Es la base de producción que el usuario mostró**, no una base de prueba. No crear leads, presupuestos, pruebas de pago ni mandar emails reales allí para validar.
+- El usuario ejecutó en Supabase tanto `2026-11-crm-plans.sql` como `2026-11-quotes.sql`. Se comprobó en lectura que existen las columnas CRM/planes, tablas de Presupuestos y el bucket público `logos`.
+- **No ejecutar `2026-11-cleanup-inactive-users.sql` todavía.** Borra usuarios/datos permanentemente; el handoff de Claude dice hacerlo solo al publicar, después de revisar la vista previa y tener backup. El panel mostrado indicaba que no había backups.
+- Había un servidor en `localhost:3000` apuntando a este worktree. Se reinició y la ruta `/es/quotes` respondió con el flujo de autenticación. Un `fetch` sin cabeceras de navegación puede recibir 404 de Clerk para rutas protegidas, por lo que no basta para concluir que la página falta.
+- Las pruebas seguras anteriores usaron una copia temporal en `/tmp/huntly-quotes-qa`, PGlite y servicios simulados. Es temporal y puede no seguir disponible.
+
+## Pendientes externos y posteriores
+
+- Stripe: crear/configurar los seis precios `STRIPE_PRICE_<PLAN>_<MONTHLY|ANNUAL>`, comprobar `STRIPE_PRO_PRICE_ID` heredado, Adaptive Pricing y webhook `customer.subscription.trial_will_end`. Estado actual en Stripe/Vercel **no verificado**.
+- Vercel: comprobar `CRON_SECRET` y configuración de Resend. El usuario debe revisar antes de publicar.
+- Fase 6 (ranking y perfiles) sigue pendiente y requiere revisión del usuario antes de empezarla. También quedan las mejoras posteriores descritas abajo.
+- Otros huecos que Claude anotó: MRR del admin usa precio mensual genérico y no refleja bien legacy/anuales; digest solo en español; restos de oferta flash; revisar componentes antiguos y pruebas con sesión real.
+
+---
+
 # Huntly: traspaso (fases 5 y 6 y siguientes)
 
 Rama: `claude/xenodochial-ardinghelli-288e8b` (worktree en `.claude/worktrees/xenodochial-ardinghelli-288e8b`).
