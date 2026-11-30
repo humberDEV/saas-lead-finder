@@ -424,3 +424,9 @@ body {
   box-shadow: 0 0 0 1px rgb(var(--c-line) / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.045),
     0 1px 2px rgb(var(--c-shadow) / 0.25), 0 14px 32px -18px rgb(var(--c-shadow) / 0.55);
 }
+
+/* App: each section enters with a short fade and rise (see (app)/template.tsx). */
+@keyframes huntly-section-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
