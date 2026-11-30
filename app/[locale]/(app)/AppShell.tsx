@@ -5,6 +5,7 @@ import Sidebar from "./Sidebar";
 import MobileNav from "./MobileNav";
 import MobileHeader from "./MobileHeader";
 import { ReferralPromptGate } from "@/components/referral/ReferralPromptGate";
+import { AssistantBubble } from "@/components/app/AssistantBubble";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -30,6 +31,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <ReferralPromptGate />
+      <AssistantBubble />
     </div>
   );
 }

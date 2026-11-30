@@ -2063,6 +2063,14 @@
       "Pega esta dirección y ponle de nombre Huntly.",
       "Pulsa «Conectar» y entra con tu cuenta de Huntly."
     ],
-    "chatgpt": "En ChatGPT se añade igual, desde Ajustes, Apps, en los planes Business y Enterprise."
+    "chatgpt": "En ChatGPT se añade igual, desde Ajustes, Apps, en los planes Business y Enterprise. En Codex, añádelo como servidor MCP con esta misma dirección e inicia sesión cuando te lo pida."
+  },
+  "assistantBubble": {
+    "label": "Huntly en tu asistente",
+    "title": "¿Usas Claude, ChatGPT o Codex?",
+    "short": "Usa Huntly en Claude o ChatGPT",
+    "body": "Conecta Huntly y pídele desde el chat que busque negocios o te diga a quién llamar hoy.",
+    "cta": "Ver cómo conectarlo",
+    "dismiss": "Cerrar"
   }
 }

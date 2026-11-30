@@ -2065,6 +2065,14 @@
       "Paste this address and name it Huntly.",
       "Click «Connect» and sign in with your Huntly account."
     ],
-    "chatgpt": "In ChatGPT you add it the same way, from Settings, Apps, on Business and Enterprise plans."
+    "chatgpt": "In ChatGPT you add it the same way, from Settings, Apps, on Business and Enterprise plans. In Codex, add it as an MCP server with this same address and sign in when asked."
+  },
+  "assistantBubble": {
+    "label": "Huntly in your assistant",
+    "title": "Using Claude, ChatGPT or Codex?",
+    "short": "Use Huntly in Claude or ChatGPT",
+    "body": "Connect Huntly and ask it from the chat to find businesses or tell you who to call today.",
+    "cta": "See how to connect",
+    "dismiss": "Close"
   }
 }
