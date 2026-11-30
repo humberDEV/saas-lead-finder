@@ -50,6 +50,8 @@ const config: Config = {
       boxShadow: {
         float: "0 24px 48px -16px rgb(var(--c-shadow) / 0.28), 0 4px 12px -4px rgb(var(--c-shadow) / 0.14)",
         soft: "0 1px 2px rgb(var(--c-shadow) / 0.05), 0 16px 40px -12px rgb(var(--c-shadow) / 0.18)",
+        // App cards: a faint top light and a short drop so they sit above the background.
+        panel: "inset 0 1px 0 rgb(255 255 255 / 0.045), 0 1px 2px rgb(var(--c-shadow) / 0.25), 0 14px 32px -18px rgb(var(--c-shadow) / 0.55)",
         "soft-lg": "0 2px 4px rgb(var(--c-shadow) / 0.06), 0 28px 56px -16px rgb(var(--c-shadow) / 0.26)",
         "float-lg": "0 36px 64px -18px rgb(var(--c-shadow) / 0.38), 0 8px 20px -6px rgb(var(--c-shadow) / 0.18)",
       },

@@ -642,7 +642,7 @@ export default function Dashboard() {
         initial={reduceMotion ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: "easeOut" }}
-        className="group rounded-[24px] bg-surface px-5 py-5 ring-1 ring-line/50 transition-colors duration-150 hover:bg-surface-raised sm:px-6"
+        className="group rounded-[24px] bg-surface px-5 py-5 shadow-panel ring-1 ring-line/50 transition-colors duration-150 hover:bg-surface-raised sm:px-6"
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
           <div className="min-w-0 flex-1">
@@ -738,7 +738,7 @@ export default function Dashboard() {
 
 
   return (
-    <div className="h-full">
+    <div className="relative h-full">
       <AppToast
         toast={appToast}
         onDismiss={dismissAppToast}
@@ -789,6 +789,7 @@ export default function Dashboard() {
 
       <AppPage
         scrollRef={mainRef}
+        lowered={!hasSearched && !historyContext && !loading}
         title={<>{tw("heroLead")} <RotatingWord words={tw.raw("heroWords") as string[]} interval={2200} className="text-accent-ink" /><span className="block sm:inline"> {tw("heroTail")}</span></>}
         before={<>
 
@@ -822,7 +823,7 @@ export default function Dashboard() {
         {!historyContext && (
           <section aria-label={tSearch("extractLeads")}>
             <div className="huntly-halo rounded-[30px]">
-            <form onSubmit={handleSearch} className="rounded-[28px] bg-surface p-4 sm:p-5">
+            <form onSubmit={handleSearch} className="rounded-[28px] bg-surface p-4 shadow-panel sm:p-5">
               <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end md:gap-3">
                 <div className={searchSegment}>
                   <div className="mb-1.5 flex h-8 items-center justify-between gap-2 px-1">
@@ -927,20 +928,6 @@ export default function Dashboard() {
           <div role="alert" className="rounded-[24px] bg-danger/10 p-5 text-sm text-danger">{error}</div>
         )}
 
-        {!hasSearched && !historyContext && !loading && recentSearches.length > 0 && (
-          <AppSection title={tw("recentTitle")} labelledBy="search-recent"
-            action={<Link href={`/${locale}/history`} className="inline-flex min-h-10 items-center gap-1 text-sm text-accent-ink hover:text-ink">{tw("seeAll")}<ArrowRight size={15} aria-hidden /></Link>}>
-            <ul className="flex flex-wrap gap-2">
-              {recentSearches.slice(0, 8).map((item) => <li key={item.id}>
-                <button type="button" onClick={() => setPendingHistoryId(item.id)} className={`${appRow} inline-flex min-h-12 max-w-full items-center gap-2 rounded-full px-4 text-[15px]`}>
-                  <Clock size={15} className="shrink-0 text-ink-muted" aria-hidden />
-                  <span className="truncate text-ink">{item.niche}</span>
-                  <span className="truncate text-ink-muted">{item.city.split(",")[0]}</span>
-                </button>
-              </li>)}
-            </ul>
-          </AppSection>
-        )}
 
         {!loading && !error && results.length === 0 && hasSearched && !historyContext && (
           <div className={`${appPanel} p-8 text-center`}>
@@ -1048,6 +1035,24 @@ export default function Dashboard() {
           </div>
         )}
       </AppPage>
+
+      {!hasSearched && !historyContext && !loading && recentSearches.length > 0 && (
+        <nav aria-label={tw("recentTitle")} className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-4">
+          <div className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-surface-raised/90 p-1 shadow-float ring-1 ring-line/60 backdrop-blur [scrollbar-width:none]">
+            <span className="flex shrink-0 items-center gap-1.5 pl-3 pr-1 text-[13px] text-ink-muted"><Clock size={14} aria-hidden />{tw("recentShort")}</span>
+            {recentSearches.slice(0, 4).map((item) => (
+              <button key={item.id} type="button" onClick={() => setPendingHistoryId(item.id)}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] text-ink transition-colors duration-150 hover:bg-line">
+                {item.niche}<span className="text-ink-muted">{item.city.split(",")[0]}</span>
+              </button>
+            ))}
+            <Link href={`/${locale}/history`} aria-label={tw("seeAll")} title={tw("seeAll")}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-line hover:text-ink">
+              <ArrowRight size={15} aria-hidden />
+            </Link>
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

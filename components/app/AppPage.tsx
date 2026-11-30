@@ -7,10 +7,10 @@ import type { ReactNode, Ref } from "react";
  * Spacing scale: page top 40px · title → content 32px · between sections 48px ·
  * section title → its content 16px · between rows 8px · panel padding 24–32px.
  */
-export const appPanel = "rounded-[28px] bg-surface ring-1 ring-line/70";
-export const appRow = "rounded-[20px] bg-surface ring-1 ring-line/50 transition-colors duration-150 hover:bg-surface-raised";
+export const appPanel = "rounded-[28px] bg-surface shadow-panel ring-1 ring-line/60";
+export const appRow = "rounded-[20px] bg-surface shadow-panel ring-1 ring-line/50 transition-colors duration-150 hover:bg-surface-raised";
 
-export function AppPage({ title, subtitle, actions, width = "default", scrollRef, before, children }: {
+export function AppPage({ title, subtitle, actions, width = "default", scrollRef, before, lowered = false, children }: {
   title: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
@@ -20,11 +20,13 @@ export function AppPage({ title, subtitle, actions, width = "default", scrollRef
   scrollRef?: Ref<HTMLDivElement>;
   /** Shown above the title (e.g. a one-off notice). */
   before?: ReactNode;
+  /** Moves the content down the screen, for a page that is mostly one centred element. */
+  lowered?: boolean;
   children: ReactNode;
 }) {
   return (
     <div ref={scrollRef} className="h-full overflow-y-auto">
-      <main className={`mx-auto w-full ${width === "wide" ? "max-w-[1480px]" : "max-w-[1200px]"} px-4 pb-24 pt-8 sm:px-6 lg:px-10 lg:pt-10`}>
+      <main className={`mx-auto w-full ${width === "wide" ? "max-w-[1480px]" : "max-w-[1200px]"} px-4 pb-24 sm:px-6 lg:px-10 ${lowered ? "pt-10 md:pt-[12vh]" : "pt-8 lg:pt-10"}`}>
         {before}
         <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="min-w-0">

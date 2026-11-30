@@ -331,10 +331,11 @@ body {
 /* App portal (CRM, pricing): the app shell is dark-only, so pin the v2 dark tokens here
    regardless of the system theme. Same values as :root.dark. */
 .huntly-portal {
-  --c-canvas: 14 13 19;
-  --c-surface: 22 20 30;
-  --c-surface-raised: 30 28 40;
-  --c-line: 46 43 60;
+  /* More step between background, cards and raised elements so blocks read as separate layers. */
+  --c-canvas: 11 10 16;
+  --c-surface: 24 22 33;
+  --c-surface-raised: 34 32 46;
+  --c-line: 50 47 66;
   --c-ink: 240 238 246;
   --c-ink-muted: 172 167 190;
   --c-ink-faint: 136 131 154;
@@ -408,10 +409,10 @@ body {
     rgb(var(--c-success) / 0.8), rgb(var(--c-accent) / 0.15), rgb(var(--c-accent)));
   animation: huntly-halo-spin 7s linear infinite;
 }
-.huntly-halo::before { inset: -2px; }
-.huntly-halo::after { inset: -18px; filter: blur(40px); opacity: 0.6; transition: opacity 250ms ease-out; }
+.huntly-halo::before { inset: -1px; opacity: 0.7; }
+.huntly-halo::after { inset: -6px; filter: blur(24px); opacity: 0.22; transition: opacity 250ms ease-out; }
 .huntly-halo:focus-within::after,
-.huntly-halo:hover::after { opacity: 0.9; }
+.huntly-halo:hover::after { opacity: 0.38; }
 @keyframes huntly-halo-spin { to { --huntly-halo-angle: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
   .huntly-halo::before, .huntly-halo::after { animation: none; }
